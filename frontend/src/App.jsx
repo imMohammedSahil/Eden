@@ -83,7 +83,7 @@ function HomePage({ addOperation }) {
     <TubesBackground
       style={{
         minHeight: '100%',
-        background: 'linear-gradient(180deg, #080b0f 0%, #060608 100%)',
+        background: '#000000',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'stretch',

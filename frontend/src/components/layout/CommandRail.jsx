@@ -32,8 +32,8 @@ function CmdKButton({ onClick }) {
                 width: 36,
                 height: 36,
                 borderRadius: 8,
-                border: `1px solid ${hover ? '#4ab8e8' : 'rgba(255,255,255,0.12)'}`,
-                background: hover ? '#4ab8e8' : 'rgba(255, 255, 255, 0.03)',
+                border: `1px solid ${hover ? '#4ab8e8' : 'rgba(74,184,232,0.3)'}`,
+                background: hover ? '#4ab8e8' : '#000000',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -41,7 +41,7 @@ function CmdKButton({ onClick }) {
                 flexShrink: 0,
                 transition: 'all 0.18s ease',
                 marginBottom: 6,
-                boxShadow: 'none',
+                boxShadow: hover ? '0 0 12px rgba(74,184,232,0.4)' : 'none',
             }}
         >
             <span
@@ -50,7 +50,7 @@ function CmdKButton({ onClick }) {
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: 10.5,
                     fontWeight: 800,
-                    color: hover ? '#040b14' : '#8da8be',
+                    color: hover ? '#000000' : '#ffffff',
                     letterSpacing: '-0.02em',
                     transition: 'color 0.18s ease',
                 }}
@@ -70,10 +70,8 @@ export default function CommandRail({ onOpenPalette }) {
             style={{
                 width: '52px',
                 minHeight: '100vh',
-                background: 'rgba(7, 9, 13, 0.96)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                borderRight: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#000000',
+                borderRight: '1px solid rgba(74, 184, 232, 0.2)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',

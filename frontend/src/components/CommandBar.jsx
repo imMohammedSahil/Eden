@@ -335,12 +335,12 @@ function GlitchTitle() {
           fontSize: "clamp(58px, 7.5vw, 92px)",
           fontWeight: 800,
           letterSpacing: "0.18em",
-          color: "#e8f4fc",
+          color: "#ffffff",
           margin: 0,
           lineHeight: 1,
           textShadow: active
-            ? "2.5px 0 #4ab8e8, -2.5px 0 #ff3b5c, 0 0 34px rgba(74,184,232,0.7)"
-            : "0 0 40px rgba(74,184,232,0.25), 0 0 80px rgba(74,184,232,0.1)",
+            ? "2.5px 0 #4ab8e8, -2.5px 0 #ffffff, 0 0 34px rgba(74,184,232,0.7)"
+            : "0 0 40px rgba(74,184,232,0.3)",
           userSelect: "none",
         }}
       >
@@ -375,8 +375,8 @@ function GlitchTitle() {
               fontSize: "clamp(58px, 7.5vw, 92px)",
               fontWeight: 800,
               letterSpacing: "0.18em",
-              color: "#ff3b5c",
-              opacity: 0.45,
+              color: "#ffffff",
+              opacity: 0.5,
               transform: `translate(${3 + jitter}px, -1px)`,
               clipPath: "inset(55% 0 15% 0)",
               userSelect: "none",
@@ -539,8 +539,8 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
         style={{
           width: "100%",
           padding: "18px 20px",
-          background: isSelected ? "rgba(14,24,36,0.95)" : "rgba(12,17,24,0.85)",
-          border: isSelected ? "1.5px solid #4ab8e8" : "1px solid rgba(255,255,255,0.14)",
+          background: "#000000",
+          border: isSelected ? "1.5px solid #4ab8e8" : "1px solid rgba(74,184,232,0.3)",
           borderRadius: 8,
           cursor: locked ? "not-allowed" : "pointer",
           textAlign: "left",
@@ -551,9 +551,9 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           rotateY: hovered && !locked ? rotateY : 0,
           transition: "border 0.25s, background 0.25s, opacity 0.3s",
           boxShadow: isSelected
-            ? "0 0 24px rgba(74,184,232,0.1) inset, 0 0 16px rgba(74,184,232,0.08)"
+            ? "0 0 24px rgba(74,184,232,0.15) inset, 0 0 16px rgba(74,184,232,0.1)"
             : hovered
-              ? "0 14px 30px -12px rgba(0,0,0,0.6)"
+              ? "0 0 16px rgba(74,184,232,0.15)"
               : "none",
           opacity: locked ? 0.4 : 1,
         }}
@@ -634,7 +634,7 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
                 fontSize: 18,
                 fontWeight: 700,
                 letterSpacing: "0.06em",
-                color: isSelected ? "#ffffff" : "#c4d8e8",
+                color: "#ffffff",
                 transition: "color 0.25s",
               }}
             >
@@ -646,9 +646,9 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
                 fontSize: 10,
                 fontWeight: 700,
                 letterSpacing: "0.12em",
-                color: isSelected ? "#040b14" : "#4ab8e8",
-                background: isSelected ? "#4ab8e8" : "rgba(74,184,232,0.12)",
-                border: isSelected ? "1px solid #7ed5ff" : "1px solid rgba(74,184,232,0.3)",
+                color: isSelected ? "#000000" : "#4ab8e8",
+                background: isSelected ? "#4ab8e8" : "transparent",
+                border: isSelected ? "1px solid #4ab8e8" : "1px solid rgba(74,184,232,0.4)",
                 padding: "2px 8px",
                 borderRadius: 4,
                 display: "inline-block",
@@ -672,7 +672,7 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 11.5,
-            color: isSelected ? "#dcebf7" : "#a8c0d2",
+            color: isSelected ? "#ffffff" : "rgba(255,255,255,0.7)",
             margin: 0,
             lineHeight: 1.6,
             transition: "color 0.25s",
@@ -893,8 +893,8 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
         style={{
           display: "flex",
           alignItems: "center",
-          background: "rgba(8,11,15,0.9)",
-          border: `1px solid ${isActive ? "rgba(232,200,74,0.6)" : focused ? "#4ab8e8" : "rgba(74,184,232,0.35)"}`,
+          background: "#000000",
+          border: `1px solid ${isActive ? "#4ab8e8" : focused ? "#4ab8e8" : "rgba(74,184,232,0.35)"}`,
           borderRadius: 8,
           overflow: "hidden",
           transition: "border 0.3s",
@@ -969,11 +969,11 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
               fontFamily: "'IBM Plex Mono', monospace",
               fontSize: 8.5,
               letterSpacing: "0.08em",
-              color: isValidFormat ? "#3cb878" : "#e8934a",
+              color: "#4ab8e8",
               whiteSpace: "nowrap",
             }}
           >
-            {isValidFormat ? <CheckCircle2 size={9} /> : <AlertCircle size={9} />}
+            {isValidFormat ? <CheckCircle2 size={9} color="#4ab8e8" /> : <AlertCircle size={9} color="#ffffff" />}
             <DecodeText
               text={`${isValidFormat ? "VALID" : "CHECK"} · LEN ${url.length.toString().padStart(3, "0")}`}
               triggerKey={isValidFormat}
@@ -991,7 +991,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
               whileHover={{ scale: 1.1, rotate: -90 }}
               whileTap={{ scale: 0.9 }}
               onClick={onReset}
-              style={{ background: "transparent", border: "none", padding: "0 10px", cursor: "pointer", color: "#3a5060", display: "flex", alignItems: "center" }}
+              style={{ background: "transparent", border: "none", padding: "0 10px", cursor: "pointer", color: "#4ab8e8", display: "flex", alignItems: "center" }}
             >
               <X size={14} />
             </motion.button>
@@ -1006,15 +1006,15 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                 disabled={!url || isActive}
                 style={{
                   padding: "11px 26px",
-                  background: url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.14)",
-                  border: `1px solid ${url && !isActive ? "#7ed5ff" : "rgba(74,184,232,0.4)"}`,
+                  background: url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.12)",
+                  border: `1px solid ${url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.35)"}`,
                   borderRadius: 6,
                   cursor: url && !isActive ? "pointer" : "not-allowed",
                   display: "flex",
                   alignItems: "center",
                   gap: 7,
                   transition: "all 0.25s",
-                  boxShadow: url && !isActive ? "0 4px 14px rgba(0,0,0,0.35)" : "none",
+                  boxShadow: url && !isActive ? "0 0 16px rgba(74,184,232,0.35)" : "none",
                   position: "relative",
                   overflow: "hidden",
                 }}
@@ -1025,14 +1025,14 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                     fontSize: 15.5,
                     fontWeight: 800,
                     letterSpacing: "0.14em",
-                    color: url && !isActive ? "#040b14" : "#4ab8e8",
+                    color: url && !isActive ? "#000000" : "#4ab8e8",
                     transition: "color 0.25s",
                   }}
                 >
                   ANALYZE
                 </span>
                 <motion.span animate={url && !isActive ? { x: [0, 3, 0] } : {}} transition={{ duration: 1, repeat: Infinity }} style={{ display: "flex" }}>
-                  <ChevronRight size={13} color={url && !isActive ? "#040b14" : "#4ab8e8"} strokeWidth={2.5} />
+                  <ChevronRight size={13} color={url && !isActive ? "#000000" : "#4ab8e8"} strokeWidth={2.5} />
                 </motion.span>
               </motion.button>
             </Magnetic>
@@ -1149,24 +1149,20 @@ function UploadZone({ onUpload, selectedMode, isSubmitting: parentIsSubmitting }
         onClick={() => !file && inputRef.current?.click()}
         animate={{
           borderColor: dragging
-            ? "rgba(74,184,232,0.7)"
+            ? "#4ab8e8"
             : error
-              ? "rgba(255,59,92,0.4)"
+              ? "rgba(74,184,232,0.8)"
               : file
-                ? "rgba(60,184,120,0.4)"
-                : "rgba(30,42,56,0.9)",
+                ? "#4ab8e8"
+                : "rgba(74,184,232,0.3)",
           background: dragging
-            ? "rgba(74,184,232,0.07)"
-            : error
-              ? "rgba(255,59,92,0.04)"
-              : file
-                ? "rgba(60,184,120,0.04)"
-                : "rgba(8,11,15,0.6)",
+            ? "rgba(74,184,232,0.08)"
+            : "#000000",
           scale: dragging ? 1.015 : 1,
         }}
         transition={{ duration: 0.2 }}
         style={{
-          border: "1px dashed rgba(30,42,56,0.9)",
+          border: "1px dashed rgba(74,184,232,0.35)",
           borderRadius: 10,
           padding: "36px 24px",
           cursor: file ? "default" : "pointer",
@@ -1289,34 +1285,34 @@ function UploadZone({ onUpload, selectedMode, isSubmitting: parentIsSubmitting }
                     width: 52,
                     height: 52,
                     borderRadius: 10,
-                    background: dragging ? "rgba(74,184,232,0.12)" : "rgba(20,30,40,0.8)",
-                    border: `1px solid ${dragging ? "rgba(74,184,232,0.5)" : "#1e2a38"}`,
+                    background: dragging ? "rgba(74,184,232,0.15)" : "#000000",
+                    border: `1px solid ${dragging ? "#4ab8e8" : "rgba(74,184,232,0.35)"}`,
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
                     margin: "0 auto 16px",
                     transition: "all 0.25s",
-                    boxShadow: dragging ? "0 0 20px rgba(74,184,232,0.2)" : "none",
+                    boxShadow: dragging ? "0 0 20px rgba(74,184,232,0.25)" : "none",
                   }}
                 >
-                  <Upload size={24} color={dragging ? "#4ab8e8" : "#2a3a48"} style={{ transition: "color 0.25s" }} />
+                  <Upload size={24} color="#4ab8e8" style={{ transition: "color 0.25s" }} />
                 </div>
               </motion.div>
 
-              <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: "0.1em", color: dragging ? "#4ab8e8" : "#3a5060", marginBottom: 6, transition: "color 0.25s" }}>
+              <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: "0.1em", color: dragging ? "#4ab8e8" : "#ffffff", marginBottom: 6, transition: "color 0.25s" }}>
                 {dragging ? "RELEASE TO LOAD" : "DRAG & DROP VIDEO FILE"}
               </div>
-              <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: "#2a3a48", letterSpacing: "0.1em", marginBottom: 12 }}>or click to browse</div>
+              <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: "rgba(255,255,255,0.7)", letterSpacing: "0.1em", marginBottom: 12 }}>or click to browse</div>
               <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>
                 {ACCEPTED_EXTS.map((ext) => (
                   <span
                     key={ext}
-                    style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#2a3a48", background: "#0d1117", border: "1px solid #1e2a38", borderRadius: 3, padding: "2px 6px" }}
+                    style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#4ab8e8", background: "#000000", border: "1px solid rgba(74,184,232,0.35)", borderRadius: 3, padding: "2px 6px" }}
                   >
                     {ext.toUpperCase()}
                   </span>
                 ))}
-                <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#1e2a38", padding: "2px 0", alignSelf: "center" }}>· MAX 500MB</span>
+                <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "rgba(255,255,255,0.5)", padding: "2px 0", alignSelf: "center" }}>· MAX 500MB</span>
               </div>
             </motion.div>
           )}
@@ -1474,7 +1470,7 @@ export default function CommandBar({
     style.textContent = `
       @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
       @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-      input::placeholder { color: #688299 !important; opacity: 1 !important; }
+      input::placeholder { color: rgba(255, 255, 255, 0.45) !important; opacity: 1 !important; }
     `;
     document.head.appendChild(style);
   }, []);
@@ -1541,13 +1537,13 @@ export default function CommandBar({
               fontSize: 9.5,
               fontWeight: 700,
               letterSpacing: "0.2em",
-              color: "#7ed5ff",
-              border: "1px solid rgba(74,184,232,0.3)",
+              color: "#4ab8e8",
+              border: "1px solid #4ab8e8",
               borderRadius: 4,
               padding: "5px 14px",
               marginBottom: 14,
-              background: "rgba(10,16,24,0.9)",
-              boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
+              background: "#000000",
+              boxShadow: "0 0 16px rgba(74,184,232,0.15)",
             }}
           >
             <Lock size={9} color="#4ab8e8" />
@@ -1575,11 +1571,11 @@ export default function CommandBar({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2, duration: 0.55, ease: "easeOut" }}
           style={{
-            background: "rgba(8,11,15,0.85)",
-            border: `1px solid ${isLocked ? "rgba(232,200,74,0.3)" : "#1e2a38"}`,
+            background: "#000000",
+            border: `1px solid ${isLocked ? "#4ab8e8" : "rgba(74,184,232,0.35)"}`,
             borderRadius: 12,
             overflow: "hidden",
-            backdropFilter: "blur(12px)",
+            boxShadow: "0 0 40px rgba(0,0,0,0.9)",
             position: "relative",
             transition: "border 0.4s",
           }}
@@ -1587,13 +1583,13 @@ export default function CommandBar({
           <ScanlineOverlay opacity={0.015} speedUp={isLocked} />
           <AnimatePresence>{isLocked && <HoloScanner />}</AnimatePresence>
 
-          <div style={{ padding: "13px 20px", borderBottom: "1px solid rgba(74,184,232,0.25)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", color: "#4ab8e8" }}>MULTIMODAL INGESTION TERMINAL</span>
+          <div style={{ padding: "14px 22px", borderBottom: "1px solid rgba(74,184,232,0.25)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
+            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", color: "#4ab8e8" }}>MULTIMODAL INGESTION TERMINAL</span>
             <div
               style={{
                 display: "flex",
-                background: "rgba(10,14,20,0.9)",
-                border: "1px solid rgba(74,184,232,0.35)",
+                background: "#000000",
+                border: "1px solid #4ab8e8",
                 borderRadius: 6,
                 overflow: "hidden",
                 opacity: isLocked ? 0.4 : 1,
@@ -1609,16 +1605,16 @@ export default function CommandBar({
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   style={{
-                    padding: "7px 18px",
+                    padding: "8px 20px",
                     background: activeTab === tab.id ? "#4ab8e8" : "transparent",
                     border: "none",
-                    borderRight: tab.id === "url" ? "1px solid rgba(74,184,232,0.35)" : "none",
+                    borderRight: tab.id === "url" ? "1px solid #4ab8e8" : "none",
                     cursor: "pointer",
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 10,
+                    fontSize: 10.5,
                     fontWeight: 800,
                     letterSpacing: "0.12em",
-                    color: activeTab === tab.id ? "#040b14" : "#d0e2f0",
+                    color: activeTab === tab.id ? "#000000" : "#ffffff",
                     transition: "all 0.2s",
                   }}
                 >

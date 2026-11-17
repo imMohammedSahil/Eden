@@ -511,8 +511,8 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         width: 240,
         minWidth: 240,
         height: "100vh",
-        background: "linear-gradient(180deg, rgba(8,11,16,0.96) 0%, rgba(6,8,12,0.98) 100%)",
-        borderRight: "1px solid rgba(255, 255, 255, 0.08)",
+        background: "#000000",
+        borderRight: "1px solid rgba(74, 184, 232, 0.2)",
         display: "flex",
         flexDirection: "column",
         position: "relative",
@@ -529,7 +529,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         onMouseLeave={handleHeaderLeave}
         style={{
           padding: "18px 16px 14px",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+          borderBottom: "1px solid rgba(74, 184, 232, 0.2)",
           position: "relative",
           zIndex: 1,
         }}
@@ -616,8 +616,8 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
             display: "grid",
             gridTemplateColumns: "1fr 1px 1fr 1px 1fr",
             alignItems: "center",
-            background: "rgba(255,255,255,0.02)",
-            border: "1px solid rgba(255,255,255,0.08)",
+            background: "#000000",
+            border: "1px solid rgba(74,184,232,0.25)",
             borderRadius: 6,
             padding: "10px 0",
             position: "relative",
@@ -625,10 +625,10 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
           }}
         >
           <StatCounter label="TOTAL" value={stats.total} color="#4ab8e8" />
-          <div style={{ width: 1, height: 28, background: "rgba(255,255,255,0.08)" }} />
-          <StatCounter label="HIGH" value={stats.high} color="#ff3b5c" />
-          <div style={{ width: 1, height: 28, background: "rgba(255,255,255,0.08)" }} />
-          <StatCounter label="CLEAR" value={stats.cleared} color="#3cb878" />
+          <div style={{ width: 1, height: 28, background: "rgba(74,184,232,0.2)" }} />
+          <StatCounter label="HIGH" value={stats.high} color="#ffffff" />
+          <div style={{ width: 1, height: 28, background: "rgba(74,184,232,0.2)" }} />
+          <StatCounter label="CLEAR" value={stats.cleared} color="#4ab8e8" />
         </div>
       </div>
 
@@ -735,7 +735,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                     fontSize: 10,
                     fontWeight: 600,
                     letterSpacing: "0.12em",
-                    color: "#d4e6f4",
+                    color: "#ffffff",
                     marginBottom: 4,
                     textTransform: "uppercase",
                   }}
@@ -745,7 +745,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 <div
                   style={{
                     fontSize: 9,
-                    color: "#8da8be",
+                    color: "rgba(255, 255, 255, 0.7)",
                     lineHeight: 1.45,
                     letterSpacing: "0.03em",
                   }}
@@ -762,7 +762,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                   style={{
                     width: "82%",
                     height: 28,
-                    border: "1px dashed rgba(255,255,255,0.12)",
+                    border: "1px dashed rgba(74, 184, 232, 0.22)",
                     borderRadius: 5,
                     opacity: 1 - i * 0.18,
                   }}

@@ -195,7 +195,7 @@ export default function AppShell({
 
     // ── Desktop ──
     return (
-        <div style={{ display: "flex", height: "100dvh", background: "#060608", overflow: "hidden", position: "relative" }}>
+        <div style={{ display: "flex", height: "100dvh", background: "#000000", overflow: "hidden", position: "relative" }}>
             {/* Ambient Background Glows */}
             <div style={{ position: 'absolute', top: '-10%', left: '20%', width: '40vw', height: '40vw', borderRadius: '50%', pointerEvents: 'none', zIndex: 0, transform: 'translateZ(0)' }} className="ambient-glow-1" />
             <div style={{ position: 'absolute', bottom: '-10%', right: '10%', width: '45vw', height: '45vw', borderRadius: '50%', pointerEvents: 'none', zIndex: 0, transform: 'translateZ(0)' }} className="ambient-glow-2" />
