@@ -651,7 +651,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
             <div
               style={{
                 fontFamily: "'Barlow Condensed', sans-serif",
-                fontSize: 16,
+                fontSize: 17,
                 fontWeight: 700,
                 letterSpacing: "0.06em",
                 color: isSelected ? "#ffffff" : "#c4d8e8",
@@ -663,7 +663,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8.5,
+                fontSize: 9,
                 fontWeight: 600,
                 letterSpacing: "0.14em",
                 color: isSelected ? "#4ab8e8" : "#6f8d9f",
@@ -686,7 +686,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
         <p
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 10.5,
+            fontSize: 11,
             color: isSelected ? "#c4d8e8" : "#839eaf",
             margin: 0,
             lineHeight: 1.55,
@@ -963,10 +963,10 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
             border: "none",
             outline: "none",
             fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 12.5,
+            fontSize: 13.5,
             letterSpacing: "0.04em",
             color: isActive ? "#e8c84a" : "#c8dde8",
-            padding: "16px 12px",
+            padding: "16px 14px",
             caretColor: "#4ab8e8",
           }}
         />
@@ -1020,7 +1020,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                 onClick={() => url && !isActive && onSubmit()}
                 disabled={!url || isActive}
                 style={{
-                  padding: "9px 22px",
+                  padding: "10px 24px",
                   background: url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.08)",
                   border: `1px solid ${url && !isActive ? "#7ed5ff" : "rgba(255,255,255,0.08)"}`,
                   borderRadius: 6,
@@ -1037,7 +1037,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                 <span
                   style={{
                     fontFamily: "'Barlow Condensed', sans-serif",
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: 800,
                     letterSpacing: "0.14em",
                     color: url && !isActive ? "#040b14" : "#5b7787",
@@ -1509,7 +1509,7 @@ export default function CommandBar({
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setContainerHovered(true)}
       onMouseLeave={() => setContainerHovered(false)}
-      style={{ width: "100%", maxWidth: "100%", overflowX: "hidden", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", padding: "60px 32px 40px", position: "relative" }}
+      style={{ width: "100%", maxWidth: "100%", overflowX: "hidden", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", padding: "32px 32px 24px", position: "relative" }}
     >
       <GridBackground offsetX={gridOffsetX} offsetY={gridOffsetY} />
       <ScanlineOverlay opacity={0.02} speedUp={isLocked} />
@@ -1527,7 +1527,7 @@ export default function CommandBar({
         style={{ position: "absolute", bottom: "20%", right: "15%", width: 350, height: 250, background: "radial-gradient(ellipse, rgba(74,184,232,0.03) 0%, transparent 70%)", pointerEvents: "none" }}
       />
 
-      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 740, display: "flex", flexDirection: "column", gap: 28 }}>
+      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 820, display: "flex", flexDirection: "column", gap: 24 }}>
         {/* ── Hero Header ── */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: "easeOut" }} style={{ textAlign: "center" }}>
           <motion.div
@@ -1539,24 +1539,24 @@ export default function CommandBar({
               alignItems: "center",
               gap: 8,
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 9.5,
+              fontSize: 10,
               fontWeight: 700,
-              letterSpacing: "0.2em",
+              letterSpacing: "0.22em",
               color: "#7ed5ff",
               border: "1px solid rgba(74,184,232,0.3)",
               borderRadius: 4,
-              padding: "5px 14px",
-              marginBottom: 16,
+              padding: "6px 16px",
+              marginBottom: 14,
               background: "rgba(10,16,24,0.9)",
               boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
             }}
           >
-            <Lock size={9} color="#4ab8e8" />
+            <Lock size={9.5} color="#4ab8e8" />
             CLASSIFICATION · RESTRICTED · INTELLIGENCE PLATFORM
-            <Lock size={9} color="#4ab8e8" />
+            <Lock size={9.5} color="#4ab8e8" />
           </motion.div>
 
-          <div style={{ marginBottom: 10 }}>
+          <div style={{ marginBottom: 8 }}>
             <GlitchTitle />
           </div>
 
@@ -1564,7 +1564,7 @@ export default function CommandBar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.6 }}
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.14em", color: "#e2edf8", textTransform: "uppercase", margin: 0 }}
+            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: "0.14em", color: "#ffffff", textTransform: "uppercase", margin: 0 }}
           >
             AI Orchestration Engine for Misinformation Analysis
           </motion.div>
@@ -1588,8 +1588,8 @@ export default function CommandBar({
           <ScanlineOverlay opacity={0.015} speedUp={isLocked} />
           <AnimatePresence>{isLocked && <HoloScanner />}</AnimatePresence>
 
-          <div style={{ padding: "12px 18px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be" }}>MULTIMODAL INGESTION TERMINAL</span>
+          <div style={{ padding: "13px 20px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
+            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be" }}>MULTIMODAL INGESTION TERMINAL</span>
             <div
               style={{
                 display: "flex",
@@ -1610,13 +1610,13 @@ export default function CommandBar({
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
                   style={{
-                    padding: "7px 15px",
+                    padding: "7px 18px",
                     background: activeTab === tab.id ? "rgba(74,184,232,0.14)" : "transparent",
                     border: "none",
                     borderRight: tab.id === "url" ? "1px solid rgba(255,255,255,0.08)" : "none",
                     cursor: "pointer",
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 9.5,
+                    fontSize: 10,
                     fontWeight: activeTab === tab.id ? 700 : 500,
                     letterSpacing: "0.12em",
                     color: activeTab === tab.id ? "#ffffff" : "#718f9f",
@@ -1629,14 +1629,14 @@ export default function CommandBar({
             </div>
           </div>
 
-          <div style={{ padding: "20px 18px", position: "relative", zIndex: 1 }}>
+          <div style={{ padding: "20px 20px", position: "relative", zIndex: 1 }}>
             <ApertureSwitch activeTab={activeTab}>
               {activeTab === "url" ? (
                 <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
                   <URLInput url={url} onUrlChange={onUrlChange} onSubmit={onSubmit} onReset={onReset} isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} />
 
                   <div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be", marginBottom: 10, textTransform: "uppercase" }}>
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be", marginBottom: 10, textTransform: "uppercase" }}>
                       DUAL-MODAL EXTRACTION PIPELINE
                     </div>
                     <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
