@@ -27,26 +27,21 @@ function CmdKButton({ onClick }) {
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
             whileTap={{ scale: 0.93 }}
-            whileHover={{ scale: 1.05 }}
             style={{
                 position: 'relative',
                 width: 36,
                 height: 36,
                 borderRadius: 8,
                 border: `1px solid ${hover ? '#4ab8e8' : 'rgba(255,255,255,0.12)'}`,
-                background: hover
-                    ? 'rgba(74, 184, 232, 0.12)'
-                    : 'linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.3))',
+                background: hover ? 'rgba(74, 184, 232, 0.18)' : 'rgba(255, 255, 255, 0.03)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
                 flexShrink: 0,
-                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                transition: 'all 0.18s ease',
                 marginBottom: 6,
-                boxShadow: hover
-                    ? '0 0 16px rgba(74, 184, 232, 0.35), inset 0 1px 0 rgba(255,255,255,0.15)'
-                    : 'inset 0 1px 0 rgba(255,255,255,0.06)',
+                boxShadow: 'none',
             }}
         >
             <span
@@ -55,10 +50,9 @@ function CmdKButton({ onClick }) {
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: 10.5,
                     fontWeight: 700,
-                    color: hover ? '#ffffff' : '#8da8be',
+                    color: hover ? '#4ab8e8' : '#8da8be',
                     letterSpacing: '-0.02em',
-                    textShadow: hover ? '0 0 8px rgba(74, 184, 232, 0.8)' : 'none',
-                    transition: 'color 0.2s, text-shadow 0.2s',
+                    transition: 'color 0.18s ease',
                 }}
             >
                 ⌘K

@@ -26,7 +26,7 @@ function TrashIcon({ active }) {
 
 function SearchIcon({ focused }) {
     return (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ filter: focused ? `drop-shadow(0 0 4px ${ACCENT_SOFT})` : "none", transition: "filter 0.2s" }}>
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
             <circle cx="6" cy="6" r="4.5" stroke={focused ? ACCENT : "rgba(232,230,224,0.3)"} strokeWidth="1.3" style={{ transition: "stroke 0.2s" }} />
             <path d="M9.5 9.5L12 12" stroke={focused ? ACCENT : "rgba(232,230,224,0.3)"} strokeWidth="1.3" strokeLinecap="round" style={{ transition: "stroke 0.2s" }} />
         </svg>
