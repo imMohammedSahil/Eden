@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import edenLogo from "../../assets/eden-logo.png";
 import {
   Shield,
   AlertTriangle,
@@ -556,15 +557,26 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
               style={{
                 width: 28,
                 height: 28,
-                border: "1px solid rgba(74,184,232,0.4)",
-                borderRadius: 5,
+                border: "1px solid rgba(74,184,232,0.45)",
+                borderRadius: 6,
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "rgba(74,184,232,0.06)",
+                background: "#000000",
+                overflow: "hidden",
+                boxShadow: "0 0 12px rgba(74,184,232,0.25)",
               }}
             >
-              <Shield size={14} color="#4ab8e8" />
+              <img
+                src={edenLogo}
+                alt="Eden Emblem"
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  display: "block",
+                }}
+              />
             </motion.div>
             <div>
               <div
