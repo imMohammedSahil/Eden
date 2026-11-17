@@ -30,7 +30,6 @@ import {
   Film,
   X,
   Eye,
-  TerminalSquare,
   Lock,
   Radar,
   Activity,
@@ -1566,23 +1565,9 @@ export default function CommandBar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.6 }}
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.22em", color: "#e2edf8", textTransform: "uppercase", marginBottom: 14 }}
+            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.22em", color: "#e2edf8", textTransform: "uppercase", marginBottom: 16 }}
           >
             Multimodal Intelligence Platform
-          </motion.div>
-
-          <motion.div
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ delay: 0.3, duration: 0.7, ease: "easeOut" }}
-            style={{ display: "flex", alignItems: "center", gap: 12, justifyContent: "center", marginBottom: 14 }}
-          >
-            <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(74,184,232,0.2) 50%, transparent)" }} />
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8.5, letterSpacing: "0.14em", color: "#8da8be", display: "flex", alignItems: "center", gap: 6 }}>
-              <TerminalSquare size={10} color="#4ab8e8" />
-              SYS-EDEN-v5.0 · ONLINE
-            </div>
-            <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, rgba(74,184,232,0.2) 50%, transparent)" }} />
           </motion.div>
 
           <div style={{ display: "flex", justifyContent: "center" }}>
