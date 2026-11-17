@@ -8,6 +8,8 @@ import ReportDashboard from './components/ReportDashboard';
 import { useOperationHistory } from './hooks/useOperationHistory';
 import CommandPalette from './components/CommandPalette';
 import TubesBackground from './components/TubesBackground';
+import OperationsDirectory from './components/OperationsDirectory';
+import ResearchLibrary from './components/ResearchLibrary';
 import './index.css';
 
 // ── Home page: command bar + live pipeline status ─────────────────────────────
@@ -178,6 +180,8 @@ function App() {
       <Routes>
         <Route path="/" element={<HomePage addOperation={addOperation} />} />
         <Route path="/app" element={<HomePage addOperation={addOperation} />} />
+        <Route path="/operations" element={<OperationsDirectory operations={operations} />} />
+        <Route path="/library" element={<ResearchLibrary />} />
         <Route path="/operation/:id" element={<OperationPage />} />
       </Routes>
       <CommandPalette

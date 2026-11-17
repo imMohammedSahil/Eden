@@ -14,8 +14,8 @@ const ACCENT_SOFT = 'rgba(74,124,247,0.35)';
 
 const NAV_ITEMS = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
-    { icon: ScanSearch, label: 'Operations', path: '/' },
-    { icon: BookOpen, label: 'Library', path: '/' },
+    { icon: ScanSearch, label: 'Operations', path: '/operations' },
+    { icon: BookOpen, label: 'Library', path: '/library' },
 ];
 
 // ── ⌘K trigger button ─────────────────────────────────────────────────────────
@@ -140,11 +140,8 @@ export default function CommandRail({ onOpenPalette }) {
 
             {/* Nav icons with liquid sliding active-pill */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, position: 'relative' }}>
-                {NAV_ITEMS.map(({ icon: Icon, label, path }, i) => {
-                    // NAV_ITEMS share the same path in this app; disambiguate active
-                    // state by index-of-first-match so the pill still has a single
-                    // deterministic owner without altering routing behavior.
-                    const isActive = location.pathname === path && NAV_ITEMS.findIndex(n => n.path === location.pathname) === i;
+                {NAV_ITEMS.map(({ icon: Icon, label, path }) => {
+                    const isActive = location.pathname === path;
                     return (
                         <NavLink
                             key={label}

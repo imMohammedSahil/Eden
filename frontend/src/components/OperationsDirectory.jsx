@@ -1,0 +1,132 @@
+import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import { ScanSearch, ExternalLink, ArrowRight, ShieldAlert, ShieldCheck, Clock, ArrowLeft } from 'lucide-react';
+
+export default function OperationsDirectory({ operations = [] }) {
+  const navigate = useNavigate();
+
+  return (
+    <div style={{ padding: '40px 32px', maxWidth: 1100, margin: '0 auto', color: '#e2edf8', fontFamily: "'IBM Plex Mono', monospace" }}>
+      {/* Top Breadcrumb & Header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
+        <div>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              background: 'transparent',
+              border: 'none',
+              color: '#4ab8e8',
+              cursor: 'pointer',
+              fontSize: 11,
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              marginBottom: 10,
+              padding: 0,
+            }}
+          >
+            <ArrowLeft size={12} /> BACK TO TERMINAL
+          </button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+            <ScanSearch size={22} color="#4ab8e8" />
+            <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 26, fontWeight: 700, letterSpacing: '0.08em', margin: 0, color: '#ffffff' }}>
+              OPERATIONS AUDIT DIRECTORY
+            </h1>
+          </div>
+          <div style={{ fontSize: 11, color: '#7fa0b8', marginTop: 4 }}>
+            System forensic log of ingested multimedia assets and verified intelligence reports.
+          </div>
+        </div>
+        <div style={{ background: 'rgba(74,184,232,0.06)', border: '1px solid rgba(74,184,232,0.25)', padding: '6px 14px', borderRadius: 6, fontSize: 11, color: '#4ab8e8' }}>
+          TOTAL LOGGED: {operations.length}
+        </div>
+      </div>
+
+      {/* Directory Table / Grid */}
+      {operations.length === 0 ? (
+        <div style={{ background: 'rgba(12,16,22,0.85)', border: '1px dashed rgba(255,255,255,0.12)', borderRadius: 10, padding: 60, textAlign: 'center' }}>
+          <ScanSearch size={36} color="#3a5266" style={{ marginBottom: 16 }} />
+          <div style={{ fontSize: 14, fontWeight: 600, color: '#d4e6f4', marginBottom: 6 }}>NO ACTIVE MISSIONS IN LOCAL MEMORY</div>
+          <div style={{ fontSize: 11, color: '#718b9f', marginBottom: 20 }}>Submit a target URL or upload an asset in the main dashboard to generate forensic records.</div>
+          <button
+            onClick={() => navigate('/')}
+            style={{
+              background: 'rgba(74,184,232,0.15)',
+              border: '1px solid #4ab8e8',
+              color: '#4ab8e8',
+              borderRadius: 6,
+              padding: '8px 20px',
+              cursor: 'pointer',
+              fontSize: 11,
+              fontWeight: 600,
+            }}
+          >
+            LAUNCH INTAKE TERMINAL
+          </button>
+        </div>
+      ) : (
+        <div style={{ background: 'rgba(10,13,18,0.95)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, overflow: 'hidden' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr 140px 140px 100px', padding: '12px 18px', background: 'rgba(255,255,255,0.02)', borderBottom: '1px solid rgba(255,255,255,0.08)', fontSize: 9.5, letterSpacing: '0.14em', color: '#6f8d9f', textTransform: 'uppercase' }}>
+            <span>OPERATION ID</span>
+            <span>TARGET ASSET / SOURCE</span>
+            <span>TIMESTAMP</span>
+            <span>THREAT LEVEL</span>
+            <span style={{ textAlign: 'right' }}>ACTION</span>
+          </div>
+          {operations.map((op, i) => {
+            const isHigh = op.riskLevel === 'high';
+            const isLow = op.riskLevel === 'low';
+            const riskColor = isHigh ? '#ff3b5c' : isLow ? '#3cb878' : '#e8c84a';
+
+            return (
+              <motion.div
+                key={op.id}
+                whileHover={{ backgroundColor: 'rgba(74,184,232,0.04)' }}
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: '140px 1fr 140px 140px 100px',
+                  alignItems: 'center',
+                  padding: '14px 18px',
+                  borderBottom: i === operations.length - 1 ? 'none' : '1px solid rgba(255,255,255,0.05)',
+                  fontSize: 11,
+                  transition: 'background 0.2s',
+                }}
+              >
+                <span style={{ color: '#4ab8e8', fontWeight: 600 }}>OP-{String(op.id).slice(0, 8).toUpperCase()}</span>
+                <span style={{ color: '#dce6f2', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', paddingRight: 20 }}>
+                  {op.url || op.label || 'Direct Media Upload'}
+                </span>
+                <span style={{ color: '#7e97aa', fontSize: 10 }}>
+                  {op.timestamp ? new Date(op.timestamp).toLocaleTimeString() : 'RECENT'}
+                </span>
+                <div>
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 4, fontSize: 9, fontWeight: 700, background: `${riskColor}15`, border: `1px solid ${riskColor}40`, color: riskColor }}>
+                    {isHigh ? <ShieldAlert size={10} /> : <ShieldCheck size={10} />}
+                    {op.riskLevel ? op.riskLevel.toUpperCase() : 'AUDITED'}
+                  </span>
+                </div>
+                <div style={{ textAlign: 'right' }}>
+                  <Link
+                    to={`/operation/${op.id}`}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      color: '#4ab8e8',
+                      textDecoration: 'none',
+                      fontSize: 10,
+                      fontWeight: 600,
+                    }}
+                  >
+                    VIEW <ArrowRight size={10} />
+                  </Link>
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
