@@ -485,7 +485,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
   }, []);
 
   const eyebrowText = useScrambleText("EDEN", mounted);
-  const subText = useScrambleText("OSINT OPS", headerHovered || mounted);
+  const subText = useScrambleText("FACT ENGINE", headerHovered || mounted);
   const missionLabel = useScrambleText("MISSION LOG", mounted);
 
   const stats = {
