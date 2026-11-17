@@ -9,9 +9,8 @@ export default function ResearchLibrary() {
   return (
     <div
       style={{
-        padding: '24px 32px',
-        maxWidth: 1050,
-        margin: '0 auto',
+        padding: '24px 36px',
+        width: '100%',
         color: '#e2edf8',
         fontFamily: "'IBM Plex Mono', monospace",
         boxSizing: 'border-box',
@@ -69,7 +68,7 @@ export default function ResearchLibrary() {
           borderTop: '2.5px solid #4ab8e8',
           borderRadius: 10,
           padding: '20px 24px',
-          marginBottom: 20,
+          marginBottom: 18,
           boxShadow: '0 12px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06)',
           position: 'relative',
         }}
