@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ScanSearch, ExternalLink, ArrowRight, ShieldAlert, ShieldCheck, Clock, ArrowLeft } from 'lucide-react';
+import { ExternalLink, ArrowRight, ShieldAlert, ShieldCheck, Clock, ArrowLeft } from 'lucide-react';
 
 export default function OperationsDirectory({ operations = [] }) {
   const navigate = useNavigate();
@@ -35,8 +35,7 @@ export default function OperationsDirectory({ operations = [] }) {
           >
             <ArrowLeft size={13} color="#4ab8e8" strokeWidth={2.5} /> BACK TO TERMINAL
           </motion.button>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <ScanSearch size={22} color="#4ab8e8" />
+          <div>
             <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 26, fontWeight: 700, letterSpacing: '0.08em', margin: 0, color: '#ffffff' }}>
               OPERATIONS AUDIT DIRECTORY
             </h1>
