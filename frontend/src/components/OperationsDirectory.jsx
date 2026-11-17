@@ -44,8 +44,40 @@ export default function OperationsDirectory({ operations = [] }) {
             System forensic log of ingested multimedia assets and verified intelligence reports.
           </div>
         </div>
-        <div style={{ background: 'rgba(74,184,232,0.06)', border: '1px solid rgba(74,184,232,0.25)', padding: '6px 14px', borderRadius: 6, fontSize: 11, color: '#4ab8e8' }}>
-          TOTAL LOGGED: {operations.length}
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            borderRadius: 4,
+            overflow: 'hidden',
+            border: '1px solid rgba(74, 184, 232, 0.4)',
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: 10,
+            letterSpacing: '0.12em',
+            boxShadow: '0 2px 10px rgba(0,0,0,0.35)',
+          }}
+        >
+          <span
+            style={{
+              background: '#4ab8e8',
+              color: '#040b14',
+              fontWeight: 800,
+              padding: '4px 10px',
+            }}
+          >
+            TOTAL LOGGED
+          </span>
+          <span
+            style={{
+              background: 'rgba(10, 15, 22, 0.95)',
+              color: '#ffffff',
+              fontWeight: 700,
+              padding: '4px 12px',
+              borderLeft: '1px solid rgba(74, 184, 232, 0.3)',
+            }}
+          >
+            {operations.length}
+          </span>
         </div>
       </div>
 
