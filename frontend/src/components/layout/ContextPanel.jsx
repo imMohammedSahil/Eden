@@ -787,38 +787,6 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
           )}
         </AnimatePresence>
       </div>
-
-      {/* ── Footer ── */}
-      <div
-        style={{
-          padding: "10px 16px",
-          borderTop: "1px solid rgba(255,255,255,0.08)",
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          position: "relative",
-          zIndex: 1,
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <Lock size={9} color="#6ba0be" />
-          <span
-            style={{
-              fontSize: 8,
-              letterSpacing: "0.12em",
-              color: "#728d9f",
-            }}
-          >
-            SECURE CHANNEL
-          </span>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <Wifi size={9} color="#6ba0be" />
-          <span style={{ fontSize: 8, color: "#728d9f", letterSpacing: "0.1em" }}>
-            E2E
-          </span>
-        </div>
-      </div>
     </div>
   );
 }

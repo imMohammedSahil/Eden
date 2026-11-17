@@ -1526,10 +1526,6 @@ export default function CommandBar({
         style={{ position: "absolute", bottom: "20%", right: "15%", width: 350, height: 250, background: "radial-gradient(ellipse, rgba(74,184,232,0.03) 0%, transparent 70%)", pointerEvents: "none" }}
       />
 
-      {["tl", "tr", "br", "bl"].map((pos) => (
-        <CornerAccent key={pos} position={pos} flared={containerHovered} />
-      ))}
-
       <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 740, display: "flex", flexDirection: "column", gap: 28 }}>
         {/* ── Hero Header ── */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: "easeOut" }} style={{ textAlign: "center" }}>
