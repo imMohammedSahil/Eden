@@ -654,7 +654,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
                 fontSize: 15,
                 fontWeight: 700,
                 letterSpacing: "0.1em",
-                color: isSelected ? "#c8dde8" : "#5a7080",
+                color: isSelected ? "#f0f6fa" : "#a6bccd",
                 transition: "color 0.25s",
               }}
             >
@@ -665,7 +665,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
                 fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: 8,
                 letterSpacing: "0.14em",
-                color: isSelected ? "#4ab8e8" : "#2a3a48",
+                color: isSelected ? "#4ab8e8" : "#728d9f",
                 marginTop: 1,
               }}
             >
@@ -686,7 +686,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 10,
-            color: isSelected ? "#5a7a8a" : "#2a3a48",
+            color: isSelected ? "#9dc3db" : "#8aa2b5",
             margin: 0,
             lineHeight: 1.6,
             transition: "color 0.25s",
@@ -787,7 +787,7 @@ function FeatureCard({ icon: Icon, title, desc, tag, color, index, metrics }) {
           fontSize: 16,
           fontWeight: 700,
           letterSpacing: "0.08em",
-          color: hovered ? "#c8dde8" : "#4a6070",
+          color: hovered ? "#ffffff" : "#c4d8e8",
           marginBottom: 6,
           transition: "color 0.25s",
           position: "relative",
@@ -795,7 +795,7 @@ function FeatureCard({ icon: Icon, title, desc, tag, color, index, metrics }) {
       >
         {title}
       </div>
-      <p style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: hovered ? "#4a6070" : "#2a3240", margin: 0, lineHeight: 1.65, transition: "color 0.25s", position: "relative" }}>
+      <p style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: hovered ? "#a3bdcf" : "#8fa6b8", margin: 0, lineHeight: 1.65, transition: "color 0.25s", position: "relative" }}>
         {desc}
       </p>
 
@@ -822,7 +822,7 @@ function FeatureCard({ icon: Icon, title, desc, tag, color, index, metrics }) {
                 initial={{ opacity: 0, x: -6 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.05 }}
-                style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.08em", color: "#3a5a6a", display: "flex", alignItems: "center", gap: 5 }}
+                style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.08em", color: "#7da4bd", display: "flex", alignItems: "center", gap: 5 }}
               >
                 <Activity size={8} color={color} />
                 <DecodeText text={m} triggerKey={hovered} speed={14} />
@@ -1488,6 +1488,7 @@ export default function CommandBar({
     style.textContent = `
       @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
       @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      input::placeholder { color: #688299 !important; opacity: 1 !important; }
     `;
     document.head.appendChild(style);
   }, []);
@@ -1543,17 +1544,17 @@ export default function CommandBar({
               fontFamily: "'IBM Plex Mono', monospace",
               fontSize: 9,
               letterSpacing: "0.22em",
-              color: "#2a4050",
-              border: "1px solid #1e2a38",
+              color: "#8faec4",
+              border: "1px solid rgba(255,255,255,0.12)",
               borderRadius: 4,
               padding: "5px 14px",
               marginBottom: 18,
-              background: "rgba(13,17,23,0.8)",
+              background: "rgba(18,25,36,0.9)",
             }}
           >
-            <Lock size={8} color="#2a4050" />
+            <Lock size={8} color="#6b8ca6" />
             CLASSIFICATION · RESTRICTED · INTELLIGENCE PLATFORM
-            <Lock size={8} color="#2a4050" />
+            <Lock size={8} color="#6b8ca6" />
           </motion.div>
 
           <div style={{ marginBottom: 10 }}>
@@ -1564,7 +1565,7 @@ export default function CommandBar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.6 }}
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15, fontWeight: 400, letterSpacing: "0.3em", color: "#3a5060", textTransform: "uppercase", marginBottom: 16 }}
+            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 15, fontWeight: 400, letterSpacing: "0.3em", color: "#a4bed2", textTransform: "uppercase", marginBottom: 16 }}
           >
             Multimodal Intelligence Platform
           </motion.div>
@@ -1576,7 +1577,7 @@ export default function CommandBar({
             style={{ display: "flex", alignItems: "center", gap: 12, justifyContent: "center", marginBottom: 14 }}
           >
             <div style={{ flex: 1, height: 1, background: "linear-gradient(90deg, transparent, #1e2a38 50%, transparent)" }} />
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.14em", color: "#2a3a48", display: "flex", alignItems: "center", gap: 6 }}>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.14em", color: "#7da2be", display: "flex", alignItems: "center", gap: 6 }}>
               <TerminalSquare size={9} />
               SYS-EDEN-v5.0 · ONLINE
             </div>
@@ -1639,7 +1640,7 @@ export default function CommandBar({
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: 9,
                     letterSpacing: "0.12em",
-                    color: activeTab === tab.id ? "#4ab8e8" : "#2a3a48",
+                    color: activeTab === tab.id ? "#4ab8e8" : "#7b96ac",
                     transition: "all 0.2s",
                   }}
                 >
@@ -1656,7 +1657,7 @@ export default function CommandBar({
                   <URLInput url={url} onUrlChange={onUrlChange} onSubmit={onSubmit} onReset={onReset} isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} />
 
                   <div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.18em", color: "#2a3a48", marginBottom: 8, textTransform: "uppercase" }}>
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.18em", color: "#8faec4", marginBottom: 8, textTransform: "uppercase" }}>
                       ANALYSIS MODE
                     </div>
                     <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
@@ -1690,7 +1691,7 @@ export default function CommandBar({
  
         {/* ── Feature Cards ── */}
         <motion.div animate={{ opacity: isLocked ? 0.35 : 1 }} transition={{ duration: 0.4 }} style={{ pointerEvents: isLocked ? "none" : "auto" }}>
-          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.2em", color: "#2a3a48", textAlign: "center", marginBottom: 12, textTransform: "uppercase" }}>
+          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.2em", color: "#8faec4", textAlign: "center", marginBottom: 12, textTransform: "uppercase" }}>
             INTELLIGENCE CAPABILITIES
           </div>
           <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
@@ -1705,10 +1706,10 @@ export default function CommandBar({
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5, duration: 0.5 }}
-          style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: isMobile ? "8px 12px" : "20px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#1e2a38" }}
+          style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: isMobile ? "8px 12px" : "20px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#6b869c" }}
         >
           {["REAL-TIME ANALYSIS", "·", "E2E ENCRYPTED", "·", "ZERO RETENTION", "·", "GDPR COMPLIANT"].map((item, i) => (
-            <span key={i} style={{ color: item === "·" ? "#1a2530" : "#1e2a38" }}>
+            <span key={i} style={{ color: item === "·" ? "#3b5163" : "#6b869c" }}>
               {item}
             </span>
           ))}
