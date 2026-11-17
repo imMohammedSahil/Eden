@@ -26,7 +26,6 @@ function CmdKButton({ onClick }) {
             onClick={onClick}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            title="Command Palette (⌘K)"
             whileTap={{ scale: 0.92 }}
             style={{
                 position: 'relative',
@@ -106,7 +105,6 @@ export default function CommandRail({ onOpenPalette }) {
             {/* Wordmark / home link */}
             <motion.button
                 onClick={() => navigate('/')}
-                title="Eden — Home"
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
                 style={{
@@ -151,7 +149,6 @@ export default function CommandRail({ onOpenPalette }) {
                         <NavLink
                             key={label}
                             to={path}
-                            title={label}
                             end
                             style={{
                                 position: 'relative',
@@ -206,7 +203,6 @@ export default function CommandRail({ onOpenPalette }) {
             <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                title="Settings"
                 style={{
                     width: '36px',
                     height: '36px',

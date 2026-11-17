@@ -478,7 +478,7 @@ function ForensicTimeline({ claims, selectedId, onSelectId }) {
           const pct = total > 1 ? (i / (total - 1)) * 100 : 50;
           const spikeH = 12 + ((meta.weight) * 36);
           return (
-            <button key={i} onClick={() => onSelectId(active ? null : i)} title={c.claim_text}
+            <button key={i} onClick={() => onSelectId(active ? null : i)} 
               style={{
                 position: "absolute", left: `${pct}%`, transform: "translateX(-50%)",
                 bottom: "28px", display: "flex", flexDirection: "column", alignItems: "center",
