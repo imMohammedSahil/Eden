@@ -642,7 +642,6 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <Activity size={10} color="#6ba0be" />
           <span
             style={{
               fontSize: 9,
