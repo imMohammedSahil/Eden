@@ -1508,7 +1508,7 @@ export default function CommandBar({
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setContainerHovered(true)}
       onMouseLeave={() => setContainerHovered(false)}
-      style={{ width: "100%", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", padding: "60px 32px 40px", position: "relative" }}
+      style={{ width: "100%", maxWidth: "100%", overflowX: "hidden", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", padding: "60px 32px 40px", position: "relative" }}
     >
       <GridBackground offsetX={gridOffsetX} offsetY={gridOffsetY} />
       <ScanlineOverlay opacity={0.02} speedUp={isLocked} />

@@ -206,7 +206,7 @@ export default function AppShell({
             <div className="no-print" style={{ position: "relative", zIndex: 10 }}>
                 <ContextPanel operations={operations} activeId={activeId} onClear={onClearHistory} />
             </div>
-            <main style={{ flex: 1, overflowY: "auto", minWidth: 0, position: "relative", zIndex: 10 }}>
+            <main style={{ flex: 1, overflowY: "auto", overflowX: "hidden", minWidth: 0, position: "relative", zIndex: 10 }}>
                 {children}
             </main>
         </div>

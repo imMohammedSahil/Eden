@@ -17,7 +17,7 @@ export function TubesBackground({
 }) {
     return (
         <div
-            className={cn("relative w-full min-h-screen bg-background", className)}
+            className={cn("relative w-full min-h-screen bg-background overflow-x-hidden", className)}
             style={style}
         >
             <div className="relative z-10 w-full">
