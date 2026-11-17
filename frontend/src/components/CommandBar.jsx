@@ -488,7 +488,7 @@ function HoloScanner() {
 
 /* ─── ModeCard — glass slab, 3D tilt, glare ──────────────────────*/
 
-function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }) {
+function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
   const ref = useRef(null);
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);
@@ -626,27 +626,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
           </>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, position: "relative", transform: "translateZ(20px)" }}>
-          <div
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 6,
-              background: isSelected ? "rgba(74,184,232,0.15)" : "rgba(30,42,56,0.6)",
-              border: `1px solid ${isSelected ? "rgba(74,184,232,0.4)" : "rgba(30,42,56,0.8)"}`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              transition: "all 0.25s",
-              boxShadow: isSelected ? "0 0 12px rgba(74,184,232,0.2)" : "none",
-            }}
-          >
-            <Icon
-              size={17}
-              color={isSelected ? "#4ab8e8" : "#3a5060"}
-              style={{ filter: isSelected ? "drop-shadow(0 0 4px rgba(74,184,232,0.8))" : "none", transition: "all 0.25s" }}
-            />
-          </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative", transform: "translateZ(20px)" }}>
           <div>
             <div
               style={{
@@ -1662,7 +1642,6 @@ export default function CommandBar({
                       <ModeCard
                         mode="text"
                         label="Visual & Text Track"
-                        icon={ScanLine}
                         desc="OpenCV frame sampling and OCR text overlay extraction for cross-modal claim corroboration."
                         isSelected={selectedMode === "text"}
                         onClick={onModeChange}
@@ -1671,7 +1650,6 @@ export default function CommandBar({
                       <ModeCard
                         mode="audio"
                         label="Speech & Audio Track"
-                        icon={Mic2}
                         desc="FFmpeg 16kHz stream isolation and Whisper speech-to-text diarization for acoustic forensics."
                         isSelected={selectedMode === "audio"}
                         onClick={onModeChange}
