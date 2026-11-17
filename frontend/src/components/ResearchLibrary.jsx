@@ -1,13 +1,22 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { BookOpen, ArrowLeft, Cpu, FileText, CheckCircle2, Search, Layers, Radio, ShieldCheck } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 
 export default function ResearchLibrary() {
   const navigate = useNavigate();
 
   return (
-    <div style={{ padding: '40px 32px', maxWidth: 1050, margin: '0 auto', color: '#e2edf8', fontFamily: "'IBM Plex Mono', monospace" }}>
+    <div
+      style={{
+        padding: '24px 32px',
+        maxWidth: 1050,
+        margin: '0 auto',
+        color: '#e2edf8',
+        fontFamily: "'IBM Plex Mono', monospace",
+        boxSizing: 'border-box',
+      }}
+    >
       {/* Header */}
       <motion.button
         onClick={() => navigate('/')}
@@ -26,7 +35,7 @@ export default function ResearchLibrary() {
           display: 'inline-flex',
           alignItems: 'center',
           gap: 8,
-          marginBottom: 18,
+          marginBottom: 12,
           padding: '7px 14px',
           transition: 'all 0.2s ease',
         }}
@@ -34,12 +43,21 @@ export default function ResearchLibrary() {
         <ArrowLeft size={13} color="#4ab8e8" strokeWidth={2.5} /> BACK TO TERMINAL
       </motion.button>
 
-      <div style={{ marginBottom: 8 }}>
-        <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 28, fontWeight: 700, letterSpacing: '0.08em', margin: 0, color: '#ffffff' }}>
+      <div style={{ marginBottom: 6 }}>
+        <h1
+          style={{
+            fontFamily: "'Barlow Condensed', sans-serif",
+            fontSize: 26,
+            fontWeight: 700,
+            letterSpacing: '0.08em',
+            margin: 0,
+            color: '#ffffff',
+          }}
+        >
           EDEN RESEARCH & FORENSIC LIBRARY
         </h1>
       </div>
-      <div style={{ fontSize: 11.5, color: '#7fa0b8', marginBottom: 28, lineHeight: 1.6 }}>
+      <div style={{ fontSize: 11.5, color: '#7fa0b8', marginBottom: 18, lineHeight: 1.5 }}>
         IEEE ICAIA 2026 Reference Manual · Multi-Modal Orchestration Engine for Automated Misinformation Analysis
       </div>
 
@@ -50,13 +68,13 @@ export default function ResearchLibrary() {
           border: '1px solid rgba(74,184,232,0.32)',
           borderTop: '2.5px solid #4ab8e8',
           borderRadius: 10,
-          padding: '24px 28px',
-          marginBottom: 32,
+          padding: '20px 24px',
+          marginBottom: 20,
           boxShadow: '0 12px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06)',
           position: 'relative',
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
           <div
             style={{
               display: 'inline-flex',
@@ -81,11 +99,11 @@ export default function ResearchLibrary() {
         <h2
           style={{
             fontFamily: "'Barlow Condensed', sans-serif",
-            fontSize: 23,
+            fontSize: 22,
             fontWeight: 800,
             letterSpacing: '0.04em',
             color: '#ffffff',
-            margin: '0 0 10px',
+            margin: '0 0 8px',
             lineHeight: 1.25,
           }}
         >
@@ -96,15 +114,15 @@ export default function ResearchLibrary() {
           style={{
             fontSize: 11.5,
             color: '#a4bed2',
-            margin: '0 0 18px',
-            lineHeight: 1.65,
+            margin: '0 0 14px',
+            lineHeight: 1.6,
           }}
         >
           Automating cross-modal forensic verification to intercept "cheapfakes" and contextual discrepancies across video, audio, and visual text overlays before viral saturation.
         </p>
 
         {/* Feature Pills */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 12, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
           {[
             'MULTIMODAL DISCREPANCY DETECTION',
             'SUB-SECOND ASYNC ORCHESTRATION',
@@ -130,9 +148,9 @@ export default function ResearchLibrary() {
       </div>
 
       {/* 4 Pillars Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginBottom: 28 }}>
-        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 14, marginBottom: 0 }}>
+        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 16 }}>
+          <div style={{ color: '#4ab8e8', marginBottom: 6, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
             01. INGESTION PIPELINE
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
@@ -140,8 +158,8 @@ export default function ResearchLibrary() {
           </p>
         </div>
 
-        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 16 }}>
+          <div style={{ color: '#4ab8e8', marginBottom: 6, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
             02. DUAL-MODAL EXTRACTION
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
@@ -149,8 +167,8 @@ export default function ResearchLibrary() {
           </p>
         </div>
 
-        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 16 }}>
+          <div style={{ color: '#4ab8e8', marginBottom: 6, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
             03. LIVE WEB CORROBORATION
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
@@ -158,8 +176,8 @@ export default function ResearchLibrary() {
           </p>
         </div>
 
-        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+        <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 16 }}>
+          <div style={{ color: '#4ab8e8', marginBottom: 6, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
             04. THREAT SCORING GAUGE
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
