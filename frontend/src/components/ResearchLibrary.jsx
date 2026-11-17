@@ -60,8 +60,8 @@ export default function ResearchLibrary() {
       {/* 4 Pillars Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: 16, marginBottom: 28 }}>
         <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#4ab8e8', marginBottom: 8, fontWeight: 600, fontSize: 12 }}>
-            <Layers size={16} /> 01. INGESTION PIPELINE
+          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+            01. INGESTION PIPELINE
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
             Cascading acquisition via <code>yt-dlp</code>, <code>Instaloader</code> session proxying, and local multipart file passthrough for high-throughput media ingestion.
@@ -69,8 +69,8 @@ export default function ResearchLibrary() {
         </div>
 
         <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#4ab8e8', marginBottom: 8, fontWeight: 600, fontSize: 12 }}>
-            <Cpu size={16} /> 02. DUAL-MODAL EXTRACTION
+          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+            02. DUAL-MODAL EXTRACTION
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
             Visual Track: 1 frame/sec OpenCV extraction + Tesseract/EasyOCR. Audio Track: FFmpeg stream isolation (16kHz mono) + Whisper speech-to-text diarization.
@@ -78,8 +78,8 @@ export default function ResearchLibrary() {
         </div>
 
         <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#4ab8e8', marginBottom: 8, fontWeight: 600, fontSize: 12 }}>
-            <Search size={16} /> 03. LIVE WEB CORROBORATION
+          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+            03. LIVE WEB CORROBORATION
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
             Automated claim decomposition into targeted search queries verified against DuckDuckGo HTML & Yahoo Search indexes for live provenance validation.
@@ -87,8 +87,8 @@ export default function ResearchLibrary() {
         </div>
 
         <div style={{ background: 'rgba(10,13,18,0.9)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 8, padding: 18 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#4ab8e8', marginBottom: 8, fontWeight: 600, fontSize: 12 }}>
-            <ShieldCheck size={16} /> 04. THREAT SCORING GAUGE
+          <div style={{ color: '#4ab8e8', marginBottom: 8, fontWeight: 700, fontSize: 12, letterSpacing: '0.08em' }}>
+            04. THREAT SCORING GAUGE
           </div>
           <p style={{ fontSize: 10.5, color: '#8da4b5', lineHeight: 1.5, margin: 0 }}>
             Composite weighted credibility calculation mapping extracted assertions to Verified, Plausible, Unverified, Misleading, and False threat classifications.
