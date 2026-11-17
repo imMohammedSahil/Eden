@@ -1565,14 +1565,10 @@ export default function CommandBar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.6 }}
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.22em", color: "#e2edf8", textTransform: "uppercase", marginBottom: 16 }}
+            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.22em", color: "#e2edf8", textTransform: "uppercase", margin: 0 }}
           >
             Multimodal Intelligence Platform
           </motion.div>
-
-          <div style={{ display: "flex", justifyContent: "center" }}>
-            <StatusBar isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} url={url} />
-          </div>
         </motion.div>
 
         {/* ── Command Panel ── */}
