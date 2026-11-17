@@ -17,7 +17,6 @@ import {
 import {
   Search,
   Upload,
-  Cpu,
   Mic2,
   ScanLine,
   FileAudio,
@@ -1590,10 +1589,7 @@ export default function CommandBar({
           <AnimatePresence>{isLocked && <HoloScanner />}</AnimatePresence>
 
           <div style={{ padding: "12px 18px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <Cpu size={13} color="#4ab8e8" />
-              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be" }}>MULTIMODAL INGESTION TERMINAL</span>
-            </div>
+            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be" }}>MULTIMODAL INGESTION TERMINAL</span>
             <div
               style={{
                 display: "flex",
