@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ExternalLink, ArrowRight, ShieldAlert, ShieldCheck, Clock, ArrowLeft } from 'lucide-react';
+import { ExternalLink, ArrowRight, ShieldAlert, ShieldCheck, Clock, ArrowLeft, Terminal, FolderArchive } from 'lucide-react';
 
 export default function OperationsDirectory({ operations = [] }) {
   const navigate = useNavigate();
@@ -52,24 +52,35 @@ export default function OperationsDirectory({ operations = [] }) {
       {/* Directory Table / Grid */}
       {operations.length === 0 ? (
         <div style={{ background: 'rgba(12,16,22,0.85)', border: '1px dashed rgba(255,255,255,0.12)', borderRadius: 10, padding: 60, textAlign: 'center' }}>
-          <ScanSearch size={36} color="#3a5266" style={{ marginBottom: 16 }} />
+          <FolderArchive size={34} color="#3a5266" strokeWidth={1.5} style={{ marginBottom: 14 }} />
           <div style={{ fontSize: 14, fontWeight: 600, color: '#d4e6f4', marginBottom: 6 }}>NO ACTIVE MISSIONS IN LOCAL MEMORY</div>
           <div style={{ fontSize: 11, color: '#718b9f', marginBottom: 20 }}>Submit a target URL or upload an asset in the main dashboard to generate forensic records.</div>
-          <button
+          <motion.button
             onClick={() => navigate('/')}
+            whileHover={{ scale: 1.02, backgroundColor: '#4ab8e8', color: '#040b14', borderColor: '#7ed5ff' }}
+            whileTap={{ scale: 0.98 }}
             style={{
-              background: 'rgba(74,184,232,0.15)',
-              border: '1px solid #4ab8e8',
-              color: '#4ab8e8',
+              background: 'rgba(74, 184, 232, 0.12)',
+              border: '1px solid rgba(74, 184, 232, 0.45)',
               borderRadius: 6,
-              padding: '8px 20px',
+              color: '#dff1fc',
               cursor: 'pointer',
+              fontFamily: "'IBM Plex Mono', monospace",
               fontSize: 11,
-              fontWeight: 600,
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: 8,
+              padding: '9px 20px',
+              transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+              boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
             }}
           >
-            LAUNCH INTAKE TERMINAL
-          </button>
+            <Terminal size={13} strokeWidth={2.5} />
+            <span>LAUNCH INTAKE TERMINAL</span>
+            <ArrowRight size={13} strokeWidth={2.5} />
+          </motion.button>
         </div>
       ) : (
         <div style={{ background: 'rgba(10,13,18,0.95)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 10, overflow: 'hidden' }}>
