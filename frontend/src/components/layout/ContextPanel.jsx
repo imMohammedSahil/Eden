@@ -713,23 +713,26 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                paddingTop: 48,
-                gap: 12,
+                paddingTop: 56,
+                paddingLeft: 12,
+                paddingRight: 12,
+                gap: 14,
               }}
             >
               <motion.div
-                animate={{ opacity: [0.3, 0.6, 0.3] }}
+                animate={{ opacity: [0.35, 0.75, 0.35] }}
                 transition={{ duration: 3, repeat: Infinity }}
               >
-                <Radio size={24} color="#4a6e8a" />
+                <Radio size={32} color="#4ab8e8" />
               </motion.div>
               <div style={{ textAlign: "center" }}>
                 <div
                   style={{
-                    fontSize: 9,
+                    fontSize: 12,
+                    fontWeight: 600,
                     letterSpacing: "0.14em",
-                    color: "#8da8be",
-                    marginBottom: 4,
+                    color: "#d4e6f4",
+                    marginBottom: 6,
                     textTransform: "uppercase",
                   }}
                 >
@@ -737,10 +740,10 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 </div>
                 <div
                   style={{
-                    fontSize: 8,
-                    color: "#718b9f",
-                    lineHeight: 1.6,
-                    letterSpacing: "0.06em",
+                    fontSize: 10.5,
+                    color: "#8da8be",
+                    lineHeight: 1.5,
+                    letterSpacing: "0.04em",
                   }}
                 >
                   Submit a URL to begin
