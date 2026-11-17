@@ -71,15 +71,13 @@ export default function OperationsDirectory({ operations = [] }) {
               letterSpacing: '0.12em',
               display: 'inline-flex',
               alignItems: 'center',
-              gap: 8,
-              padding: '9px 20px',
+              justifyContent: 'center',
+              padding: '9px 22px',
               transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
               boxShadow: '0 4px 16px rgba(0,0,0,0.3)',
             }}
           >
-            <Terminal size={13} strokeWidth={2.5} />
-            <span>LAUNCH INTAKE TERMINAL</span>
-            <ArrowRight size={13} strokeWidth={2.5} />
+            LAUNCH INTAKE TERMINAL
           </motion.button>
         </div>
       ) : (
