@@ -671,7 +671,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
                 marginTop: 2,
               }}
             >
-              {mode === "text" ? "TEXT ANALYSIS" : "AUDIO ANALYSIS"}
+              {mode === "text" ? "OPENCV + OCR" : "WHISPER + STT"}
             </div>
           </div>
           {isSelected && (
@@ -1641,23 +1641,23 @@ export default function CommandBar({
 
                   <div>
                     <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be", marginBottom: 10, textTransform: "uppercase" }}>
-                      ANALYSIS MODE
+                      DUAL-MODAL EXTRACTION PIPELINE
                     </div>
                     <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
                       <ModeCard
                         mode="text"
-                        label="Text Focus"
+                        label="Visual & Text Track"
                         icon={ScanLine}
-                        desc="Optimized for visual content extraction, OCR, and text-based claim verification"
+                        desc="OpenCV frame sampling and OCR text overlay extraction for cross-modal claim corroboration."
                         isSelected={selectedMode === "text"}
                         onClick={onModeChange}
                         locked={isLocked}
                       />
                       <ModeCard
                         mode="audio"
-                        label="Audio Focus"
+                        label="Speech & Audio Track"
                         icon={Mic2}
-                        desc="Deep audio analysis with speech transcription and acoustic intelligence"
+                        desc="FFmpeg 16kHz stream isolation and Whisper speech-to-text diarization for acoustic forensics."
                         isSelected={selectedMode === "audio"}
                         onClick={onModeChange}
                         locked={isLocked}
