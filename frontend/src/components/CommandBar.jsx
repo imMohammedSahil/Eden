@@ -332,7 +332,7 @@ function GlitchTitle() {
         transition={{ duration: 0.08 }}
         style={{
           fontFamily: "'Barlow Condensed', sans-serif",
-          fontSize: "clamp(52px, 8vw, 88px)",
+          fontSize: "clamp(58px, 7.5vw, 92px)",
           fontWeight: 800,
           letterSpacing: "0.18em",
           color: "#e8f4fc",
@@ -354,7 +354,7 @@ function GlitchTitle() {
               position: "absolute",
               inset: 0,
               fontFamily: "'Barlow Condensed', sans-serif",
-              fontSize: "clamp(52px, 8vw, 88px)",
+              fontSize: "clamp(58px, 7.5vw, 92px)",
               fontWeight: 800,
               letterSpacing: "0.18em",
               color: "#4ab8e8",
@@ -372,7 +372,7 @@ function GlitchTitle() {
               position: "absolute",
               inset: 0,
               fontFamily: "'Barlow Condensed', sans-serif",
-              fontSize: "clamp(52px, 8vw, 88px)",
+              fontSize: "clamp(58px, 7.5vw, 92px)",
               fontWeight: 800,
               letterSpacing: "0.18em",
               color: "#ff3b5c",
@@ -538,7 +538,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
         disabled={locked}
         style={{
           width: "100%",
-          padding: "16px 18px",
+          padding: "18px 20px",
           background: isSelected ? "rgba(14,24,36,0.95)" : "rgba(12,17,24,0.85)",
           border: isSelected ? "1.5px solid #4ab8e8" : "1px solid rgba(255,255,255,0.14)",
           borderRadius: 8,
@@ -626,11 +626,11 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
           </>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8, position: "relative", transform: "translateZ(20px)" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 10, position: "relative", transform: "translateZ(20px)" }}>
           <div
             style={{
-              width: 32,
-              height: 32,
+              width: 36,
+              height: 36,
               borderRadius: 6,
               background: isSelected ? "rgba(74,184,232,0.15)" : "rgba(30,42,56,0.6)",
               border: `1px solid ${isSelected ? "rgba(74,184,232,0.4)" : "rgba(30,42,56,0.8)"}`,
@@ -642,7 +642,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
             }}
           >
             <Icon
-              size={15}
+              size={17}
               color={isSelected ? "#4ab8e8" : "#3a5060"}
               style={{ filter: isSelected ? "drop-shadow(0 0 4px rgba(74,184,232,0.8))" : "none", transition: "all 0.25s" }}
             />
@@ -651,7 +651,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
             <div
               style={{
                 fontFamily: "'Barlow Condensed', sans-serif",
-                fontSize: 17,
+                fontSize: 18,
                 fontWeight: 700,
                 letterSpacing: "0.06em",
                 color: isSelected ? "#ffffff" : "#c4d8e8",
@@ -663,7 +663,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9.5,
+                fontSize: 10,
                 fontWeight: 700,
                 letterSpacing: "0.12em",
                 color: isSelected ? "#040b14" : "#4ab8e8",
@@ -691,10 +691,10 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
         <p
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 11,
+            fontSize: 11.5,
             color: isSelected ? "#dcebf7" : "#a8c0d2",
             margin: 0,
-            lineHeight: 1.55,
+            lineHeight: 1.6,
             transition: "color 0.25s",
             position: "relative",
             transform: "translateZ(14px)",
@@ -940,13 +940,13 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
           />
         )}
 
-        <div style={{ padding: "0 14px", display: "flex", alignItems: "center", borderRight: "1px solid rgba(74,184,232,0.25)" }}>
+        <div style={{ padding: "0 16px", display: "flex", alignItems: "center", borderRight: "1px solid rgba(74,184,232,0.25)" }}>
           {isActive ? (
             <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}>
-              <Loader2 size={16} color="#e8c84a" />
+              <Loader2 size={18} color="#e8c84a" />
             </motion.div>
           ) : (
-            <Search size={16} color="#4ab8e8" style={{ transition: "color 0.25s" }} />
+            <Search size={18} color="#4ab8e8" style={{ transition: "color 0.25s" }} />
           )}
         </div>
 
@@ -968,10 +968,10 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
             border: "none",
             outline: "none",
             fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 13.5,
+            fontSize: 14,
             letterSpacing: "0.04em",
             color: isActive ? "#e8c84a" : "#ffffff",
-            padding: "16px 14px",
+            padding: "18px 16px",
             caretColor: "#4ab8e8",
           }}
         />
@@ -1025,7 +1025,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                 onClick={() => url && !isActive && onSubmit()}
                 disabled={!url || isActive}
                 style={{
-                  padding: "10px 24px",
+                  padding: "11px 26px",
                   background: url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.14)",
                   border: `1px solid ${url && !isActive ? "#7ed5ff" : "rgba(74,184,232,0.4)"}`,
                   borderRadius: 6,
@@ -1042,7 +1042,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                 <span
                   style={{
                     fontFamily: "'Barlow Condensed', sans-serif",
-                    fontSize: 15,
+                    fontSize: 15.5,
                     fontWeight: 800,
                     letterSpacing: "0.14em",
                     color: url && !isActive ? "#040b14" : "#4ab8e8",
@@ -1514,7 +1514,21 @@ export default function CommandBar({
       onMouseMove={handleMouseMove}
       onMouseEnter={() => setContainerHovered(true)}
       onMouseLeave={() => setContainerHovered(false)}
-      style={{ width: "100%", maxWidth: "100%", overflowX: "hidden", background: "transparent", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "flex-start", padding: "32px 32px 24px", position: "relative" }}
+      style={{
+        width: "100%",
+        maxWidth: "100%",
+        overflowX: "hidden",
+        background: "transparent",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: isSubmitted ? "flex-start" : "center",
+        flex: 1,
+        minHeight: "100%",
+        padding: isSubmitted ? "24px 32px 20px" : "32px 36px",
+        boxSizing: "border-box",
+        position: "relative",
+      }}
     >
       <GridBackground offsetX={gridOffsetX} offsetY={gridOffsetY} />
       <ScanlineOverlay opacity={0.02} speedUp={isLocked} />
@@ -1532,7 +1546,7 @@ export default function CommandBar({
         style={{ position: "absolute", bottom: "20%", right: "15%", width: 350, height: 250, background: "radial-gradient(ellipse, rgba(74,184,232,0.03) 0%, transparent 70%)", pointerEvents: "none" }}
       />
 
-      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 820, display: "flex", flexDirection: "column", gap: 24 }}>
+      <div style={{ position: "relative", zIndex: 1, width: "100%", maxWidth: 1040, display: "flex", flexDirection: "column", gap: 24 }}>
         {/* ── Hero Header ── */}
         <motion.div initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: "easeOut" }} style={{ textAlign: "center" }}>
           <motion.div
@@ -1672,7 +1686,7 @@ export default function CommandBar({
             </ApertureSwitch>
           </div>
         </motion.div>
- 
+
         {/* ── Feature Cards (Preserved for Landing Page) ── */}
         {false && (
           <>
@@ -1686,7 +1700,7 @@ export default function CommandBar({
                 ))}
               </div>
             </motion.div>
-     
+
             {/* ── Footer ── */}
             <motion.div
               initial={{ opacity: 0 }}

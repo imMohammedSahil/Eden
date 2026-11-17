@@ -18,9 +18,9 @@ export function TubesBackground({
     return (
         <div
             className={cn("relative w-full min-h-screen bg-background overflow-x-hidden", className)}
-            style={style}
+            style={{ ...style, minHeight: '100%', display: 'flex', flexDirection: 'column' }}
         >
-            <div className="relative z-10 w-full">
+            <div className="relative z-10 w-full" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
                 {children}
             </div>
         </div>
