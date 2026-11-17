@@ -472,15 +472,17 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           width: "100%",
           padding: "18px 20px",
           background: isSelected ? "#4ab8e8" : "#000000",
-          border: isSelected ? "1.5px solid #7ed5ff" : `1px solid ${hovered ? "rgba(74,184,232,0.6)" : "rgba(74,184,232,0.3)"}`,
+          border: isSelected ? "1.5px solid #4ab8e8" : `1px solid ${hovered ? "rgba(74,184,232,0.6)" : "rgba(74,184,232,0.3)"}`,
           borderRadius: 8,
           cursor: locked ? "not-allowed" : "pointer",
           textAlign: "left",
           position: "relative",
           overflow: "hidden",
+          outline: "none",
+          WebkitTapHighlightColor: "transparent",
           transition: "background 0.2s, border 0.2s, box-shadow 0.2s",
           boxShadow: isSelected
-            ? "0 0 24px rgba(74,184,232,0.4)"
+            ? "0 0 20px rgba(74,184,232,0.35)"
             : hovered
               ? "0 0 16px rgba(74,184,232,0.15)"
               : "none",
@@ -1319,6 +1321,7 @@ export default function CommandBar({
       @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&display=swap');
       @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
       input::placeholder { color: rgba(255, 255, 255, 0.45) !important; opacity: 1 !important; }
+      button:focus, button:focus-visible, button:active { outline: none !important; -webkit-tap-highlight-color: transparent !important; }
     `;
     document.head.appendChild(style);
   }, []);
