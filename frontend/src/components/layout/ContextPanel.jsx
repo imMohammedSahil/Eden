@@ -512,14 +512,13 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         minWidth: 240,
         height: "100vh",
         background: "linear-gradient(180deg, rgba(8,11,16,0.96) 0%, rgba(6,8,12,0.98) 100%)",
-        backdropFilter: "blur(16px)",
-        WebkitBackdropFilter: "blur(16px)",
         borderRight: "1px solid rgba(255, 255, 255, 0.08)",
         display: "flex",
         flexDirection: "column",
         position: "relative",
         overflow: "hidden",
         fontFamily: "'IBM Plex Mono', monospace",
+        transform: "translateZ(0)",
       }}
     >
       <ScanlineOverlay />
