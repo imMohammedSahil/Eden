@@ -471,16 +471,16 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
         style={{
           width: "100%",
           padding: "18px 20px",
-          background: "#000000",
-          border: isSelected ? "1.5px solid #4ab8e8" : `1px solid ${hovered ? "rgba(74,184,232,0.6)" : "rgba(74,184,232,0.3)"}`,
+          background: isSelected ? "#4ab8e8" : "#000000",
+          border: isSelected ? "1.5px solid #7ed5ff" : `1px solid ${hovered ? "rgba(74,184,232,0.6)" : "rgba(74,184,232,0.3)"}`,
           borderRadius: 8,
           cursor: locked ? "not-allowed" : "pointer",
           textAlign: "left",
           position: "relative",
           overflow: "hidden",
-          transition: "border 0.2s, box-shadow 0.2s",
+          transition: "background 0.2s, border 0.2s, box-shadow 0.2s",
           boxShadow: isSelected
-            ? "0 0 24px rgba(74,184,232,0.15) inset, 0 0 16px rgba(74,184,232,0.1)"
+            ? "0 0 24px rgba(74,184,232,0.4)"
             : hovered
               ? "0 0 16px rgba(74,184,232,0.15)"
               : "none",
@@ -488,24 +488,14 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
         }}
       >
         {isSelected && (
-          <>
-            <div
-              style={{
-                position: "absolute",
-                inset: 0,
-                background: "radial-gradient(ellipse at 30% 50%, rgba(74,184,232,0.12) 0%, transparent 70%)",
-                pointerEvents: "none",
-              }}
-            />
-            <svg aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.12, pointerEvents: "none" }}>
-              <defs>
-                <pattern id={`egrid-${mode}`} width="14" height="14" patternUnits="userSpaceOnUse">
-                  <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#4ab8e8" strokeWidth="0.5" />
-                </pattern>
-              </defs>
-              <rect width="100%" height="100%" fill={`url(#egrid-${mode})`} />
-            </svg>
-          </>
+          <svg aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.08, pointerEvents: "none" }}>
+            <defs>
+              <pattern id={`egrid-${mode}`} width="14" height="14" patternUnits="userSpaceOnUse">
+                <path d="M 14 0 L 0 0 0 14" fill="none" stroke="#000000" strokeWidth="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill={`url(#egrid-${mode})`} />
+          </svg>
         )}
 
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative" }}>
@@ -514,10 +504,10 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
               style={{
                 fontFamily: "'Barlow Condensed', sans-serif",
                 fontSize: 18,
-                fontWeight: 700,
+                fontWeight: 800,
                 letterSpacing: "0.06em",
-                color: "#ffffff",
-                transition: "color 0.25s",
+                color: isSelected ? "#000000" : "#ffffff",
+                transition: "color 0.2s",
               }}
             >
               {label}
@@ -528,9 +518,9 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
                 fontSize: 10,
                 fontWeight: 700,
                 letterSpacing: "0.12em",
-                color: isSelected ? "#000000" : "#4ab8e8",
-                background: isSelected ? "#4ab8e8" : "transparent",
-                border: isSelected ? "1px solid #4ab8e8" : "1px solid rgba(74,184,232,0.4)",
+                color: isSelected ? "#4ab8e8" : "#4ab8e8",
+                background: isSelected ? "#000000" : "transparent",
+                border: isSelected ? "1px solid #000000" : "1px solid rgba(74,184,232,0.4)",
                 padding: "2px 8px",
                 borderRadius: 4,
                 display: "inline-block",
@@ -541,23 +531,28 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
             </div>
           </div>
           {isSelected && (
-            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} style={{ marginLeft: "auto" }}>
-              <motion.div
-                animate={{ boxShadow: ["0 0 4px #4ab8e8", "0 0 10px #4ab8e8", "0 0 4px #4ab8e8"] }}
-                transition={{ duration: 1.6, repeat: Infinity }}
-                style={{ width: 8, height: 8, borderRadius: "50%", background: "#4ab8e8" }}
+            <div style={{ marginLeft: "auto", display: "flex", alignItems: "center" }}>
+              <div
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  background: "#000000",
+                  boxShadow: "0 0 6px rgba(0,0,0,0.4)",
+                }}
               />
-            </motion.div>
+            </div>
           )}
         </div>
         <p
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 11.5,
-            color: isSelected ? "#ffffff" : "rgba(255,255,255,0.7)",
+            fontWeight: isSelected ? 500 : 400,
+            color: isSelected ? "#040b14" : "rgba(255,255,255,0.7)",
             margin: 0,
             lineHeight: 1.6,
-            transition: "color 0.25s",
+            transition: "color 0.2s",
             position: "relative",
           }}
         >
