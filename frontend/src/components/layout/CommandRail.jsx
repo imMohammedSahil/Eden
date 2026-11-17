@@ -198,27 +198,6 @@ export default function CommandRail({ onOpenPalette }) {
                     );
                 })}
             </div>
-
-            {/* Settings pinned at bottom */}
-            <motion.button
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                style={{
-                    width: '36px',
-                    height: '36px',
-                    borderRadius: '8px',
-                    border: '1px solid transparent',
-                    background: 'transparent',
-                    color: 'var(--color-text-muted)',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    cursor: 'pointer',
-                    transition: 'color 120ms ease',
-                }}
-            >
-                <Settings size={16} strokeWidth={1.5} />
-            </motion.button>
         </nav>
     );
 }
