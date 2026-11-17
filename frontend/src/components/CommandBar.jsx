@@ -1565,9 +1565,9 @@ export default function CommandBar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.6 }}
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.22em", color: "#e2edf8", textTransform: "uppercase", margin: 0 }}
+            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 16, fontWeight: 600, letterSpacing: "0.14em", color: "#e2edf8", textTransform: "uppercase", margin: 0 }}
           >
-            Multimodal Intelligence Platform
+            AI Orchestration Engine for Misinformation Analysis
           </motion.div>
         </motion.div>
 
