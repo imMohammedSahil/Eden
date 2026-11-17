@@ -8,7 +8,6 @@ import ReportDashboard from './components/ReportDashboard';
 import { useOperationHistory } from './hooks/useOperationHistory';
 import CommandPalette from './components/CommandPalette';
 import TubesBackground from './components/TubesBackground';
-import SysMonitorHUD from './components/SysMonitorHUD';
 import './index.css';
 
 // ── Home page: command bar + live pipeline status ─────────────────────────────
@@ -187,7 +186,6 @@ function App() {
         operations={operations}
         onClearHistory={clearHistory}
       />
-      <SysMonitorHUD />
     </AppShell>
   );
 }
