@@ -139,38 +139,8 @@ function useTypingPlaceholder(strings, speed = 60, pause = 2200) {
  * `range` extends the hoverable hit-area beyond the child's visual bounds
  * so the pull is felt slightly before the pointer actually touches it.
  */
-function Magnetic({ children, strength = 0.35, range = 24, disabled = false }) {
-  const outerRef = useRef(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const sx = useSpring(x, { stiffness: 260, damping: 20, mass: 0.4 });
-  const sy = useSpring(y, { stiffness: 260, damping: 20, mass: 0.4 });
-
-  const handleMove = (e) => {
-    if (disabled) return;
-    const el = outerRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const relX = e.clientX - (rect.left + rect.width / 2);
-    const relY = e.clientY - (rect.top + rect.height / 2);
-    x.set(relX * strength);
-    y.set(relY * strength);
-  };
-  const handleLeave = () => {
-    x.set(0);
-    y.set(0);
-  };
-
-  return (
-    <div
-      ref={outerRef}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      style={{ padding: range, margin: -range, display: "inline-flex" }}
-    >
-      <motion.div style={{ x: sx, y: sy, display: "inline-flex" }}>{children}</motion.div>
-    </div>
-  );
+function Magnetic({ children }) {
+  return children;
 }
 
 /**
@@ -493,11 +463,10 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
 
   return (
     <div style={{ flex: 1 }}>
-      <motion.button
+      <button
         onClick={() => !locked && onClick(mode)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
-        whileHover={!locked ? { y: -2 } : {}}
         disabled={locked}
         style={{
           width: "100%",
@@ -509,7 +478,7 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           textAlign: "left",
           position: "relative",
           overflow: "hidden",
-          transition: "border 0.25s, background 0.25s, opacity 0.3s, box-shadow 0.25s",
+          transition: "border 0.2s, box-shadow 0.2s",
           boxShadow: isSelected
             ? "0 0 24px rgba(74,184,232,0.15) inset, 0 0 16px rgba(74,184,232,0.1)"
             : hovered
@@ -520,15 +489,13 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
       >
         {isSelected && (
           <>
-            <motion.div
-              layoutId="modeGlow"
+            <div
               style={{
                 position: "absolute",
                 inset: 0,
                 background: "radial-gradient(ellipse at 30% 50%, rgba(74,184,232,0.12) 0%, transparent 70%)",
                 pointerEvents: "none",
               }}
-              transition={{ type: "spring", stiffness: 400, damping: 30 }}
             />
             <svg aria-hidden style={{ position: "absolute", inset: 0, width: "100%", height: "100%", opacity: 0.12, pointerEvents: "none" }}>
               <defs>
@@ -538,18 +505,6 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
               </defs>
               <rect width="100%" height="100%" fill={`url(#egrid-${mode})`} />
             </svg>
-            <motion.div
-              animate={{ x: ["-30%", "130%"] }}
-              transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
-              style={{
-                position: "absolute",
-                top: 0,
-                bottom: 0,
-                width: "18%",
-                background: "linear-gradient(90deg, transparent, rgba(74,184,232,0.12), transparent)",
-                pointerEvents: "none",
-              }}
-            />
           </>
         )}
 
@@ -608,7 +563,7 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
         >
           {desc}
         </p>
-      </motion.button>
+      </button>
     </div>
   );
 }
@@ -766,38 +721,13 @@ function FeatureCard({ icon: Icon, title, desc, tag, color, index, metrics }) {
 function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessing, isSubmitting }) {
   const placeholder = useTypingPlaceholder(PLACEHOLDERS);
   const inputRef = useRef(null);
-  const barRef = useRef(null);
   const [focused, setFocused] = useState(false);
   const isActive = isProcessing || isSubmitting;
   const isValidFormat = /^https?:\/\/.+/.test(url || "");
 
-  // Subtle 3D lean of the whole bar toward the cursor (glass-panel feel,
-  // gentler than the mode cards since it holds live text).
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const spx = useSpring(px, { stiffness: 150, damping: 20 });
-  const spy = useSpring(py, { stiffness: 150, damping: 20 });
-  const rotateX = useTransform(spy, [0, 1], [1.4, -1.4]);
-  const rotateY = useTransform(spx, [0, 1], [-1.4, 1.4]);
-
-  const handleBarMove = (e) => {
-    const el = barRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    px.set((e.clientX - rect.left) / rect.width);
-    py.set((e.clientY - rect.top) / rect.height);
-  };
-  const handleBarLeave = () => {
-    px.set(0.5);
-    py.set(0.5);
-  };
-
   return (
-    <div style={{ position: "relative", perspective: 1200 }}>
+    <div style={{ position: "relative" }}>
       <motion.div
-        ref={barRef}
-        onMouseMove={handleBarMove}
-        onMouseLeave={handleBarLeave}
         animate={{
           boxShadow: isActive
             ? [
@@ -813,7 +743,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
               ]
               : url
                 ? "0 0 0 1px rgba(74,184,232,0.3), 0 0 20px rgba(74,184,232,0.08)"
-                : "0 0 0 1px rgba(30,42,56,0.9)",
+                : "0 0 0 1px rgba(74,184,232,0.35)",
         }}
         transition={{ duration: isActive || focused ? 1.8 : 0.3, repeat: isActive || focused ? Infinity : 0 }}
         style={{
@@ -825,9 +755,6 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
           overflow: "hidden",
           transition: "border 0.3s",
           position: "relative",
-          transformStyle: "preserve-3d",
-          rotateX,
-          rotateY,
         }}
       >
         {(isActive || (focused && url)) && (
@@ -1413,7 +1340,6 @@ export default function CommandBar({
   return (
     <div
       ref={rootRef}
-      onMouseMove={handleMouseMove}
       onMouseEnter={() => setContainerHovered(true)}
       onMouseLeave={() => setContainerHovered(false)}
       style={{
@@ -1432,19 +1358,15 @@ export default function CommandBar({
         position: "relative",
       }}
     >
-      <GridBackground offsetX={gridOffsetX} offsetY={gridOffsetY} />
+      <GridBackground offsetX={0} offsetY={0} />
       <ScanlineOverlay opacity={0.02} speedUp={isLocked} />
 
-      <motion.div
+      <div
         aria-hidden
-        animate={{ x: gridOffsetX * 2, y: gridOffsetY * 2 }}
-        transition={{ type: "spring", stiffness: 60, damping: 20 }}
         style={{ position: "absolute", top: "15%", left: "20%", width: 400, height: 300, background: "radial-gradient(ellipse, rgba(74,184,232,0.04) 0%, transparent 70%)", pointerEvents: "none" }}
       />
-      <motion.div
+      <div
         aria-hidden
-        animate={{ x: -gridOffsetX * 2, y: -gridOffsetY * 2 }}
-        transition={{ type: "spring", stiffness: 60, damping: 20 }}
         style={{ position: "absolute", bottom: "20%", right: "15%", width: 350, height: 250, background: "radial-gradient(ellipse, rgba(74,184,232,0.03) 0%, transparent 70%)", pointerEvents: "none" }}
       />
 
