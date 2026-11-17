@@ -87,9 +87,9 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
                 borderRadius: 6,
                 cursor: "pointer",
                 overflow: "hidden",
-                borderLeft: isActive ? `2.5px solid ${ACCENT}` : "2.5px solid transparent",
+                border: isActive ? "1px solid rgba(74, 184, 232, 0.25)" : "1px solid transparent",
                 background: isActive ? "rgba(74, 184, 232, 0.12)" : "transparent",
-                boxShadow: isActive ? `0 0 0 1px ${ACCENT_SOFT}, 0 4px 18px -6px rgba(74, 184, 232, 0.4)` : "none",
+                boxShadow: isActive ? `0 4px 18px -6px rgba(74, 184, 232, 0.35)` : "none",
             }}
         >
             {/* energy-grid sweep */}
