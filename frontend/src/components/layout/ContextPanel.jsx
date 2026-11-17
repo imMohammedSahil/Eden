@@ -340,12 +340,12 @@ function OperationRow({ op, isActive }) {
           borderRadius: 6,
           border: isActive
             ? `1px solid ${cfg.border}`
-            : `1px solid ${hovered ? "rgba(74,184,232,0.2)" : "rgba(30,42,56,0.7)"}`,
+            : `1px solid ${hovered ? "rgba(74,184,232,0.3)" : "rgba(255,255,255,0.07)"}`,
           background: isActive
             ? cfg.bg
             : hovered
-              ? "rgba(74,184,232,0.05)"
-              : "rgba(8,11,15,0.5)",
+              ? "rgba(74,184,232,0.06)"
+              : "rgba(255,255,255,0.02)",
           cursor: "pointer",
           transition: "border 0.2s, background 0.2s",
           overflow: "hidden",
@@ -413,7 +413,7 @@ function OperationRow({ op, isActive }) {
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: 10.5,
-                color: hovered || isActive ? "#c8d8e8" : "#8fa3b4",
+                color: hovered || isActive ? "#f0f4f8" : "#a8bccd",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -431,12 +431,12 @@ function OperationRow({ op, isActive }) {
                 marginTop: 5,
               }}
             >
-              <Clock size={9} color="#4a6070" />
+              <Clock size={9} color="#607688" />
               <span
                 style={{
                   fontFamily: "'IBM Plex Mono', monospace",
                   fontSize: 9,
-                  color: "#4a6070",
+                  color: "#607688",
                   letterSpacing: "0.08em",
                 }}
               >
@@ -534,10 +534,10 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         width: 240,
         minWidth: 240,
         height: "100vh",
-        background: "linear-gradient(180deg, rgba(8,11,15,0.86) 0%, rgba(10,14,20,0.92) 100%)",
-        backdropFilter: "blur(14px)",
-        WebkitBackdropFilter: "blur(14px)",
-        borderRight: "1px solid #1e2a38",
+        background: "linear-gradient(180deg, rgba(8,11,16,0.96) 0%, rgba(6,8,12,0.98) 100%)",
+        backdropFilter: "blur(16px)",
+        WebkitBackdropFilter: "blur(16px)",
+        borderRight: "1px solid rgba(255, 255, 255, 0.08)",
         display: "flex",
         flexDirection: "column",
         position: "relative",
@@ -553,7 +553,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         onMouseLeave={handleHeaderLeave}
         style={{
           padding: "18px 16px 14px",
-          borderBottom: "1px solid #1e2a38",
+          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
           position: "relative",
           zIndex: 1,
         }}
@@ -627,8 +627,8 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
             display: "grid",
             gridTemplateColumns: "1fr 1px 1fr 1px 1fr",
             alignItems: "center",
-            background: "rgba(74,184,232,0.03)",
-            border: "1px solid rgba(30,42,56,0.8)",
+            background: "rgba(255,255,255,0.02)",
+            border: "1px solid rgba(255,255,255,0.08)",
             borderRadius: 6,
             padding: "10px 0",
             position: "relative",
@@ -636,9 +636,9 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
           }}
         >
           <StatCounter label="TOTAL" value={stats.total} color="#4ab8e8" />
-          <div style={{ width: 1, height: 28, background: "#1e2a38" }} />
+          <div style={{ width: 1, height: 28, background: "rgba(255,255,255,0.08)" }} />
           <StatCounter label="HIGH" value={stats.high} color="#ff3b5c" />
-          <div style={{ width: 1, height: 28, background: "#1e2a38" }} />
+          <div style={{ width: 1, height: 28, background: "rgba(255,255,255,0.08)" }} />
           <StatCounter label="CLEAR" value={stats.cleared} color="#3cb878" />
         </div>
       </div>

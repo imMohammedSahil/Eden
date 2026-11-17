@@ -85,8 +85,10 @@ export default function CommandRail({ onOpenPalette }) {
             style={{
                 width: '52px',
                 minHeight: '100vh',
-                background: 'var(--color-surface)',
-                borderRight: '1px solid var(--color-border)',
+                background: 'rgba(7, 9, 13, 0.96)',
+                backdropFilter: 'blur(12px)',
+                WebkitBackdropFilter: 'blur(12px)',
+                borderRight: '1px solid rgba(255, 255, 255, 0.08)',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
