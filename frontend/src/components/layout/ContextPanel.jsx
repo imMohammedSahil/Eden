@@ -718,26 +718,26 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 flexDirection: "column",
                 alignItems: "center",
                 justifyContent: "center",
-                paddingTop: 56,
+                paddingTop: 36,
                 paddingLeft: 12,
                 paddingRight: 12,
-                gap: 14,
+                gap: 10,
               }}
             >
               <motion.div
                 animate={{ opacity: [0.35, 0.75, 0.35] }}
                 transition={{ duration: 3, repeat: Infinity }}
               >
-                <Radio size={32} color="#4ab8e8" />
+                <Radio size={22} color="#4ab8e8" />
               </motion.div>
               <div style={{ textAlign: "center" }}>
                 <div
                   style={{
-                    fontSize: 12,
+                    fontSize: 10,
                     fontWeight: 600,
-                    letterSpacing: "0.14em",
+                    letterSpacing: "0.12em",
                     color: "#d4e6f4",
-                    marginBottom: 6,
+                    marginBottom: 4,
                     textTransform: "uppercase",
                   }}
                 >
@@ -745,10 +745,10 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 </div>
                 <div
                   style={{
-                    fontSize: 10.5,
+                    fontSize: 9,
                     color: "#8da8be",
-                    lineHeight: 1.5,
-                    letterSpacing: "0.04em",
+                    lineHeight: 1.45,
+                    letterSpacing: "0.03em",
                   }}
                 >
                   Submit a URL to begin
@@ -761,8 +761,8 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 <div
                   key={i}
                   style={{
-                    width: "85%",
-                    height: 36,
+                    width: "82%",
+                    height: 28,
                     border: "1px dashed rgba(255,255,255,0.12)",
                     borderRadius: 5,
                     opacity: 1 - i * 0.18,
