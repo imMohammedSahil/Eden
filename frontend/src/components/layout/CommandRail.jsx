@@ -32,7 +32,7 @@ function CmdKButton({ onClick }) {
                 width: 36,
                 height: 36,
                 borderRadius: 8,
-                border: `1px solid ${hover ? '#7ed5ff' : 'rgba(255,255,255,0.12)'}`,
+                border: `1px solid ${hover ? '#4ab8e8' : 'rgba(255,255,255,0.12)'}`,
                 background: hover ? '#4ab8e8' : 'rgba(255, 255, 255, 0.03)',
                 display: 'flex',
                 alignItems: 'center',
