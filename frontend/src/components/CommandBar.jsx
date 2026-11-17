@@ -500,6 +500,21 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           </svg>
         )}
 
+        {isSelected && (
+          <div
+            style={{
+              position: "absolute",
+              top: 14,
+              right: 16,
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: "#000000",
+              boxShadow: "0 0 6px rgba(0,0,0,0.4)",
+            }}
+          />
+        )}
+
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative" }}>
           <div>
             <div
@@ -532,19 +547,6 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
               {mode === "text" ? "OPENCV + OCR" : "WHISPER + STT"}
             </div>
           </div>
-          {isSelected && (
-            <div style={{ marginLeft: "auto", display: "flex", alignItems: "center" }}>
-              <div
-                style={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: "50%",
-                  background: "#000000",
-                  boxShadow: "0 0 6px rgba(0,0,0,0.4)",
-                }}
-              />
-            </div>
-          )}
         </div>
         <p
           style={{
