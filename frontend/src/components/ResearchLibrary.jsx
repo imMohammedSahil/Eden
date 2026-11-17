@@ -45,7 +45,7 @@ export default function ResearchLibrary() {
 
       {/* IEEE Paper Banner */}
       <div style={{ background: 'linear-gradient(135deg, rgba(74,184,232,0.1) 0%, rgba(10,14,20,0.95) 100%)', border: '1px solid rgba(74,184,232,0.3)', borderRadius: 10, padding: '22px 24px', marginBottom: 28 }}>
-        <div style={{ display: 'inline-block', background: '#4ab8e8', border: '1px solid #7ed5ff', borderRadius: 4, padding: '4px 10px', fontSize: 10.5, color: '#040b14', fontWeight: 800, letterSpacing: '0.14em', marginBottom: 12, boxShadow: '0 0 16px rgba(74,184,232,0.45)' }}>
+        <div style={{ display: 'inline-block', background: '#4ab8e8', border: '1px solid #7ed5ff', borderRadius: 4, padding: '4px 10px', fontSize: 10.5, color: '#040b14', fontWeight: 800, letterSpacing: '0.14em', marginBottom: 12 }}>
           IEEE ICAIA 2026 OFFICIAL PUBLICATION
         </div>
         <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 20, fontWeight: 700, color: '#ffffff', margin: '0 0 8px' }}>
