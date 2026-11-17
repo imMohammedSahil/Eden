@@ -13,27 +13,27 @@ export default function OperationsDirectory({ operations = [] }) {
         <div>
           <motion.button
             onClick={() => navigate('/')}
-            whileHover={{ scale: 1.03, x: -3 }}
-            whileTap={{ scale: 0.97 }}
+            whileHover={{ scale: 1.02, x: -2, backgroundColor: 'rgba(74, 184, 232, 0.1)', borderColor: 'rgba(74, 184, 232, 0.6)' }}
+            whileTap={{ scale: 0.98 }}
             style={{
-              background: '#0d1520',
-              border: '1.5px solid #4ab8e8',
+              background: 'rgba(255, 255, 255, 0.03)',
+              border: '1px solid rgba(255, 255, 255, 0.12)',
               borderRadius: 6,
-              color: '#4ab8e8',
+              color: '#e4f0fa',
               cursor: 'pointer',
               fontFamily: "'IBM Plex Mono', monospace",
               fontSize: 11,
-              fontWeight: 700,
-              letterSpacing: '0.14em',
+              fontWeight: 600,
+              letterSpacing: '0.12em',
               display: 'inline-flex',
               alignItems: 'center',
               gap: 8,
               marginBottom: 18,
-              padding: '8px 16px',
-              boxShadow: '0 4px 16px rgba(0,0,0,0.6), 0 0 12px rgba(74,184,232,0.25)',
+              padding: '7px 14px',
+              transition: 'all 0.2s ease',
             }}
           >
-            <ArrowLeft size={13} strokeWidth={3} /> BACK TO TERMINAL
+            <ArrowLeft size={13} color="#4ab8e8" strokeWidth={2.5} /> BACK TO TERMINAL
           </motion.button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <ScanSearch size={22} color="#4ab8e8" />
