@@ -450,9 +450,10 @@ function StatCounter({ label, value, color = "#4ab8e8" }) {
       <div
         style={{
           fontFamily: "'Barlow Condensed', sans-serif",
-          fontSize: 20,
-          fontWeight: 700,
+          fontSize: 22,
+          fontWeight: 800,
           lineHeight: 1,
+          letterSpacing: "0.02em",
         }}
       >
         <AnimatedCounter value={value} color={color} />
@@ -460,10 +461,10 @@ function StatCounter({ label, value, color = "#4ab8e8" }) {
       <div
         style={{
           fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: 8,
-          letterSpacing: "0.12em",
-          color: "#8da8be",
-          marginTop: 3,
+          fontSize: 8.5,
+          letterSpacing: "0.14em",
+          color: "#728fa5",
+          marginTop: 4,
           textTransform: "uppercase",
         }}
       >
@@ -582,10 +583,10 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
               <div
                 style={{
                   fontFamily: "'Barlow Condensed', sans-serif",
-                  fontSize: 14,
-                  fontWeight: 700,
-                  color: "#c8d8e8",
-                  letterSpacing: "0.1em",
+                  fontSize: 16,
+                  fontWeight: 800,
+                  color: "#ffffff",
+                  letterSpacing: "0.14em",
                   lineHeight: 1,
                   minWidth: 40,
                 }}
@@ -594,10 +595,12 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
               </div>
               <div
                 style={{
-                  fontSize: 8,
-                  letterSpacing: "0.1em",
-                  color: "#8da8be",
-                  marginTop: 1,
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 8.5,
+                  fontWeight: 600,
+                  letterSpacing: "0.16em",
+                  color: "#4ab8e8",
+                  marginTop: 2,
                   minWidth: 60,
                 }}
               >
@@ -642,11 +645,13 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+          <div style={{ width: 3, height: 10, background: "#4ab8e8", borderRadius: 1 }} />
           <span
             style={{
-              fontSize: 9,
-              letterSpacing: "0.16em",
-              color: "#8da8be",
+              fontSize: 10,
+              fontWeight: 700,
+              letterSpacing: "0.18em",
+              color: "#c4d8e8",
               textTransform: "uppercase",
               minWidth: 78,
               display: "inline-block",
