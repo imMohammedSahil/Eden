@@ -7,22 +7,15 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { Terminal, ScanSearch, BookOpen, Trash2, ArrowRight } from "lucide-react";
 
 // ─── Palette tokens ────────────────────────────────────────────────────────
-const ACCENT = "#4A7CF7";
-const ACCENT_SOFT = "rgba(74,124,247,0.35)";
+const ACCENT = "#4ab8e8";
+const ACCENT_SOFT = "rgba(74, 184, 232, 0.35)";
 const INK = "#E8E6E0";
 const RISK_COLOR = { high: "#EF4444", medium: "#F97316", low: "#22C55E" };
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
-function PlusIcon({ active }) {
-    return (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <circle cx="7" cy="7" r="6" stroke={active ? ACCENT : "rgba(232,230,224,0.4)"} strokeWidth="1.2" />
-            <path d="M7 4.5V9.5M4.5 7H9.5" stroke={active ? ACCENT : "rgba(232,230,224,0.4)"} strokeWidth="1.2" strokeLinecap="round" />
-        </svg>
-    );
-}
 function TrashIcon({ active }) {
     return (
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
@@ -30,11 +23,12 @@ function TrashIcon({ active }) {
         </svg>
     );
 }
+
 function SearchIcon({ focused }) {
     return (
-        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ filter: focused ? `drop-shadow(0 0 3px ${ACCENT_SOFT})` : "none", transition: "filter 0.2s" }}>
-            <circle cx="6" cy="6" r="4.5" stroke={focused ? ACCENT : "rgba(232,230,224,0.25)"} strokeWidth="1.2" style={{ transition: "stroke 0.2s" }} />
-            <path d="M9.5 9.5L12 12" stroke={focused ? ACCENT : "rgba(232,230,224,0.25)"} strokeWidth="1.2" strokeLinecap="round" style={{ transition: "stroke 0.2s" }} />
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style={{ filter: focused ? `drop-shadow(0 0 4px ${ACCENT_SOFT})` : "none", transition: "filter 0.2s" }}>
+            <circle cx="6" cy="6" r="4.5" stroke={focused ? ACCENT : "rgba(232,230,224,0.3)"} strokeWidth="1.3" style={{ transition: "stroke 0.2s" }} />
+            <path d="M9.5 9.5L12 12" stroke={focused ? ACCENT : "rgba(232,230,224,0.3)"} strokeWidth="1.3" strokeLinecap="round" style={{ transition: "stroke 0.2s" }} />
         </svg>
     );
 }
@@ -80,7 +74,7 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
             onClick={onClick}
             onMouseEnter={onMouseEnter}
             animate={{
-                scale: isActive ? 1.015 : 1,
+                scale: isActive ? 1.01 : 1,
                 x: isActive ? 2 : 0,
             }}
             transition={{ type: "spring", stiffness: 500, damping: 32 }}
@@ -93,9 +87,9 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
                 borderRadius: 6,
                 cursor: "pointer",
                 overflow: "hidden",
-                borderLeft: isActive ? `2px solid ${ACCENT}` : "2px solid transparent",
-                background: isActive ? "rgba(74,124,247,0.12)" : "transparent",
-                boxShadow: isActive ? `0 0 0 1px ${ACCENT_SOFT}, 0 4px 18px -6px rgba(74,124,247,0.5)` : "none",
+                borderLeft: isActive ? `2.5px solid ${ACCENT}` : "2.5px solid transparent",
+                background: isActive ? "rgba(74, 184, 232, 0.12)" : "transparent",
+                boxShadow: isActive ? `0 0 0 1px ${ACCENT_SOFT}, 0 4px 18px -6px rgba(74, 184, 232, 0.4)` : "none",
             }}
         >
             {/* energy-grid sweep */}
@@ -108,7 +102,7 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
                     style={{
                         position: "absolute",
                         top: 0, bottom: 0, width: "40%",
-                        background: "linear-gradient(90deg, transparent, rgba(74,124,247,0.16), transparent)",
+                        background: "linear-gradient(90deg, transparent, rgba(74, 184, 232, 0.18), transparent)",
                         pointerEvents: "none",
                     }}
                 />
@@ -118,9 +112,9 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
             </span>
             <span style={{
                 fontFamily: "var(--font-sans, 'Geist', sans-serif)",
-                fontSize: 13,
-                color: isActive ? "#FFFFFF" : "rgba(232,230,224,0.75)",
-                textShadow: isActive ? `0 0 12px ${ACCENT_SOFT}` : "none",
+                fontSize: 12.5,
+                color: isActive ? "#FFFFFF" : "rgba(232,230,224,0.78)",
+                textShadow: isActive ? `0 0 10px ${ACCENT_SOFT}` : "none",
                 flex: 1,
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -133,9 +127,9 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
             </span>
             {item.meta && (
                 <span style={{
-                    fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
+                    fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: 10,
-                    color: isActive ? "rgba(232,230,224,0.55)" : "rgba(232,230,224,0.25)",
+                    color: isActive ? "rgba(232,230,224,0.6)" : "rgba(232,230,224,0.25)",
                     flexShrink: 0,
                     position: "relative",
                     zIndex: 1,
@@ -145,13 +139,14 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
             )}
             {item.shortcut && (
                 <span style={{
-                    fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
-                    fontSize: 10,
-                    color: isActive ? ACCENT : "rgba(232,230,224,0.3)",
-                    background: isActive ? "rgba(74,124,247,0.14)" : "rgba(255,255,255,0.05)",
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 9.5,
+                    fontWeight: 600,
+                    color: isActive ? ACCENT : "rgba(232,230,224,0.35)",
+                    background: isActive ? "rgba(74, 184, 232, 0.16)" : "rgba(255,255,255,0.05)",
                     border: `1px solid ${isActive ? ACCENT_SOFT : "rgba(255,255,255,0.08)"}`,
                     borderRadius: 4,
-                    padding: "1px 5px",
+                    padding: "1px 6px",
                     flexShrink: 0,
                     position: "relative",
                     zIndex: 1,
@@ -171,16 +166,17 @@ function GroupHeader({ label }) {
             padding: "10px 14px 4px",
         }}>
             <span style={{
-                fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
+                fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: 9,
                 letterSpacing: "0.14em",
-                color: "rgba(232,230,224,0.25)",
+                color: "#7fa0b8",
                 textTransform: "uppercase",
                 whiteSpace: "nowrap",
+                fontWeight: 600,
             }}>
                 {label}
             </span>
-            <span style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(255,255,255,0.08), transparent)" }} />
+            <span style={{ flex: 1, height: 1, background: "linear-gradient(90deg, rgba(74,184,232,0.2), transparent)" }} />
         </div>
     );
 }
@@ -193,9 +189,9 @@ function DecodeText({ text, active }) {
     const rafRef = useRef(null);
 
     useEffect(() => {
-        if (!active) { setDisplay(text); return; }
+        if (!active) return;
         frame.current = 0;
-        const totalFrames = 18;
+        const totalFrames = 12;
         const step = () => {
             frame.current += 1;
             const progress = frame.current / totalFrames;
@@ -215,7 +211,6 @@ function DecodeText({ text, active }) {
         };
         step();
         return () => clearTimeout(rafRef.current);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [active, text]);
 
     return <>{display}</>;
@@ -237,8 +232,8 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
     const mvY = useMotionValue(0);
     const springX = useSpring(mvX, { stiffness: 150, damping: 20, mass: 0.4 });
     const springY = useSpring(mvY, { stiffness: 150, damping: 20, mass: 0.4 });
-    const rotateX = useTransform(springY, [-0.5, 0.5], [4, -4]);
-    const rotateY = useTransform(springX, [-0.5, 0.5], [-5, 5]);
+    const rotateX = useTransform(springY, [-0.5, 0.5], [3, -3]);
+    const rotateY = useTransform(springX, [-0.5, 0.5], [-4, 4]);
     const glowX = useTransform(springX, [-0.5, 0.5], ["20%", "80%"]);
     const glowY = useTransform(springY, [-0.5, 0.5], ["10%", "60%"]);
 
@@ -267,35 +262,54 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
     const { groups, flatItems } = useMemo(() => {
         const q = query.toLowerCase().trim();
 
-        const actions = [
+        const navigation = [
             {
-                id: "new-analysis",
-                label: "New Analysis",
-                icon: <PlusIcon />,
+                id: "nav-intake",
+                label: "Ingestion & Intake Terminal",
+                icon: <Terminal size={14} color="#4ab8e8" />,
                 shortcut: "↵",
                 action: () => { navigate("/"); onClose(); },
             },
             {
+                id: "nav-operations",
+                label: "Operations Audit Directory",
+                icon: <ScanSearch size={14} color="#4ab8e8" />,
+                shortcut: "O",
+                action: () => { navigate("/operations"); onClose(); },
+            },
+            {
+                id: "nav-library",
+                label: "IEEE Research & Forensic Library",
+                icon: <BookOpen size={14} color="#4ab8e8" />,
+                shortcut: "L",
+                action: () => { navigate("/library"); onClose(); },
+            },
+        ].filter(i => !q || i.label.toLowerCase().includes(q));
+
+        const actions = [
+            {
                 id: "clear-history",
-                label: "Clear History",
+                label: "Clear Mission History",
                 icon: <TrashIcon />,
+                shortcut: "⌫",
                 action: () => { onClearHistory?.(); onClose(); },
             },
         ].filter(i => !q || i.label.toLowerCase().includes(q));
 
         const ops = operations
-            .filter(op => !q || op.label.toLowerCase().includes(q))
+            .filter(op => !q || (op.label && op.label.toLowerCase().includes(q)) || (op.url && op.url.toLowerCase().includes(q)))
             .map(op => ({
                 id: op.id,
-                label: op.label,
+                label: op.label || op.url || `Operation OP-${String(op.id).slice(0, 8).toUpperCase()}`,
                 icon: <RiskDot level={op.riskLevel} />,
                 meta: op.timestamp ? <RelTime ts={op.timestamp} /> : null,
                 action: () => { navigate(`/operation/${op.id}`); onClose(); },
             }));
 
         const groups = [];
-        if (actions.length) groups.push({ header: "Actions", items: actions });
-        if (ops.length || !q) groups.push({ header: "Recent Operations", items: ops });
+        if (navigation.length) groups.push({ header: "System Navigation", items: navigation });
+        if (ops.length || !q) groups.push({ header: "Forensic Audit Log", items: ops });
+        if (actions.length) groups.push({ header: "Maintenance", items: actions });
 
         const flatItems = groups.flatMap(g => g.items);
         return { groups, flatItems };
@@ -328,15 +342,7 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, [handleKeyDown]);
 
-    // Running index across groups for active tracking
     let runningIndex = 0;
-
-    // Re-run active-row icons with isActive awareness (icons defined inline above
-    // don't know activeIndex at creation time, so we re-map here for Actions group only)
-    const decoratedGroups = groups.map(group => ({
-        ...group,
-        items: group.items,
-    }));
 
     return (
         <AnimatePresence>
@@ -351,14 +357,14 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                     style={{
                         position: "fixed",
                         inset: 0,
-                        background: "rgba(0,0,0,0.65)",
-                        backdropFilter: "blur(8px)",
-                        WebkitBackdropFilter: "blur(8px)",
+                        background: "rgba(3, 6, 10, 0.78)",
+                        backdropFilter: "blur(12px)",
+                        WebkitBackdropFilter: "blur(12px)",
                         zIndex: 500,
                         display: "flex",
                         alignItems: "flex-start",
                         justifyContent: "center",
-                        paddingTop: "18vh",
+                        paddingTop: "16vh",
                         perspective: 1200,
                     }}
                 >
@@ -374,16 +380,17 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                         onClick={e => e.stopPropagation()}
                         style={{
                             width: "100%",
-                            maxWidth: 560,
+                            maxWidth: 580,
                             rotateX,
                             rotateY,
                             transformStyle: "preserve-3d",
-                            background: "linear-gradient(180deg, rgba(17,17,17,0.92), rgba(10,10,10,0.96))",
-                            border: "1px solid rgba(255,255,255,0.08)",
-                            borderRadius: 12,
+                            background: "linear-gradient(180deg, rgba(14, 19, 27, 0.98), rgba(8, 11, 16, 0.99))",
+                            border: "1px solid rgba(74, 184, 232, 0.3)",
+                            borderTop: "2.5px solid #4ab8e8",
+                            borderRadius: 10,
                             position: "relative",
                             overflow: "hidden",
-                            boxShadow: `0 32px 80px rgba(0,0,0,0.65), 0 0 0 1px rgba(255,255,255,0.04), 0 0 60px -20px ${ACCENT_SOFT}`,
+                            boxShadow: `0 28px 70px rgba(0,0,0,0.8), 0 0 40px -10px rgba(74,184,232,0.25), inset 0 1px 0 rgba(255,255,255,0.08)`,
                         }}
                     >
                         {/* holographic mouse-follow glow */}
@@ -403,33 +410,15 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                                 filter: "blur(10px)",
                             }}
                         />
-                        {/* scanning grid overlay */}
-                        <div aria-hidden style={{
-                            position: "absolute", inset: 0, pointerEvents: "none", opacity: 0.05,
-                            backgroundImage:
-                                "linear-gradient(rgba(255,255,255,0.6) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.6) 1px, transparent 1px)",
-                            backgroundSize: "24px 24px",
-                        }} />
-                        <motion.div
-                            aria-hidden
-                            initial={{ y: "-100%" }}
-                            animate={{ y: "100%" }}
-                            transition={{ duration: 3.2, repeat: Infinity, ease: "linear" }}
-                            style={{
-                                position: "absolute", left: 0, right: 0, height: "30%",
-                                background: "linear-gradient(180deg, transparent, rgba(74,124,247,0.06), transparent)",
-                                pointerEvents: "none",
-                            }}
-                        />
 
                         {/* ── Search Input ── */}
                         <div style={{
                             position: "relative",
                             display: "flex",
                             alignItems: "center",
-                            gap: 10,
-                            padding: "12px 14px",
-                            borderBottom: `1px solid ${isFocused ? ACCENT_SOFT : "rgba(255,255,255,0.06)"}`,
+                            gap: 12,
+                            padding: "13px 16px",
+                            borderBottom: `1px solid ${isFocused ? ACCENT_SOFT : "rgba(255,255,255,0.08)"}`,
                             transition: "border-color 0.25s",
                         }}>
                             {isFocused && (
@@ -450,13 +439,13 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                                     <span style={{
                                         position: "absolute",
                                         left: 0, top: "50%", transform: "translateY(-50%)",
-                                        fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
-                                        fontSize: 13,
-                                        color: "rgba(232,230,224,0.28)",
+                                        fontFamily: "'IBM Plex Mono', monospace",
+                                        fontSize: 12.5,
+                                        color: "#718f9f",
                                         pointerEvents: "none",
                                         whiteSpace: "nowrap",
                                     }}>
-                                        <DecodeText key={decodeKey} text="Search operations or run a command…" active={isOpen} />
+                                        <DecodeText key={decodeKey} text="Search operations, destinations, or commands…" active={isOpen} />
                                     </span>
                                 )}
                                 <input
@@ -471,21 +460,22 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                                         background: "transparent",
                                         border: "none",
                                         outline: "none",
-                                        fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
-                                        fontSize: 13,
-                                        color: "#E8E6E0",
+                                        fontFamily: "'IBM Plex Mono', monospace",
+                                        fontSize: 12.5,
+                                        color: "#ffffff",
                                         caretColor: ACCENT,
                                     }}
                                 />
                             </div>
                             <span style={{
-                                fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
+                                fontFamily: "'IBM Plex Mono', monospace",
                                 fontSize: 10,
-                                color: "rgba(232,230,224,0.2)",
-                                background: "rgba(255,255,255,0.05)",
-                                border: "1px solid rgba(255,255,255,0.08)",
+                                fontWeight: 700,
+                                color: "#4ab8e8",
+                                background: "rgba(74, 184, 232, 0.12)",
+                                border: "1px solid rgba(74, 184, 232, 0.3)",
                                 borderRadius: 4,
-                                padding: "2px 6px",
+                                padding: "2px 8px",
                                 flexShrink: 0,
                             }}>
                                 ⌘K
@@ -499,20 +489,20 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                                 position: "relative",
                                 maxHeight: 360,
                                 overflowY: "auto",
-                                padding: "4px 6px 8px",
+                                padding: "6px 8px 10px",
                             }}
                         >
-                            {decoratedGroups.map((group) => (
+                            {groups.map((group) => (
                                 <div key={group.header}>
                                     <GroupHeader label={group.header} />
                                     {group.items.length === 0 ? (
                                         <div style={{
                                             padding: "8px 14px",
-                                            fontFamily: "var(--font-sans, 'Geist', sans-serif)",
-                                            fontSize: 12,
-                                            color: "rgba(232,230,224,0.2)",
+                                            fontFamily: "'IBM Plex Mono', monospace",
+                                            fontSize: 11,
+                                            color: "#5e7787",
                                         }}>
-                                            No recent operations
+                                            No active records
                                         </div>
                                     ) : (
                                         group.items.map((item) => {
@@ -521,16 +511,7 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                                             return (
                                                 <Row
                                                     key={item.id}
-                                                    item={{
-                                                        ...item,
-                                                        icon: item.id === "new-analysis"
-                                                            ? <PlusIcon active={isActive} />
-                                                            : item.id === "clear-history"
-                                                                ? <TrashIcon active={isActive} />
-                                                                : item.icon?.type === RiskDot
-                                                                    ? <RiskDot level={item.icon.props.level} isActive={isActive} />
-                                                                    : item.icon,
-                                                    }}
+                                                    item={item}
                                                     isActive={isActive}
                                                     onClick={item.action}
                                                     onMouseEnter={() => setActiveIndex(idx)}
@@ -543,13 +524,13 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
 
                             {flatItems.length === 0 && query && (
                                 <div style={{
-                                    padding: "20px 14px",
+                                    padding: "24px 14px",
                                     textAlign: "center",
-                                    fontFamily: "var(--font-sans, 'Geist', sans-serif)",
-                                    fontSize: 13,
-                                    color: "rgba(232,230,224,0.2)",
+                                    fontFamily: "'IBM Plex Mono', monospace",
+                                    fontSize: 12,
+                                    color: "#7e97aa",
                                 }}>
-                                    No results for &ldquo;{query}&rdquo;
+                                    No records matching &ldquo;{query}&rdquo;
                                 </div>
                             )}
                         </div>
@@ -557,50 +538,50 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
                         {/* ── Mechanical footer ── */}
                         <div style={{
                             position: "relative",
-                            borderTop: "1px solid rgba(255,255,255,0.05)",
-                            padding: "9px 14px",
+                            borderTop: "1px solid rgba(255,255,255,0.06)",
+                            padding: "9px 16px",
                             display: "flex",
+                            alignItems: "center",
                             gap: 16,
-                            background: "linear-gradient(180deg, rgba(255,255,255,0.015), transparent)",
+                            background: "rgba(6, 9, 13, 0.8)",
                         }}>
-                            {[["↑↓", "navigate"], ["↵", "select"], ["esc", "close"]].map(([key, label]) => (
-                                <span key={key} style={{ display: "flex", alignItems: "center", gap: 5 }}>
-                                    <motion.span
-                                        whileHover={{ y: 1 }}
-                                        whileTap={{ y: 2, boxShadow: "inset 0 1px 2px rgba(0,0,0,0.6)" }}
+                            {[["↑↓", "NAVIGATE"], ["↵", "SELECT"], ["ESC", "CLOSE"]].map(([key, label]) => (
+                                <span key={key} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                                    <span
                                         style={{
-                                            fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
-                                            fontSize: 10,
-                                            color: "rgba(232,230,224,0.35)",
-                                            background: "linear-gradient(180deg, rgba(255,255,255,0.07), rgba(255,255,255,0.02))",
-                                            border: "1px solid rgba(255,255,255,0.09)",
-                                            borderBottom: "2px solid rgba(0,0,0,0.4)",
-                                            borderRadius: 4,
-                                            padding: "2px 6px",
-                                            boxShadow: "0 1px 0 rgba(255,255,255,0.04) inset, 0 2px 3px rgba(0,0,0,0.3)",
-                                            cursor: "default",
+                                            fontFamily: "'IBM Plex Mono', monospace",
+                                            fontSize: 9.5,
+                                            fontWeight: 700,
+                                            color: "#dff1fc",
+                                            background: "rgba(255,255,255,0.06)",
+                                            border: "1px solid rgba(255,255,255,0.12)",
+                                            borderRadius: 3,
+                                            padding: "1px 5px",
                                         }}
-                                    >{key}</motion.span>
+                                    >
+                                        {key}
+                                    </span>
                                     <span style={{
-                                        fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
+                                        fontFamily: "'IBM Plex Mono', monospace",
                                         fontSize: 9,
-                                        color: "rgba(232,230,224,0.2)",
-                                        letterSpacing: "0.06em",
-                                    }}>{label}</span>
+                                        fontWeight: 600,
+                                        color: "#6e8a9c",
+                                        letterSpacing: "0.08em",
+                                    }}>
+                                        {label}
+                                    </span>
                                 </span>
                             ))}
-                            <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 5 }}>
-                                <motion.span
-                                    animate={{ opacity: [0.3, 1, 0.3] }}
-                                    transition={{ duration: 1.6, repeat: Infinity }}
-                                    style={{ width: 4, height: 4, borderRadius: "50%", background: ACCENT, boxShadow: `0 0 6px ${ACCENT}` }}
-                                />
+                            <span style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 6 }}>
                                 <span style={{
-                                    fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
+                                    fontFamily: "'IBM Plex Mono', monospace",
                                     fontSize: 9,
-                                    color: "rgba(232,230,224,0.18)",
-                                    letterSpacing: "0.08em",
-                                }}>LIVE</span>
+                                    color: "#5b7787",
+                                    letterSpacing: "0.1em",
+                                    fontWeight: 600,
+                                }}>
+                                    EDEN FORENSIC PALETTE
+                                </span>
                             </span>
                         </div>
                     </motion.div>
@@ -609,4 +590,3 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
         </AnimatePresence>
     );
 }
-// Search filters improved.

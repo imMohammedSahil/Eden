@@ -9,8 +9,8 @@ import { motion } from 'framer-motion';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, ScanSearch, BookOpen, Settings } from 'lucide-react';
 
-const ACCENT = '#4A7CF7';
-const ACCENT_SOFT = 'rgba(74,124,247,0.35)';
+const ACCENT = '#4ab8e8';
+const ACCENT_SOFT = 'rgba(74,184,232,0.35)';
 
 const NAV_ITEMS = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
@@ -26,50 +26,42 @@ function CmdKButton({ onClick }) {
             onClick={onClick}
             onMouseEnter={() => setHover(true)}
             onMouseLeave={() => setHover(false)}
-            whileTap={{ scale: 0.92 }}
+            whileTap={{ scale: 0.93 }}
+            whileHover={{ scale: 1.05 }}
             style={{
                 position: 'relative',
                 width: 36,
                 height: 36,
                 borderRadius: 8,
-                border: `1px solid ${hover ? ACCENT_SOFT : 'rgba(255,255,255,0.08)'}`,
-                background: hover ? 'rgba(74,124,247,0.1)' : 'transparent',
+                border: `1px solid ${hover ? '#4ab8e8' : 'rgba(255,255,255,0.12)'}`,
+                background: hover
+                    ? 'rgba(74, 184, 232, 0.12)'
+                    : 'linear-gradient(135deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.3))',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 cursor: 'pointer',
                 flexShrink: 0,
-                transition: 'background 0.15s, border-color 0.15s',
-                marginBottom: 4,
-                overflow: 'visible',
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                marginBottom: 6,
+                boxShadow: hover
+                    ? '0 0 16px rgba(74, 184, 232, 0.35), inset 0 1px 0 rgba(255,255,255,0.15)'
+                    : 'inset 0 1px 0 rgba(255,255,255,0.06)',
             }}
         >
-            {/* breathing neon glow ring */}
-            <motion.span
-                aria-hidden
-                animate={{
-                    opacity: [0.25, 0.55, 0.25],
-                    scale: [1, 1.08, 1],
-                }}
-                transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+            <span
                 style={{
-                    position: 'absolute',
-                    inset: -2,
-                    borderRadius: 10,
-                    boxShadow: `0 0 10px 1px ${ACCENT_SOFT}`,
-                    pointerEvents: 'none',
+                    position: 'relative',
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 10.5,
+                    fontWeight: 700,
+                    color: hover ? '#ffffff' : '#8da8be',
+                    letterSpacing: '-0.02em',
+                    textShadow: hover ? '0 0 8px rgba(74, 184, 232, 0.8)' : 'none',
+                    transition: 'color 0.2s, text-shadow 0.2s',
                 }}
-            />
-            <span style={{
-                position: 'relative',
-                fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
-                fontSize: 11,
-                color: hover ? ACCENT : 'rgba(232,230,224,0.4)',
-                letterSpacing: '-0.02em',
-                textShadow: hover ? `0 0 6px ${ACCENT_SOFT}` : 'none',
-                transition: 'color 0.15s, text-shadow 0.15s',
-            }}>
-                ⌘
+            >
+                ⌘K
             </span>
         </motion.button>
     );
