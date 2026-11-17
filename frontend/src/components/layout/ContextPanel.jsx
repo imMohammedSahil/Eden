@@ -486,7 +486,7 @@ function StatCounter({ label, value, color = "#4ab8e8" }) {
           fontFamily: "'IBM Plex Mono', monospace",
           fontSize: 8,
           letterSpacing: "0.12em",
-          color: "#3a5060",
+          color: "#8da8be",
           marginTop: 3,
           textTransform: "uppercase",
         }}
@@ -609,7 +609,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 style={{
                   fontSize: 8,
                   letterSpacing: "0.1em",
-                  color: "#3a5060",
+                  color: "#8da8be",
                   marginTop: 1,
                   minWidth: 60,
                 }}
@@ -655,12 +655,12 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <Activity size={10} color="#3a5060" />
+          <Activity size={10} color="#6ba0be" />
           <span
             style={{
               fontSize: 9,
               letterSpacing: "0.16em",
-              color: "#3a5060",
+              color: "#8da8be",
               textTransform: "uppercase",
               minWidth: 78,
               display: "inline-block",
@@ -735,14 +735,14 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 animate={{ opacity: [0.3, 0.6, 0.3] }}
                 transition={{ duration: 3, repeat: Infinity }}
               >
-                <Radio size={24} color="#1e2a38" />
+                <Radio size={24} color="#4a6e8a" />
               </motion.div>
               <div style={{ textAlign: "center" }}>
                 <div
                   style={{
                     fontSize: 9,
                     letterSpacing: "0.14em",
-                    color: "#2a3a48",
+                    color: "#8da8be",
                     marginBottom: 4,
                     textTransform: "uppercase",
                   }}
@@ -752,7 +752,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                 <div
                   style={{
                     fontSize: 8,
-                    color: "#1e2a38",
+                    color: "#718b9f",
                     lineHeight: 1.6,
                     letterSpacing: "0.06em",
                   }}
@@ -769,7 +769,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
                   style={{
                     width: "85%",
                     height: 36,
-                    border: "1px dashed #1a2530",
+                    border: "1px dashed rgba(255,255,255,0.12)",
                     borderRadius: 5,
                     opacity: 1 - i * 0.18,
                   }}
@@ -803,7 +803,7 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
       <div
         style={{
           padding: "10px 16px",
-          borderTop: "1px solid #1e2a38",
+          borderTop: "1px solid rgba(255,255,255,0.08)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
@@ -812,20 +812,20 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <Lock size={9} color="#2a3a48" />
+          <Lock size={9} color="#6ba0be" />
           <span
             style={{
               fontSize: 8,
               letterSpacing: "0.12em",
-              color: "#2a3a48",
+              color: "#728d9f",
             }}
           >
             SECURE CHANNEL
           </span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
-          <Wifi size={9} color="#2a3a48" />
-          <span style={{ fontSize: 8, color: "#2a3a48", letterSpacing: "0.1em" }}>
+          <Wifi size={9} color="#6ba0be" />
+          <span style={{ fontSize: 8, color: "#728d9f", letterSpacing: "0.1em" }}>
             E2E
           </span>
         </div>
