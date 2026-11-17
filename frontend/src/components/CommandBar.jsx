@@ -539,8 +539,8 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
         style={{
           width: "100%",
           padding: "16px 18px",
-          background: isSelected ? "rgba(74,184,232,0.09)" : "rgba(13,17,23,0.7)",
-          border: isSelected ? "1px solid rgba(74,184,232,0.45)" : "1px solid rgba(30,42,56,0.9)",
+          background: isSelected ? "rgba(14,24,36,0.95)" : "rgba(12,17,24,0.85)",
+          border: isSelected ? "1.5px solid #4ab8e8" : "1px solid rgba(255,255,255,0.14)",
           borderRadius: 8,
           cursor: locked ? "not-allowed" : "pointer",
           textAlign: "left",
@@ -663,11 +663,16 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9,
-                fontWeight: 600,
-                letterSpacing: "0.14em",
-                color: isSelected ? "#4ab8e8" : "#6f8d9f",
-                marginTop: 2,
+                fontSize: 9.5,
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                color: isSelected ? "#040b14" : "#4ab8e8",
+                background: isSelected ? "#4ab8e8" : "rgba(74,184,232,0.12)",
+                border: isSelected ? "1px solid #7ed5ff" : "1px solid rgba(74,184,232,0.3)",
+                padding: "2px 8px",
+                borderRadius: 4,
+                display: "inline-block",
+                marginTop: 4,
               }}
             >
               {mode === "text" ? "OPENCV + OCR" : "WHISPER + STT"}
@@ -687,7 +692,7 @@ function ModeCard({ mode, label, icon: Icon, desc, isSelected, onClick, locked }
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 11,
-            color: isSelected ? "#c4d8e8" : "#839eaf",
+            color: isSelected ? "#dcebf7" : "#a8c0d2",
             margin: 0,
             lineHeight: 1.55,
             transition: "color 0.25s",
@@ -908,8 +913,8 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
         style={{
           display: "flex",
           alignItems: "center",
-          background: "rgba(8,11,15,0.8)",
-          border: `1px solid ${isActive ? "rgba(232,200,74,0.4)" : focused ? "rgba(74,184,232,0.5)" : url ? "rgba(74,184,232,0.3)" : "#1e2a38"}`,
+          background: "rgba(8,11,15,0.9)",
+          border: `1px solid ${isActive ? "rgba(232,200,74,0.6)" : focused ? "#4ab8e8" : "rgba(74,184,232,0.35)"}`,
           borderRadius: 8,
           overflow: "hidden",
           transition: "border 0.3s",
@@ -935,13 +940,13 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
           />
         )}
 
-        <div style={{ padding: "0 14px", display: "flex", alignItems: "center", borderRight: "1px solid #1e2a38" }}>
+        <div style={{ padding: "0 14px", display: "flex", alignItems: "center", borderRight: "1px solid rgba(74,184,232,0.25)" }}>
           {isActive ? (
             <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}>
               <Loader2 size={16} color="#e8c84a" />
             </motion.div>
           ) : (
-            <Search size={16} color={url ? "#4ab8e8" : "#2a3a48"} style={{ transition: "color 0.25s" }} />
+            <Search size={16} color="#4ab8e8" style={{ transition: "color 0.25s" }} />
           )}
         </div>
 
@@ -965,7 +970,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 13.5,
             letterSpacing: "0.04em",
-            color: isActive ? "#e8c84a" : "#c8dde8",
+            color: isActive ? "#e8c84a" : "#ffffff",
             padding: "16px 14px",
             caretColor: "#4ab8e8",
           }}
@@ -1021,8 +1026,8 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                 disabled={!url || isActive}
                 style={{
                   padding: "10px 24px",
-                  background: url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.08)",
-                  border: `1px solid ${url && !isActive ? "#7ed5ff" : "rgba(255,255,255,0.08)"}`,
+                  background: url && !isActive ? "#4ab8e8" : "rgba(74,184,232,0.14)",
+                  border: `1px solid ${url && !isActive ? "#7ed5ff" : "rgba(74,184,232,0.4)"}`,
                   borderRadius: 6,
                   cursor: url && !isActive ? "pointer" : "not-allowed",
                   display: "flex",
@@ -1040,14 +1045,14 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
                     fontSize: 15,
                     fontWeight: 800,
                     letterSpacing: "0.14em",
-                    color: url && !isActive ? "#040b14" : "#5b7787",
+                    color: url && !isActive ? "#040b14" : "#4ab8e8",
                     transition: "color 0.25s",
                   }}
                 >
                   ANALYZE
                 </span>
                 <motion.span animate={url && !isActive ? { x: [0, 3, 0] } : {}} transition={{ duration: 1, repeat: Infinity }} style={{ display: "flex" }}>
-                  <ChevronRight size={13} color={url && !isActive ? "#040b14" : "#5b7787"} strokeWidth={2.5} />
+                  <ChevronRight size={13} color={url && !isActive ? "#040b14" : "#4ab8e8"} strokeWidth={2.5} />
                 </motion.span>
               </motion.button>
             </Magnetic>
@@ -1539,21 +1544,21 @@ export default function CommandBar({
               alignItems: "center",
               gap: 8,
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 10,
+              fontSize: 9.5,
               fontWeight: 700,
-              letterSpacing: "0.22em",
+              letterSpacing: "0.2em",
               color: "#7ed5ff",
               border: "1px solid rgba(74,184,232,0.3)",
               borderRadius: 4,
-              padding: "6px 16px",
+              padding: "5px 14px",
               marginBottom: 14,
               background: "rgba(10,16,24,0.9)",
               boxShadow: "0 2px 10px rgba(0,0,0,0.3)",
             }}
           >
-            <Lock size={9.5} color="#4ab8e8" />
+            <Lock size={9} color="#4ab8e8" />
             CLASSIFICATION · RESTRICTED · INTELLIGENCE PLATFORM
-            <Lock size={9.5} color="#4ab8e8" />
+            <Lock size={9} color="#4ab8e8" />
           </motion.div>
 
           <div style={{ marginBottom: 8 }}>
@@ -1564,7 +1569,7 @@ export default function CommandBar({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 0.25, duration: 0.6 }}
-            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: "0.14em", color: "#ffffff", textTransform: "uppercase", margin: 0 }}
+            style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 21, fontWeight: 800, letterSpacing: "0.1em", color: "#ffffff", textTransform: "uppercase", margin: 0 }}
           >
             AI Orchestration Engine for Misinformation Analysis
           </motion.div>
@@ -1588,13 +1593,13 @@ export default function CommandBar({
           <ScanlineOverlay opacity={0.015} speedUp={isLocked} />
           <AnimatePresence>{isLocked && <HoloScanner />}</AnimatePresence>
 
-          <div style={{ padding: "13px 20px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be" }}>MULTIMODAL INGESTION TERMINAL</span>
+          <div style={{ padding: "13px 20px", borderBottom: "1px solid rgba(74,184,232,0.25)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
+            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11, fontWeight: 800, letterSpacing: "0.14em", color: "#4ab8e8" }}>MULTIMODAL INGESTION TERMINAL</span>
             <div
               style={{
                 display: "flex",
-                background: "rgba(13,17,23,0.9)",
-                border: "1px solid rgba(255,255,255,0.1)",
+                background: "rgba(10,14,20,0.9)",
+                border: "1px solid rgba(74,184,232,0.35)",
                 borderRadius: 6,
                 overflow: "hidden",
                 opacity: isLocked ? 0.4 : 1,
@@ -1611,15 +1616,15 @@ export default function CommandBar({
                   onClick={() => setActiveTab(tab.id)}
                   style={{
                     padding: "7px 18px",
-                    background: activeTab === tab.id ? "rgba(74,184,232,0.14)" : "transparent",
+                    background: activeTab === tab.id ? "#4ab8e8" : "transparent",
                     border: "none",
-                    borderRight: tab.id === "url" ? "1px solid rgba(255,255,255,0.08)" : "none",
+                    borderRight: tab.id === "url" ? "1px solid rgba(74,184,232,0.35)" : "none",
                     cursor: "pointer",
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: 10,
-                    fontWeight: activeTab === tab.id ? 700 : 500,
+                    fontWeight: 800,
                     letterSpacing: "0.12em",
-                    color: activeTab === tab.id ? "#ffffff" : "#718f9f",
+                    color: activeTab === tab.id ? "#040b14" : "#d0e2f0",
                     transition: "all 0.2s",
                   }}
                 >
@@ -1636,7 +1641,7 @@ export default function CommandBar({
                   <URLInput url={url} onUrlChange={onUrlChange} onSubmit={onSubmit} onReset={onReset} isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} />
 
                   <div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10, fontWeight: 700, letterSpacing: "0.18em", color: "#8da8be", marginBottom: 10, textTransform: "uppercase" }}>
+                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", color: "#4ab8e8", marginBottom: 10, textTransform: "uppercase" }}>
                       DUAL-MODAL EXTRACTION PIPELINE
                     </div>
                     <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
