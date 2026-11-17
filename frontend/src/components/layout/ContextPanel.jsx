@@ -201,32 +201,7 @@ function ScanlineOverlay() {
 }
 
 function LiveIndicator() {
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-      <motion.div
-        animate={{ opacity: [1, 0.2, 1] }}
-        transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}
-        style={{
-          width: 6,
-          height: 6,
-          borderRadius: "50%",
-          background: "#4ab8e8",
-          boxShadow: "0 0 8px #4ab8e8",
-        }}
-      />
-      <span
-        style={{
-          fontFamily: "'IBM Plex Mono', monospace",
-          fontSize: 9,
-          letterSpacing: "0.15em",
-          color: "#4ab8e8",
-          opacity: 0.8,
-        }}
-      >
-        LIVE
-      </span>
-    </div>
-  );
+  return null;
 }
 
 function RiskBadge({ riskLevel, riskScore, hovered }) {
