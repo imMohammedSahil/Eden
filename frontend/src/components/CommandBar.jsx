@@ -1689,31 +1689,35 @@ export default function CommandBar({
           </div>
         </motion.div>
  
-        {/* ── Feature Cards ── */}
-        <motion.div animate={{ opacity: isLocked ? 0.35 : 1 }} transition={{ duration: 0.4 }} style={{ pointerEvents: isLocked ? "none" : "auto" }}>
-          <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.2em", color: "#8faec4", textAlign: "center", marginBottom: 12, textTransform: "uppercase" }}>
-            INTELLIGENCE CAPABILITIES
-          </div>
-          <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
-            {FEATURE_CARDS.map((card, i) => (
-              <FeatureCard key={card.id} {...card} index={i} />
-            ))}
-          </div>
-        </motion.div>
- 
-        {/* ── Footer ── */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5, duration: 0.5 }}
-          style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: isMobile ? "8px 12px" : "20px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#6b869c" }}
-        >
-          {["REAL-TIME ANALYSIS", "·", "E2E ENCRYPTED", "·", "ZERO RETENTION", "·", "GDPR COMPLIANT"].map((item, i) => (
-            <span key={i} style={{ color: item === "·" ? "#3b5163" : "#6b869c" }}>
-              {item}
-            </span>
-          ))}
-        </motion.div>
+        {/* ── Feature Cards (Preserved for Landing Page) ── */}
+        {false && (
+          <>
+            <motion.div animate={{ opacity: isLocked ? 0.35 : 1 }} transition={{ duration: 0.4 }} style={{ pointerEvents: isLocked ? "none" : "auto" }}>
+              <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.2em", color: "#8faec4", textAlign: "center", marginBottom: 12, textTransform: "uppercase" }}>
+                INTELLIGENCE CAPABILITIES
+              </div>
+              <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
+                {FEATURE_CARDS.map((card, i) => (
+                  <FeatureCard key={card.id} {...card} index={i} />
+                ))}
+              </div>
+            </motion.div>
+     
+            {/* ── Footer ── */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 0.5, duration: 0.5 }}
+              style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "center", gap: isMobile ? "8px 12px" : "20px", fontFamily: "'IBM Plex Mono', monospace", fontSize: 8, letterSpacing: "0.12em", color: "#6b869c" }}
+            >
+              {["REAL-TIME ANALYSIS", "·", "E2E ENCRYPTED", "·", "ZERO RETENTION", "·", "GDPR COMPLIANT"].map((item, i) => (
+                <span key={i} style={{ color: item === "·" ? "#3b5163" : "#6b869c" }}>
+                  {item}
+                </span>
+              ))}
+            </motion.div>
+          </>
+        )}
       </div>
     </div>
   );
