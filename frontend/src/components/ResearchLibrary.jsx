@@ -1,5 +1,6 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { BookOpen, ArrowLeft, Cpu, FileText, CheckCircle2, Search, Layers, Radio, ShieldCheck } from 'lucide-react';
 
 export default function ResearchLibrary() {
@@ -8,23 +9,31 @@ export default function ResearchLibrary() {
   return (
     <div style={{ padding: '40px 32px', maxWidth: 1050, margin: '0 auto', color: '#e2edf8', fontFamily: "'IBM Plex Mono', monospace" }}>
       {/* Header */}
-      <button
+      <motion.button
         onClick={() => navigate('/')}
+        whileHover={{ scale: 1.02, x: -2 }}
+        whileTap={{ scale: 0.97 }}
         style={{
-          background: 'transparent',
-          border: 'none',
+          background: 'rgba(74, 184, 232, 0.06)',
+          border: '1px solid rgba(74, 184, 232, 0.28)',
+          borderRadius: 6,
           color: '#4ab8e8',
           cursor: 'pointer',
-          fontSize: 11,
-          display: 'flex',
+          fontFamily: "'IBM Plex Mono', monospace",
+          fontSize: 10,
+          fontWeight: 600,
+          letterSpacing: '0.14em',
+          display: 'inline-flex',
           alignItems: 'center',
-          gap: 6,
-          marginBottom: 12,
-          padding: 0,
+          gap: 7,
+          marginBottom: 16,
+          padding: '6px 12px',
+          transition: 'background 0.2s, border-color 0.2s, box-shadow 0.2s',
+          boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
         }}
       >
-        <ArrowLeft size={12} /> BACK TO TERMINAL
-      </button>
+        <ArrowLeft size={12} strokeWidth={2.5} /> BACK TO TERMINAL
+      </motion.button>
 
       <div style={{ marginBottom: 8 }}>
         <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 28, fontWeight: 700, letterSpacing: '0.08em', margin: 0, color: '#ffffff' }}>

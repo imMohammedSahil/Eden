@@ -11,23 +11,31 @@ export default function OperationsDirectory({ operations = [] }) {
       {/* Top Breadcrumb & Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 28 }}>
         <div>
-          <button
+          <motion.button
             onClick={() => navigate('/')}
+            whileHover={{ scale: 1.02, x: -2 }}
+            whileTap={{ scale: 0.97 }}
             style={{
-              background: 'transparent',
-              border: 'none',
+              background: 'rgba(74, 184, 232, 0.06)',
+              border: '1px solid rgba(74, 184, 232, 0.28)',
+              borderRadius: 6,
               color: '#4ab8e8',
               cursor: 'pointer',
-              fontSize: 11,
-              display: 'flex',
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 10,
+              fontWeight: 600,
+              letterSpacing: '0.14em',
+              display: 'inline-flex',
               alignItems: 'center',
-              gap: 6,
-              marginBottom: 10,
-              padding: 0,
+              gap: 7,
+              marginBottom: 16,
+              padding: '6px 12px',
+              transition: 'background 0.2s, border-color 0.2s, box-shadow 0.2s',
+              boxShadow: '0 2px 8px rgba(0,0,0,0.4)',
             }}
           >
-            <ArrowLeft size={12} /> BACK TO TERMINAL
-          </button>
+            <ArrowLeft size={12} strokeWidth={2.5} /> BACK TO TERMINAL
+          </motion.button>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
             <ScanSearch size={22} color="#4ab8e8" />
             <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 26, fontWeight: 700, letterSpacing: '0.08em', margin: 0, color: '#ffffff' }}>
