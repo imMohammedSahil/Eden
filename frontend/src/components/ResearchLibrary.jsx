@@ -26,8 +26,7 @@ export default function ResearchLibrary() {
         <ArrowLeft size={12} /> BACK TO TERMINAL
       </button>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <BookOpen size={24} color="#4ab8e8" />
+      <div style={{ marginBottom: 8 }}>
         <h1 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 28, fontWeight: 700, letterSpacing: '0.08em', margin: 0, color: '#ffffff' }}>
           EDEN RESEARCH & FORENSIC LIBRARY
         </h1>
