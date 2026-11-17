@@ -43,17 +43,90 @@ export default function ResearchLibrary() {
         IEEE ICAIA 2026 Reference Manual · Multi-Modal Orchestration Engine for Automated Misinformation Analysis
       </div>
 
-      {/* IEEE Paper Banner */}
-      <div style={{ background: 'linear-gradient(135deg, rgba(74,184,232,0.1) 0%, rgba(10,14,20,0.95) 100%)', border: '1px solid rgba(74,184,232,0.3)', borderRadius: 10, padding: '22px 24px', marginBottom: 28 }}>
-        <div style={{ display: 'inline-block', background: '#4ab8e8', border: '1px solid #7ed5ff', borderRadius: 4, padding: '4px 10px', fontSize: 10.5, color: '#040b14', fontWeight: 800, letterSpacing: '0.14em', marginBottom: 12 }}>
-          IEEE ICAIA 2026 OFFICIAL PUBLICATION
+      {/* IEEE Paper Showcase Box */}
+      <div
+        style={{
+          background: 'linear-gradient(135deg, rgba(14,20,28,0.96) 0%, rgba(8,11,16,0.98) 100%)',
+          border: '1px solid rgba(74,184,232,0.32)',
+          borderTop: '2.5px solid #4ab8e8',
+          borderRadius: 10,
+          padding: '24px 28px',
+          marginBottom: 32,
+          boxShadow: '0 12px 36px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.06)',
+          position: 'relative',
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
+          <div
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              background: '#4ab8e8',
+              border: '1px solid #7ed5ff',
+              borderRadius: 4,
+              padding: '4px 10px',
+              fontSize: 10,
+              color: '#040b14',
+              fontWeight: 800,
+              letterSpacing: '0.14em',
+            }}
+          >
+            IEEE ICAIA 2026 OFFICIAL PUBLICATION
+          </div>
+          <span style={{ fontSize: 9.5, letterSpacing: '0.14em', color: '#6e8ca3', textTransform: 'uppercase' }}>
+            PEER-REVIEWED RESEARCH PAPER
+          </span>
         </div>
-        <h2 style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 20, fontWeight: 700, color: '#ffffff', margin: '0 0 8px' }}>
+
+        <h2
+          style={{
+            fontFamily: "'Barlow Condensed', sans-serif",
+            fontSize: 23,
+            fontWeight: 800,
+            letterSpacing: '0.04em',
+            color: '#ffffff',
+            margin: '0 0 10px',
+            lineHeight: 1.25,
+          }}
+        >
           Eden: A Multi-Modal AI Orchestration Engine for Automated Misinformation Analysis
         </h2>
-        <p style={{ fontSize: 11, color: '#9cb5c7', margin: 0, lineHeight: 1.6 }}>
+
+        <p
+          style={{
+            fontSize: 11.5,
+            color: '#a4bed2',
+            margin: '0 0 18px',
+            lineHeight: 1.65,
+          }}
+        >
           Automating cross-modal forensic verification to intercept "cheapfakes" and contextual discrepancies across video, audio, and visual text overlays before viral saturation.
         </p>
+
+        {/* Feature Pills */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, paddingTop: 14, borderTop: '1px solid rgba(255,255,255,0.07)' }}>
+          {[
+            'MULTIMODAL DISCREPANCY DETECTION',
+            'SUB-SECOND ASYNC ORCHESTRATION',
+            'LIVE PROVENANCE CORROBORATION',
+          ].map((tag) => (
+            <span
+              key={tag}
+              style={{
+                fontSize: 9,
+                fontWeight: 600,
+                letterSpacing: '0.1em',
+                color: '#7fa2bd',
+                background: 'rgba(255,255,255,0.03)',
+                border: '1px solid rgba(255,255,255,0.08)',
+                borderRadius: 4,
+                padding: '3px 8px',
+              }}
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
       </div>
 
       {/* 4 Pillars Grid */}
