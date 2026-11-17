@@ -489,67 +489,27 @@ function HoloScanner() {
 /* ─── ModeCard — glass slab, 3D tilt, glare ──────────────────────*/
 
 function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
-  const ref = useRef(null);
-  const px = useMotionValue(0.5);
-  const py = useMotionValue(0.5);
-  const spx = useSpring(px, { stiffness: 200, damping: 22 });
-  const spy = useSpring(py, { stiffness: 200, damping: 22 });
-
-  const rotateX = useTransform(spy, [0, 1], [8, -8]);
-  const rotateY = useTransform(spx, [0, 1], [-8, 8]);
-  const glareX = useTransform(spx, (v) => `${v * 100}%`);
-  const glareY = useTransform(spy, (v) => `${v * 100}%`);
-
-  const glareBackground = useTransform(
-    [glareX, glareY],
-    ([gx, gy]) =>
-      `radial-gradient(220px circle at ${gx} ${gy}, rgba(255,255,255,0.14), rgba(74,184,232,0.06) 40%, transparent 70%)`
-  );
-
-  const edgeBackground = useTransform(
-    [glareX, glareY],
-    ([gx, gy]) => `linear-gradient(105deg, transparent 30%, rgba(255,255,255,0.08) ${gx}, transparent 70%)`
-  );
-
   const [hovered, setHovered] = useState(false);
 
-  const handleMove = (e) => {
-    if (locked) return;
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    px.set((e.clientX - rect.left) / rect.width);
-    py.set((e.clientY - rect.top) / rect.height);
-  };
-  const handleLeave = () => {
-    setHovered(false);
-    px.set(0.5);
-    py.set(0.5);
-  };
-
   return (
-    <div style={{ flex: 1, perspective: 900 }}>
+    <div style={{ flex: 1 }}>
       <motion.button
-        ref={ref}
         onClick={() => !locked && onClick(mode)}
-        onMouseMove={handleMove}
         onMouseEnter={() => setHovered(true)}
-        onMouseLeave={handleLeave}
+        onMouseLeave={() => setHovered(false)}
+        whileHover={!locked ? { y: -2 } : {}}
         disabled={locked}
         style={{
           width: "100%",
           padding: "18px 20px",
           background: "#000000",
-          border: isSelected ? "1.5px solid #4ab8e8" : "1px solid rgba(74,184,232,0.3)",
+          border: isSelected ? "1.5px solid #4ab8e8" : `1px solid ${hovered ? "rgba(74,184,232,0.6)" : "rgba(74,184,232,0.3)"}`,
           borderRadius: 8,
           cursor: locked ? "not-allowed" : "pointer",
           textAlign: "left",
           position: "relative",
           overflow: "hidden",
-          transformStyle: "preserve-3d",
-          rotateX: hovered && !locked ? rotateX : 0,
-          rotateY: hovered && !locked ? rotateY : 0,
-          transition: "border 0.25s, background 0.25s, opacity 0.3s",
+          transition: "border 0.25s, background 0.25s, opacity 0.3s, box-shadow 0.25s",
           boxShadow: isSelected
             ? "0 0 24px rgba(74,184,232,0.15) inset, 0 0 16px rgba(74,184,232,0.1)"
             : hovered
@@ -558,39 +518,6 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           opacity: locked ? 0.4 : 1,
         }}
       >
-        {/* Glass glare that tracks the cursor */}
-        {!locked && (
-          <motion.div
-            aria-hidden
-            style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-              opacity: hovered ? 1 : 0,
-              transition: "opacity 0.25s",
-              background: glareBackground,
-              transform: "translateZ(30px)",
-            }}
-          />
-        )}
-
-        {/* Thin specular edge highlight, like light hitting glass */}
-        {!locked && (
-          <motion.div
-            aria-hidden
-            style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-              borderRadius: 8,
-              opacity: hovered ? 0.9 : 0,
-              transition: "opacity 0.3s",
-              background: edgeBackground,
-              mixBlendMode: "screen",
-            }}
-          />
-        )}
-
         {isSelected && (
           <>
             <motion.div
@@ -626,7 +553,7 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
           </>
         )}
 
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative", transform: "translateZ(20px)" }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10, position: "relative" }}>
           <div>
             <div
               style={{
@@ -677,7 +604,6 @@ function ModeCard({ mode, label, desc, isSelected, onClick, locked }) {
             lineHeight: 1.6,
             transition: "color 0.25s",
             position: "relative",
-            transform: "translateZ(14px)",
           }}
         >
           {desc}
