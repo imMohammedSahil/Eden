@@ -7,7 +7,7 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { motion, AnimatePresence, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Terminal, ScanSearch, BookOpen, Trash2, ArrowRight } from "lucide-react";
+import { Trash2, ArrowRight } from "lucide-react";
 
 // ─── Palette tokens ────────────────────────────────────────────────────────
 const ACCENT = "#4ab8e8";
@@ -107,9 +107,11 @@ function Row({ item, isActive, onClick, onMouseEnter }) {
                     }}
                 />
             )}
-            <span style={{ flexShrink: 0, display: "flex", alignItems: "center", position: "relative", zIndex: 1 }}>
-                {item.icon}
-            </span>
+            {item.icon && (
+                <span style={{ flexShrink: 0, display: "flex", alignItems: "center", position: "relative", zIndex: 1 }}>
+                    {item.icon}
+                </span>
+            )}
             <span style={{
                 fontFamily: "var(--font-sans, 'Geist', sans-serif)",
                 fontSize: 12.5,
@@ -266,21 +268,18 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
             {
                 id: "nav-intake",
                 label: "Ingestion & Intake Terminal",
-                icon: <Terminal size={14} color="#4ab8e8" />,
                 shortcut: "↵",
                 action: () => { navigate("/"); onClose(); },
             },
             {
                 id: "nav-operations",
                 label: "Operations Audit Directory",
-                icon: <ScanSearch size={14} color="#4ab8e8" />,
                 shortcut: "O",
                 action: () => { navigate("/operations"); onClose(); },
             },
             {
                 id: "nav-library",
                 label: "IEEE Research & Forensic Library",
-                icon: <BookOpen size={14} color="#4ab8e8" />,
                 shortcut: "L",
                 action: () => { navigate("/library"); onClose(); },
             },
