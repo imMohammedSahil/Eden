@@ -289,7 +289,6 @@ export default function CommandPalette({ isOpen, onClose, operations = [], onCle
             {
                 id: "clear-history",
                 label: "Clear Mission History",
-                icon: <TrashIcon />,
                 shortcut: "⌫",
                 action: () => { onClearHistory?.(); onClose(); },
             },
