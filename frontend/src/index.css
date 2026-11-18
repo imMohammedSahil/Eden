@@ -19,8 +19,8 @@ html, body {
 
 .glass-card:hover {
     border-color: #4ab8e8;
-    background: rgba(74, 184, 232, 0.08);
-    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.7), 0 0 16px rgba(74, 184, 232, 0.18);
+    background: #0e3a63;
+    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.7), 0 0 20px rgba(74, 184, 232, 0.35);
     transform: translateY(-2px);
 }
 

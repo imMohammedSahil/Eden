@@ -198,19 +198,17 @@ function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        background: hovered
-          ? 'linear-gradient(180deg, #0d263b 0%, #081a2b 100%)'
-          : '#000000',
+        background: hovered ? '#0e3a63' : '#000000',
         border: `1px solid ${hovered ? '#4ab8e8' : 'rgba(74, 184, 232, 0.22)'}`,
         borderRadius: 8,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
         boxShadow: hovered
-          ? '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(74, 184, 232, 0.3)'
+          ? '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(74, 184, 232, 0.35)'
           : '0 4px 24px rgba(0, 0, 0, 0.65)',
         position: 'relative',
-        transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
+        transition: 'all 0.25s ease',
         ...spanStyle,
         ...style,
       }}
@@ -228,10 +226,10 @@ function CellHeader({ label, icon: Icon, rightContent }) {
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '10px 16px',
-        borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
-        background: 'rgba(74, 184, 232, 0.04)',
+        borderBottom: '1px solid rgba(74, 184, 232, 0.22)',
+        background: 'rgba(0, 0, 0, 0.2)',
         flexShrink: 0,
-        transition: 'background 0.28s ease',
+        transition: 'background 0.25s ease',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
