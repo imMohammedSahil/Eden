@@ -27,32 +27,32 @@ import {
 
 const RISK_CONFIG = {
   high: {
-    color: "#ff3b5c",
+    color: "#ff4a6e",
     label: "HIGH",
-    glow: "rgba(255,59,92,0.6)",
-    bg: "rgba(255,59,92,0.08)",
-    border: "rgba(255,59,92,0.25)",
+    glow: "rgba(255,74,110,0.5)",
+    bg: "rgba(255,74,110,0.08)",
+    border: "rgba(255,74,110,0.35)",
   },
   medium: {
     color: "#e8c84a",
     label: "MED",
     glow: "rgba(232,200,74,0.5)",
-    bg: "rgba(232,200,74,0.07)",
-    border: "rgba(232,200,74,0.22)",
+    bg: "rgba(232,200,74,0.08)",
+    border: "rgba(232,200,74,0.35)",
   },
   low: {
     color: "#4ab8e8",
     label: "LOW",
     glow: "rgba(74,184,232,0.5)",
-    bg: "rgba(74,184,232,0.07)",
-    border: "rgba(74,184,232,0.2)",
+    bg: "rgba(74,184,232,0.08)",
+    border: "rgba(74,184,232,0.35)",
   },
   pending: {
-    color: "#6b7f94",
+    color: "#4ab8e8",
     label: "PEND",
-    glow: "rgba(107,127,148,0.3)",
-    bg: "rgba(107,127,148,0.06)",
-    border: "rgba(107,127,148,0.18)",
+    glow: "rgba(74,184,232,0.45)",
+    bg: "rgba(74,184,232,0.08)",
+    border: "rgba(74,184,232,0.35)",
   },
 };
 
@@ -316,12 +316,12 @@ function OperationRow({ op, isActive }) {
           borderRadius: 6,
           border: isActive
             ? `1px solid ${cfg.border}`
-            : `1px solid ${hovered ? "rgba(74,184,232,0.3)" : "rgba(255,255,255,0.07)"}`,
+            : `1px solid ${hovered ? "rgba(74,184,232,0.45)" : "rgba(74,184,232,0.2)"}`,
           background: isActive
             ? cfg.bg
             : hovered
               ? "rgba(74,184,232,0.06)"
-              : "rgba(255,255,255,0.02)",
+              : "#000000",
           cursor: "pointer",
           transition: "border 0.2s, background 0.2s",
           overflow: "hidden",
@@ -376,20 +376,26 @@ function OperationRow({ op, isActive }) {
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: 9,
+                fontWeight: 700,
                 letterSpacing: "0.14em",
                 color: "#4ab8e8",
-                opacity: 0.65,
                 marginBottom: 3,
                 textTransform: "uppercase",
+                display: "flex",
+                alignItems: "center",
+                gap: 5,
               }}
             >
-              {op.label || `OP-${String(op.id).slice(0, 6).toUpperCase()}`}
+              <span>{`OP-${String(op.id).padStart(3, "0")}`}</span>
+              <span style={{ color: "rgba(74, 184, 232, 0.4)" }}>·</span>
+              <span style={{ color: "rgba(255, 255, 255, 0.6)", fontSize: 8 }}>{op.url ? "URL STREAM" : "LOCAL FILE"}</span>
             </div>
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: 10.5,
-                color: hovered || isActive ? "#f0f4f8" : "#a8bccd",
+                fontWeight: 600,
+                color: hovered || isActive ? "#ffffff" : "#c4d8e8",
                 whiteSpace: "nowrap",
                 overflow: "hidden",
                 textOverflow: "ellipsis",
@@ -397,7 +403,7 @@ function OperationRow({ op, isActive }) {
                 maxWidth: "100%",
               }}
             >
-              {truncateUrl(op.url)}
+              {truncateUrl(op.url || op.label)}
             </div>
             <div
               style={{
@@ -407,12 +413,12 @@ function OperationRow({ op, isActive }) {
                 marginTop: 5,
               }}
             >
-              <Clock size={9} color="#607688" />
+              <Clock size={9} color="#4ab8e8" />
               <span
                 style={{
                   fontFamily: "'IBM Plex Mono', monospace",
                   fontSize: 9,
-                  color: "#607688",
+                  color: "#8faec4",
                   letterSpacing: "0.08em",
                 }}
               >
@@ -643,17 +649,18 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
           zIndex: 1,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-          <div style={{ width: 3, height: 10, background: "#4ab8e8", borderRadius: 1 }} />
+        <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+          <div style={{ width: 3, height: 11, background: "#4ab8e8", borderRadius: 1, boxShadow: "0 0 8px rgba(74,184,232,0.6)" }} />
           <span
             style={{
               fontSize: 10,
-              fontWeight: 700,
+              fontWeight: 800,
               letterSpacing: "0.18em",
-              color: "#c4d8e8",
+              color: "#4ab8e8",
               textTransform: "uppercase",
               minWidth: 78,
               display: "inline-block",
+              textShadow: "0 0 10px rgba(74,184,232,0.3)",
             }}
           >
             {missionLabel}
@@ -665,25 +672,28 @@ export default function ContextPanel({ operations = [], activeId = null, onClear
               initial={{ opacity: 0, scale: 0.85 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.85 }}
-              whileHover={{ scale: 1.05 }}
+              whileHover={{ scale: 1.05, borderColor: "rgba(255,74,110,0.6)", color: "#ff4a6e" }}
               whileTap={{ scale: 0.95 }}
               onClick={onClear}
               style={{
-                background: "rgba(255,59,92,0.08)",
-                border: "1px solid rgba(255,59,92,0.2)",
+                background: "#000000",
+                border: "1px solid rgba(74, 184, 232, 0.35)",
                 borderRadius: 4,
-                padding: "3px 7px",
+                padding: "3px 8px",
                 cursor: "pointer",
                 display: "flex",
                 alignItems: "center",
-                gap: 4,
-                color: "#ff3b5c",
+                gap: 5,
+                color: "#4ab8e8",
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8,
-                letterSpacing: "0.12em",
+                fontSize: 8.5,
+                fontWeight: 700,
+                letterSpacing: "0.14em",
+                transition: "all 0.2s",
+                boxShadow: "0 0 8px rgba(74, 184, 232, 0.12)",
               }}
             >
-              <Trash2 size={8} />
+              <Trash2 size={9} />
               PURGE
             </motion.button>
           )}
