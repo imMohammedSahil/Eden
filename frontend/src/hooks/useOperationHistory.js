@@ -14,9 +14,10 @@ function readStorage() {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        // Automatically purge deleted/stale jobs (such as job 18 / Da5R8VgIQvp)
+        // Automatically purge deleted/stale jobs (such as job 18 and job 20)
+        const DELETED_IDS = new Set([18, '18', 20, '20']);
         const filtered = Array.isArray(parsed)
-            ? parsed.filter((o) => o.id !== 18 && String(o.id) !== '18' && !o.url?.includes('Da5R8VgIQvp'))
+            ? parsed.filter((o) => !DELETED_IDS.has(o.id) && !DELETED_IDS.has(String(o.id)))
             : [];
         if (filtered.length !== parsed.length) {
             writeStorage(filtered);
