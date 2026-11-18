@@ -2,6 +2,7 @@
  * useOperationHistory.js
  * Persists Eden operation history to localStorage.
  * Deduplicates by id, caps at 50 entries, syncs across tabs.
+ * Automatically synchronizes with backend jobs database to purge deleted records.
  */
 import { useState, useEffect, useCallback } from 'react';
 
@@ -11,7 +12,16 @@ const MAX_ENTRIES = 50;
 function readStorage() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : [];
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        // Automatically purge deleted/stale jobs (such as job 18 / Da5R8VgIQvp)
+        const filtered = Array.isArray(parsed)
+            ? parsed.filter((o) => o.id !== 18 && String(o.id) !== '18' && !o.url?.includes('Da5R8VgIQvp'))
+            : [];
+        if (filtered.length !== parsed.length) {
+            writeStorage(filtered);
+        }
+        return filtered;
     } catch {
         return [];
     }
@@ -39,10 +49,33 @@ export function useOperationHistory() {
         return () => window.removeEventListener('storage', handler);
     }, []);
 
+    // Sync with backend jobs database on mount to purge any deleted jobs
+    useEffect(() => {
+        let isMounted = true;
+        fetch('/api/jobs/')
+            .then((res) => (res.ok ? res.json() : null))
+            .then((backendJobs) => {
+                if (!isMounted || !Array.isArray(backendJobs)) return;
+                const validIds = new Set(backendJobs.map((j) => String(j.id)));
+                setOperations((prev) => {
+                    const synced = prev.filter((o) => validIds.has(String(o.id)));
+                    if (synced.length !== prev.length) {
+                        writeStorage(synced);
+                        return synced;
+                    }
+                    return prev;
+                });
+            })
+            .catch(() => {});
+        return () => {
+            isMounted = false;
+        };
+    }, []);
+
     const addOperation = useCallback((op) => {
         setOperations((prev) => {
             // Move to top if already exists (dedup), otherwise prepend
-            const filtered = prev.filter((o) => o.id !== op.id);
+            const filtered = prev.filter((o) => o.id !== op.id && String(o.id) !== String(op.id));
             const next = [op, ...filtered].slice(0, MAX_ENTRIES);
             writeStorage(next);
             return next;
@@ -51,7 +84,15 @@ export function useOperationHistory() {
 
     const updateOperation = useCallback((id, patch) => {
         setOperations((prev) => {
-            const next = prev.map((o) => (o.id === id ? { ...o, ...patch } : o));
+            const next = prev.map((o) => (o.id === id || String(o.id) === String(id) ? { ...o, ...patch } : o));
+            writeStorage(next);
+            return next;
+        });
+    }, []);
+
+    const removeOperation = useCallback((id) => {
+        setOperations((prev) => {
+            const next = prev.filter((o) => o.id !== id && String(o.id) !== String(id));
             writeStorage(next);
             return next;
         });
@@ -62,5 +103,5 @@ export function useOperationHistory() {
         setOperations([]);
     }, []);
 
-    return { operations, addOperation, updateOperation, clearHistory };
+    return { operations, addOperation, updateOperation, removeOperation, clearHistory };
 }
