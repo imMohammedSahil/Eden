@@ -1,7 +1,7 @@
 /**
  * ReportDashboard.jsx
- * Aesthetic: Cold Intelligence / Forensic Terminal
- * Layout: Fixed left "Threat Spine" + scrollable right analysis panel
+ * Eden Intelligence Platform — Forensic Analysis Dossier
+ * Exact Fig. 2 Bento Grid Layout · Modern Obsidian & Electric Cyan Palette
  */
 
 import { useState, useEffect, useRef } from 'react';
@@ -10,841 +10,934 @@ import { useParams } from 'react-router-dom';
 import { getJob } from '../services/api';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
-  ExternalLink, X, AlertTriangle, ShieldAlert,
-  ShieldCheck, HelpCircle, BarChart2, FileText,
-  Film, Eye, Mic
+  ExternalLink,
+  ShieldAlert,
+  ShieldCheck,
+  HelpCircle,
+  AlertTriangle,
+  BarChart2,
+  FileText,
+  Film,
+  Eye,
+  Mic,
+  Clock,
+  Sparkles,
 } from 'lucide-react';
+import DetailDrawer from './DetailDrawer';
 import ExportMenu from './ExportMenu';
 import ProcessingTimeline from './ProcessingTimeline';
 import PrintReport from './PrintReport';
-import AudioWaveVisualizer from './AudioWaveVisualizer';
-import IntelNetworkGraph from './IntelNetworkGraph'; // <-- Add this import
 
+/* ─── Classification & Threat Metadata ────────────────────────── */
 
-
-const CLASSIFICATION_META = {
-  VERIFIED_LIKELY_TRUE: { color: "#3ddc84", bg: "#001a0d", label: "VERIFIED", weight: 0.0 },
-  TRUE: { color: "#3ddc84", bg: "#001a0d", label: "VERIFIED", weight: 0.0 },
-  PLAUSIBLE: { color: "#4ab8e8", bg: "#001a26", label: "PLAUSIBLE", weight: 0.15 },
-  UNVERIFIED: { color: "#e8c84a", bg: "#1a1700", label: "UNVERIFIED", weight: 0.4 },
-  OPINION_OR_SATIRE: { color: "#a855f7", bg: "#1e1135", label: "SATIRE", weight: 0.2 },
-  MISLEADING_CONTEXT: { color: "#ff8c00", bg: "#1a1100", label: "MISLEADING", weight: 0.85 },
-  MISLEADING: { color: "#ff8c00", bg: "#1a1100", label: "MISLEADING", weight: 0.85 },
-  LIKELY_FALSE: { color: "#ff3b3b", bg: "#1a0a0a", label: "FALSE", weight: 1.0 },
-  FALSE: { color: "#ff3b3b", bg: "#1a0a0a", label: "FALSE", weight: 1.0 },
-  HIGH_RISK: { color: "#f43f5e", bg: "#270810", label: "HIGH RISK", weight: 1.0 },
+const VERDICT = {
+  false: {
+    label: 'False',
+    color: '#ff3b5c',
+    bg: 'rgba(255, 59, 92, 0.09)',
+    border: 'rgba(255, 59, 92, 0.3)',
+    icon: ShieldAlert,
+    weight: 1.0,
+  },
+  likely_false: {
+    label: 'Likely False',
+    color: '#ff3b5c',
+    bg: 'rgba(255, 59, 92, 0.09)',
+    border: 'rgba(255, 59, 92, 0.3)',
+    icon: ShieldAlert,
+    weight: 1.0,
+  },
+  high_risk: {
+    label: 'High Risk',
+    color: '#ff3b5c',
+    bg: 'rgba(255, 59, 92, 0.09)',
+    border: 'rgba(255, 59, 92, 0.3)',
+    icon: ShieldAlert,
+    weight: 1.0,
+  },
+  misleading: {
+    label: 'Misleading',
+    color: '#ff8c00',
+    bg: 'rgba(255, 140, 0, 0.09)',
+    border: 'rgba(255, 140, 0, 0.3)',
+    icon: AlertTriangle,
+    weight: 0.85,
+  },
+  misleading_context: {
+    label: 'Misleading',
+    color: '#ff8c00',
+    bg: 'rgba(255, 140, 0, 0.09)',
+    border: 'rgba(255, 140, 0, 0.3)',
+    icon: AlertTriangle,
+    weight: 0.85,
+  },
+  unverifiable: {
+    label: 'Unverifiable',
+    color: '#e8c84a',
+    bg: 'rgba(232, 200, 74, 0.09)',
+    border: 'rgba(232, 200, 74, 0.3)',
+    icon: HelpCircle,
+    weight: 0.4,
+  },
+  unverified: {
+    label: 'Unverified',
+    color: '#e8c84a',
+    bg: 'rgba(232, 200, 74, 0.09)',
+    border: 'rgba(232, 200, 74, 0.3)',
+    icon: HelpCircle,
+    weight: 0.4,
+  },
+  satire: {
+    label: 'Satire',
+    color: '#a855f7',
+    bg: 'rgba(168, 85, 247, 0.09)',
+    border: 'rgba(168, 85, 247, 0.3)',
+    icon: HelpCircle,
+    weight: 0.2,
+  },
+  opinion_or_satire: {
+    label: 'Satire',
+    color: '#a855f7',
+    bg: 'rgba(168, 85, 247, 0.09)',
+    border: 'rgba(168, 85, 247, 0.3)',
+    icon: HelpCircle,
+    weight: 0.2,
+  },
+  plausible: {
+    label: 'Plausible',
+    color: '#4ab8e8',
+    bg: 'rgba(74, 184, 232, 0.09)',
+    border: 'rgba(74, 184, 232, 0.3)',
+    icon: HelpCircle,
+    weight: 0.15,
+  },
+  verified: {
+    label: 'Verified',
+    color: '#3cb878',
+    bg: 'rgba(60, 184, 120, 0.09)',
+    border: 'rgba(60, 184, 120, 0.3)',
+    icon: ShieldCheck,
+    weight: 0.0,
+  },
+  true: {
+    label: 'Verified',
+    color: '#3cb878',
+    bg: 'rgba(60, 184, 120, 0.09)',
+    border: 'rgba(60, 184, 120, 0.3)',
+    icon: ShieldCheck,
+    weight: 0.0,
+  },
+  verified_likely_true: {
+    label: 'Verified',
+    color: '#3cb878',
+    bg: 'rgba(60, 184, 120, 0.09)',
+    border: 'rgba(60, 184, 120, 0.3)',
+    icon: ShieldCheck,
+    weight: 0.0,
+  },
 };
 
-const THREAT_LEVELS = [
-  { min: 80, label: "CRITICAL", color: "#ff2020", glow: "0 0 32px #ff202066, 0 0 80px #ff202022" },
-  { min: 65, label: "HIGH", color: "#ff5533", glow: "0 0 24px #ff553344" },
-  { min: 35, label: "ELEVATED", color: "#e8c84a", glow: "0 0 24px #e8c84a33" },
-  { min: 0, label: "LOW", color: "#3ddc84", glow: "0 0 20px #3ddc8422" },
-];
-
-function getMeta(label = '') {
-  const norm = (label || '').toUpperCase().replace(/\s+/g, '_');
-  return CLASSIFICATION_META[norm] ?? CLASSIFICATION_META.UNVERIFIED;
+function getVerdict(claim = {}) {
+  const raw = (
+    claim.verdict ??
+    claim.classification ??
+    claim.classification_label ??
+    claim.label ??
+    'unverifiable'
+  )
+    .toString()
+    .toLowerCase()
+    .replace(/\s+/g, '_');
+  return VERDICT[raw] ?? VERDICT.unverifiable;
 }
 
-function getThreat(score) {
-  return THREAT_LEVELS.find((t) => score >= t.min) ?? THREAT_LEVELS[THREAT_LEVELS.length - 1];
-}
-
-function calcScore(claims = []) {
-  if (!claims.length) return 0;
-  const sum = claims.reduce((acc, c) => {
-    const meta = getMeta(c.classification_label);
-    return acc + meta.weight;
+function calcRiskScore(claims = []) {
+  if (!claims.length) return { score: 0, level: 'low' };
+  const total = claims.reduce((acc, c) => {
+    const v = getVerdict(c);
+    return acc + v.weight;
   }, 0);
-  return Math.round((sum / claims.length) * 100);
+  const score = Math.round((total / claims.length) * 100);
+  const level = score >= 65 ? 'high' : score >= 35 ? 'medium' : 'low';
+  return { score, level };
 }
 
-const FONTS = `@import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=IBM+Plex+Mono:wght@300;400;500&display=swap');`;
+const RISK_LEVEL_COLOR = {
+  high: '#ff3b5c',
+  medium: '#e8c84a',
+  low: '#3cb878',
+  unknown: '#8faec4',
+};
 
-const BASE_CSS = `
-${FONTS}
-*, *::before, *::after { box-sizing: border-box; }
-:root {
-  --bg: #080b0f; --bg2: #0d1117; --bg3: #121820;
-  --border: #1e2a38; --border-mid: #253040;
-  --ice: #4ab8e8; --ice-dim: #2a6e8c; --ice-muted: #162230;
-  --text: #c8d8e8; --text-dim: #5a7a96; --text-ghost: #2a3d50;
-  --font-display: 'Barlow Condensed', sans-serif;
-  --font-mono: 'IBM Plex Mono', monospace;
-}
-`;
+/* ─── Stagger Animations ──────────────────────────────────────── */
 
-function useCountUp(target, duration = 1200) {
-  const [val, setVal] = useState(0);
-  useEffect(() => {
-    let start = null;
-    const step = (ts) => {
-      if (!start) start = ts;
-      const p = Math.min((ts - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setVal(Math.round(eased * target));
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  }, [target, duration]);
-  return val;
-}
+const staggerContainer = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.06 } },
+};
+const staggerItem = {
+  hidden: { opacity: 0, y: 12 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
+};
 
-function ThreatGauge({ score }) {
-  const animated = useCountUp(score);
-  const threat = getThreat(animated);
-  const prev = useRef(0);
-  const [flash, setFlash] = useState(false);
-  useEffect(() => {
-    if (Math.abs(animated - prev.current) > 5) { setFlash(true); setTimeout(() => setFlash(false), 120); }
-    prev.current = animated;
-  }, [animated]);
+/* ─── Bento Cell Wrappers ─────────────────────────────────────── */
 
-  const R = 88, CX = 110, CY = 110, sweepDeg = 240, startDeg = 150;
-  const pct = animated / 100;
-
-  function polar(cx, cy, r, deg) {
-    const rad = ((deg - 90) * Math.PI) / 180;
-    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
-  }
-  function arc(r, from, to) {
-    const [x1, y1] = polar(CX, CY, r, from);
-    const [x2, y2] = polar(CX, CY, r, to);
-    const large = to - from > 180 ? 1 : 0;
-    return `M ${x1} ${y1} A ${r} ${r} 0 ${large} 1 ${x2} ${y2}`;
-  }
-
-  const endDeg = startDeg + sweepDeg * pct;
-  const ticks = Array.from({ length: 41 }, (_, i) => {
-    const deg = startDeg + (sweepDeg / 40) * i;
-    const isMajor = i % 8 === 0;
-    const inner = isMajor ? R - 14 : R - 8;
-    const [x1, y1] = polar(CX, CY, R, deg);
-    const [x2, y2] = polar(CX, CY, inner, deg);
-    const active = i / 40 <= pct;
-    return { x1, y1, x2, y2, isMajor, active };
-  });
+function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
+  const spanStyle = isMobile
+    ? {}
+    : colSpan
+    ? isTablet && colSpan > 2
+      ? { gridColumn: '1 / -1' }
+      : { gridColumn: colSpan > 1 ? `span ${colSpan}` : undefined }
+    : {};
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-      <svg width="220" height="160" viewBox="0 0 220 160"
-        style={{ filter: flash ? "brightness(1.6)" : "none", transition: "filter 0.08s" }}>
-        <path d={arc(R, startDeg, startDeg + sweepDeg)} fill="none" stroke="#0d1a28" strokeWidth="12" strokeLinecap="round" />
-        <path d={arc(R, startDeg + sweepDeg * 0.7, startDeg + sweepDeg)} fill="none" stroke="#1a0505" strokeWidth="12" strokeLinecap="round" />
-        {animated > 0 && (
-          <path d={arc(R, startDeg, endDeg)} fill="none" stroke={threat.color} strokeWidth="12" strokeLinecap="round"
-            style={{ filter: `drop-shadow(0 0 6px ${threat.color}88)`, transition: "stroke 0.4s ease" }} />
-        )}
-        {ticks.map((t, i) => (
-          <line key={i} x1={t.x1} y1={t.y1} x2={t.x2} y2={t.y2}
-            stroke={t.active ? threat.color : "#1e2a38"}
-            strokeWidth={t.isMajor ? 2 : 1}
-            opacity={t.active ? (t.isMajor ? 1 : 0.7) : 0.4} />
-        ))}
-        <circle cx={CX} cy={CY} r="4" fill={threat.color} opacity="0.6" />
-        <text x={CX} y={CY - 8} textAnchor="middle" dominantBaseline="middle"
-          fontFamily="'Barlow Condensed', sans-serif" fontWeight="900" fontSize="52"
-          fill={threat.color} style={{ letterSpacing: "-2px" }}>{animated}</text>
-        <text x={CX} y={CY + 32} textAnchor="middle"
-          fontFamily="'IBM Plex Mono', monospace" fontWeight="400" fontSize="10"
-          fill={threat.color} letterSpacing="4">{threat.label}</text>
-        {[0, 50, 100].map((v) => {
-          const deg = startDeg + sweepDeg * (v / 100);
-          const [x, y] = polar(CX, CY, R + 16, deg);
-          return <text key={v} x={x} y={y} textAnchor="middle" dominantBaseline="middle"
-            fontFamily="'IBM Plex Mono', monospace" fontSize="8" fill="#2a3d50">{v}</text>;
-        })}
-      </svg>
-      <div style={{ display: "flex", gap: "3px", marginTop: "8px", width: "200px" }}>
-        {THREAT_LEVELS.slice().reverse().map((t) => (
-          <div key={t.label} style={{
-            flex: 1, height: "3px", borderRadius: "2px",
-            background: score >= t.min ? t.color : "#1e2a38",
-            boxShadow: score >= t.min ? `0 0 6px ${t.color}66` : "none",
-            transition: "background 0.4s, box-shadow 0.4s"
-          }} />
-        ))}
+    <motion.div
+      variants={variants ?? staggerItem}
+      style={{
+        background: '#000000',
+        border: '1px solid rgba(74, 184, 232, 0.22)',
+        borderRadius: 8,
+        overflow: 'hidden',
+        display: 'flex',
+        flexDirection: 'column',
+        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.65)',
+        position: 'relative',
+        ...spanStyle,
+        ...style,
+      }}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+function CellHeader({ label, icon: Icon, rightContent }) {
+  return (
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        padding: '10px 16px',
+        borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
+        background: 'rgba(74, 184, 232, 0.03)',
+        flexShrink: 0,
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        {Icon && <Icon size={12} strokeWidth={2.2} style={{ color: '#4ab8e8' }} />}
+        <span
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '10px',
+            fontWeight: 800,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: '#4ab8e8',
+          }}
+        >
+          {label}
+        </span>
       </div>
+      {rightContent}
     </div>
   );
 }
 
-function ClassificationBreakdown({ claims }) {
-  const counts = {};
-  claims.forEach((c) => { const k = c.classification_label || "UNVERIFIED"; counts[k] = (counts[k] || 0) + 1; });
-  const total = claims.length || 1;
+function Tag({ children }) {
   return (
-    <div style={{ width: "100%" }}>
-      <div style={{ display: "flex", height: "6px", borderRadius: "3px", overflow: "hidden", gap: "1px", marginBottom: "10px" }}>
-        {Object.entries(CLASSIFICATION_META).map(([key, meta]) => {
-          const pct = ((counts[key] || 0) / total) * 100;
-          if (!pct) return null;
-          return <div key={key} style={{ width: `${pct}%`, background: meta.color, boxShadow: `0 0 4px ${meta.color}55`, transition: "width 0.8s ease" }} />;
-        })}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-        {Object.entries(CLASSIFICATION_META).map(([key, meta]) =>
-          counts[key] ? (
-            <div key={key} style={{ display: "flex", alignItems: "center", gap: "5px", flexWrap: "wrap" }}>
-              <div style={{ width: "6px", height: "6px", borderRadius: "50%", background: meta.color }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "10px", color: meta.color, letterSpacing: "1px" }}>{meta.label}</span>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--text-dim)" }}>{counts[key]}</span>
-              {key === 'UNVERIFIED' && (
-                <span style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '9px',
-                  fontWeight: 'bold',
-                  color: '#ff4d4f',
-                  background: 'rgba(255, 77, 79, 0.1)',
-                  border: '1px solid rgba(255, 77, 79, 0.3)',
-                  borderRadius: '3px',
-                  padding: '1px 5px',
-                  marginLeft: '4px',
-                  letterSpacing: '0.5px'
-                }}>
-                  NOT AN ACTUAL FACT
-                </span>
-              )}
-            </div>
-          ) : null
-        )}
-      </div>
-    </div>
+    <span
+      style={{
+        fontFamily: "'IBM Plex Mono', monospace",
+        fontSize: '9.5px',
+        color: '#c4d8e8',
+        background: '#000000',
+        border: '1px solid rgba(74, 184, 232, 0.28)',
+        borderRadius: 4,
+        padding: '2px 7px',
+        letterSpacing: '0.04em',
+      }}
+    >
+      {children}
+    </span>
   );
 }
 
-function LeftSpine({ report, score, threat, selectedId, onSelectId, claims, isTablet }) {
-  const [, setTick] = useState(0);
-  useEffect(() => { const i = setInterval(() => setTick((t) => t + 1), 1000); return () => clearInterval(i); }, []);
+/* ─── 1. Media Preview Cell ───────────────────────────────────── */
 
-  const hasUnverified = claims.some(c => (c.classification_label || '').toUpperCase() === 'UNVERIFIED');
+function MediaPreview({ jobData }) {
+  const instagramUrl = jobData?.instagram_url ?? jobData?.url ?? jobData?.input_url ?? null;
+  const isUpload = jobData?.ingestion_source === 'UPLOAD' || !instagramUrl;
+  const originalFile = jobData?.original_filename ?? null;
 
-  return (
-    <div style={{
-      width: isTablet ? "100%" : "300px", minWidth: isTablet ? "100%" : "300px", height: isTablet ? "auto" : "100vh", overflowY: isTablet ? "visible" : "auto",
-      background: "var(--bg2)", borderRight: isTablet ? "none" : "1px solid var(--border)", borderBottom: isTablet ? "1px solid var(--border)" : "none",
-      display: "flex", flexDirection: "column", fontFamily: "var(--font-mono)"
-    }}>
-
-      {hasUnverified && (
-        <div style={{
-          padding: "10px 20px",
-          background: "rgba(255, 77, 79, 0.08)",
-          borderBottom: "1px solid rgba(255, 77, 79, 0.2)",
-          display: "flex",
-          alignItems: "center",
-          gap: "8px",
-          flexShrink: 0
-        }}>
-          <AlertTriangle size={12} style={{ color: "#ff4d4f" }} />
-          <span style={{ fontSize: "9px", fontWeight: "bold", color: "#ff4d4f", letterSpacing: "1px" }}>
-            NOT AN ACTUAL FACT
-          </span>
-        </div>
-      )}
-
-      <div style={{ padding: "20px 24px 16px", borderBottom: "1px solid var(--border)" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "8px", marginBottom: "4px" }}>
-          <div style={{
-            width: "6px", height: "6px", borderRadius: "50%", background: "#3ddc84",
-            boxShadow: "0 0 8px #3ddc84", animation: "pulse 2s infinite"
-          }} />
-          <span style={{ fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", textTransform: "uppercase" }}>ANALYSIS ACTIVE</span>
-        </div>
-        <div style={{ fontSize: "9px", color: "var(--text-ghost)", letterSpacing: "1px" }}>
-          REPORT #{String(report.id).padStart(6, "0")} · {report.analysis_type}
-        </div>
-      </div>
-
-      <div style={{ padding: "28px 20px 16px", borderBottom: "1px solid var(--border)", display: "flex", flexDirection: "column", alignItems: "center" }}>
-        <div style={{ fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", marginBottom: "16px", textTransform: "uppercase" }}>THREAT INDEX</div>
-        <ThreatGauge score={score} />
-        <div style={{ marginTop: "20px", width: "100%" }}><ClassificationBreakdown claims={claims} /></div>
-      </div>
-
-      {report.risk_explanation && (
-        <div style={{ padding: "16px 20px", borderBottom: "1px solid var(--border)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: "6px", marginBottom: "8px" }}>
-            <span style={{ fontSize: "10px", fontWeight: 600, color: threat.color, textTransform: "uppercase", letterSpacing: "0.08em" }}>
-              AI RISK ASSESSMENT
-            </span>
-          </div>
-          <p style={{ fontSize: "12px", lineHeight: "1.8", color: "var(--text-dim)", borderLeft: `2px solid ${threat.color}`, paddingLeft: "10px" }}>
-            {report.risk_explanation}
-          </p>
-        </div>
-      )}
-
-      <div style={{ padding: "16px 20px 0", flex: 1, overflowY: "auto" }}>
-        <div style={{ fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", marginBottom: "10px" }}>
-          CLAIM INDEX [{claims.length}]
-        </div>
-        {claims.map((c, i) => {
-          const meta = getMeta(c.classification_label);
-          const active = selectedId === i;
-          return (
-            <button key={i} onClick={() => onSelectId(active ? null : i)}
-              style={{
-                display: "flex", alignItems: "flex-start", gap: "10px",
-                width: "100%", padding: "9px 10px", marginBottom: "2px",
-                background: active ? "var(--ice-muted)" : "transparent",
-                border: active ? "1px solid var(--ice-dim)" : "1px solid transparent",
-                borderRadius: "4px", cursor: "pointer", textAlign: "left",
-                transition: "background 0.15s, border 0.15s"
-              }}>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--text-ghost)", marginTop: "1px", minWidth: "20px" }}>
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: "10px", color: meta.color, letterSpacing: "1px", marginBottom: "3px" }}>{meta.label}</div>
-                <div style={{
-                  fontSize: "11px", color: active ? "var(--text)" : "var(--text-dim)",
-                  whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", lineHeight: "1.4"
-                }}>
-                  {c.claim_text}
-                </div>
-              </div>
-              <div style={{
-                width: "3px", minWidth: "3px", height: "40px", borderRadius: "2px",
-                background: active ? meta.color : "#1e2a38",
-                boxShadow: active ? `0 0 6px ${meta.color}` : "none", marginTop: "1px"
-              }} />
-            </button>
-          );
-        })}
-      </div>
-
-      <div style={{
-        padding: "12px 20px", borderTop: "1px solid var(--border)",
-        fontSize: "9px", color: "var(--text-ghost)", letterSpacing: "1px",
-        display: "flex", justifyContent: "space-between"
-      }}>
-        <span>STATUS: {report.status}</span>
-        <span>{new Date().toLocaleTimeString("en", { hour12: false })}</span>
-      </div>
-    </div>
-  );
-}
-
-function IntelligenceSummary({ summary, hasUnverified }) {
-  return (
-    <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "4px", padding: "24px 28px", flex: 1, display: "flex", flexDirection: "column" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-        <div style={{
-          fontFamily: "var(--font-display)", fontSize: "11px", fontWeight: 600,
-          letterSpacing: "4px", color: "var(--text-dim)", textTransform: "uppercase"
-        }}>Intelligence Summary</div>
-        <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
-        {hasUnverified && (
-          <span style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: '9px',
-            fontWeight: 'bold',
-            color: '#ff4d4f',
-            background: 'rgba(255, 77, 79, 0.1)',
-            border: '1px solid rgba(255, 77, 79, 0.3)',
-            borderRadius: '3px',
-            padding: '2px 8px',
-            letterSpacing: '1px'
-          }}>
-            NOT AN ACTUAL FACT
-          </span>
-        )}
-      </div>
-      <p style={{ fontFamily: "var(--font-mono)", fontSize: "13px", lineHeight: "2", color: "var(--text)", letterSpacing: "0.2px", margin: 0 }}>
-        {summary}
-      </p>
-    </div>
-  );
-}
-
-function ClaimDrawer({ claim, index, onClose }) {
-  const meta = getMeta(claim.classification_label);
-  return (
-    <div style={{
-      position: "fixed", inset: 0, zIndex: 100, background: "rgba(4,8,12,0.85)",
-      display: "flex", justifyContent: "flex-end", animation: "fadeIn 0.15s ease"
-    }} onClick={onClose}>
-      <div onClick={(e) => e.stopPropagation()} style={{
-        width: "min(580px, 95vw)", height: "100vh", overflowY: "auto",
-        background: "var(--bg2)", borderLeft: `1px solid ${meta.color}44`,
-        padding: "32px", animation: "slideIn 0.2s cubic-bezier(.16,1,.3,1)"
-      }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "28px" }}>
-          <div>
-            <div style={{
-              fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "3px",
-              color: "var(--text-dim)", marginBottom: "6px"
-            }}>
-              CLAIM {String(index + 1).padStart(2, "0")} / {claim.detection_source}
-            </div>
-            <div style={{
-              display: "inline-flex", alignItems: "center", gap: "8px",
-              padding: "5px 12px", borderRadius: "3px", background: meta.bg, border: `1px solid ${meta.color}44`
-            }}>
-              <div style={{ width: "5px", height: "5px", borderRadius: "50%", background: meta.color, boxShadow: `0 0 6px ${meta.color}` }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: meta.color, letterSpacing: "2px" }}>{meta.label}</span>
-            </div>
-          </div>
-          <button onClick={onClose} style={{
-            background: "none", border: "none", color: "var(--text-dim)",
-            cursor: "pointer", fontSize: "20px", lineHeight: 1, padding: "4px"
-          }}>×</button>
-        </div>
-
-        <div style={{ marginBottom: "24px" }}>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", marginBottom: "10px" }}>CLAIM TEXT</div>
-          <p style={{ fontFamily: "var(--font-display)", fontSize: "22px", fontWeight: 600, lineHeight: "1.5", color: "var(--text)" }}>
-            "{claim.claim_text}"
-          </p>
-        </div>
-
-        <div style={{ marginBottom: "24px" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)" }}>CONFIDENCE</span>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: meta.color }}>{Math.round((claim.confidence_score ?? 0) * 100)}%</span>
-          </div>
-          <div style={{ height: "2px", background: "var(--border)", borderRadius: "1px" }}>
-            <div style={{
-              width: `${(claim.confidence_score ?? 0) * 100}%`, height: "100%", background: meta.color,
-              borderRadius: "1px", boxShadow: `0 0 8px ${meta.color}66`, transition: "width 0.6s ease"
-            }} />
-          </div>
-        </div>
-
-        {claim.transcript_reference && (
-          <div style={{
-            marginBottom: "24px", padding: "14px 16px",
-            background: "var(--bg3)", border: "1px solid var(--border)", borderRadius: "4px", borderLeft: "2px solid var(--ice-dim)"
-          }}>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", marginBottom: "8px" }}>TRANSCRIPT REF</div>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", color: "var(--ice)", lineHeight: "1.8", fontStyle: "italic" }}>
-              "{claim.transcript_reference}"
-            </p>
-          </div>
-        )}
-
-        {claim.contextual_reasoning && (
-          <div style={{ marginBottom: "24px" }}>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", marginBottom: "10px" }}>ANALYSIS</div>
-            <p style={{ fontFamily: "var(--font-mono)", fontSize: "12px", lineHeight: "2", color: "var(--text-dim)" }}>{claim.contextual_reasoning}</p>
-          </div>
-        )}
-
-        {claim.related_sources?.length > 0 && (
-          <div>
-            <div style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "3px", color: "var(--text-dim)", marginBottom: "10px" }}>
-              RELATED SOURCES [{claim.related_sources.length}]
-            </div>
-            {claim.related_sources.map((src, i) => (
-              <a key={i} href={src.url} target="_blank" rel="noreferrer"
-                style={{
-                  display: "block", marginBottom: "8px", padding: "12px 14px",
-                  background: "var(--bg3)", border: "1px solid var(--border)",
-                  borderRadius: "4px", textDecoration: "none", transition: "border-color 0.15s"
-                }}
-                onMouseEnter={(e) => e.currentTarget.style.borderColor = "var(--ice-dim)"}
-                onMouseLeave={(e) => e.currentTarget.style.borderColor = "var(--border)"}>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "11px", color: "var(--ice)", marginBottom: "4px" }}>{src.title}</div>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--text-ghost)", lineHeight: "1.6" }}>{src.snippet}</div>
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function ForensicTimeline({ claims, selectedId, onSelectId }) {
-  const total = claims.length;
-  return (
-    <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "4px", padding: "28px 32px" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "24px" }}>
-        <div style={{
-          fontFamily: "var(--font-display)", fontSize: "11px", fontWeight: 600,
-          letterSpacing: "4px", color: "var(--text-dim)", textTransform: "uppercase"
-        }}>Claim Timeline</div>
-        <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-ghost)", letterSpacing: "1px" }}>{total} EVENTS</span>
-      </div>
-
-      <div style={{ position: "relative", marginBottom: "32px", height: "80px" }}>
-        <div style={{ height: "1px", background: "var(--border)", position: "absolute", top: "50px", left: 0, right: 0 }} />
-        {claims.map((c, i) => {
-          const meta = getMeta(c.classification_label);
-          const active = selectedId === i;
-          const pct = total > 1 ? (i / (total - 1)) * 100 : 50;
-          const spikeH = 12 + ((meta.weight) * 36);
-          return (
-            <button key={i} onClick={() => onSelectId(active ? null : i)} 
-              style={{
-                position: "absolute", left: `${pct}%`, transform: "translateX(-50%)",
-                bottom: "28px", display: "flex", flexDirection: "column", alignItems: "center",
-                background: "none", border: "none", cursor: "pointer", padding: 0
-              }}>
-              <div style={{
-                width: "2px", height: `${spikeH}px`,
-                background: active ? meta.color : `${meta.color}55`,
-                boxShadow: active ? `0 0 8px ${meta.color}` : "none",
-                borderRadius: "1px", marginBottom: "4px", transition: "background 0.2s, box-shadow 0.2s"
-              }} />
-              <div style={{
-                width: active ? "10px" : "7px", height: active ? "10px" : "7px",
-                borderRadius: "50%", background: active ? meta.color : "#1e2a38",
-                border: `1.5px solid ${meta.color}`,
-                boxShadow: active ? `0 0 10px ${meta.color}` : "none", transition: "all 0.2s"
-              }} />
-            </button>
-          );
-        })}
-      </div>
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))", gap: "8px" }}>
-        {claims.map((c, i) => {
-          const meta = getMeta(c.classification_label);
-          const active = selectedId === i;
-          return (
-            <button key={i} onClick={() => onSelectId(active ? null : i)}
-              style={{
-                padding: "14px 16px", borderRadius: "4px", cursor: "pointer",
-                background: active ? meta.bg : "var(--bg3)",
-                border: active ? `1px solid ${meta.color}66` : "1px solid var(--border)",
-                textAlign: "left", transition: "all 0.15s"
-              }}
-              onMouseEnter={(e) => { if (!active) e.currentTarget.style.borderColor = "var(--border-mid)"; }}
-              onMouseLeave={(e) => { if (!active) e.currentTarget.style.borderColor = "var(--border)"; }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "8px" }}>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "2px", color: meta.color }}>{meta.label}</span>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-ghost)" }}>#{String(i + 1).padStart(2, "0")}</span>
-              </div>
-              <p style={{
-                fontFamily: "var(--font-mono)", fontSize: "11px",
-                color: active ? "var(--text)" : "var(--text-dim)", lineHeight: "1.6",
-                display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden"
-              }}>
-                {c.claim_text}
-              </p>
-              <div style={{ display: "flex", gap: "2px", marginTop: "10px" }}>
-                {Array.from({ length: 10 }, (_, j) => (
-                  <div key={j} style={{
-                    flex: 1, height: "2px", borderRadius: "1px",
-                    background: j < Math.round((c.confidence_score ?? 0.4) * 10) ? meta.color : "#1e2a38"
-                  }} />
-                ))}
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
-  );
-}
-
-// ── ForensicMediaPreview ──────────────────────────────────────────────────────
-function ForensicMediaPreview({ jobData, isTablet }) {
   const assets = jobData?.media_assets ?? [];
-  const instagramUrl = jobData?.instagram_url;
-  const isUpload = (jobData?.ingestion_source ?? '').toUpperCase() === 'UPLOAD';
-  const originalFile = jobData?.original_filename;
+  const videoAsset = assets.find((a) => a.asset_type === 'VIDEO');
+  const imageAsset = assets.find((a) => a.asset_type === 'IMAGE');
+  const audioAsset = assets.find((a) => a.asset_type === 'AUDIO');
+  const frameAsset = assets.find((a) => a.asset_type === 'FRAME_DIRECTORY');
 
-  const videoAsset = assets.find(a => a.asset_type === 'VIDEO' || a.asset_type === 'VIDEO_SOURCE');
-  const imageAsset = assets.find(a => a.asset_type === 'IMAGE' || a.asset_type === 'IMAGE_SOURCE' || a.asset_type === 'THUMBNAIL');
-  const audioAsset = assets.find(a => a.asset_type === 'AUDIO' || a.asset_type === 'AUDIO_SOURCE');
-  const frameAsset = assets.find(a => a.asset_type === 'FRAME_DIRECTORY');
-
-  const mediaUrl = videoAsset?.file_url ?? imageAsset?.file_url ?? audioAsset?.file_url ?? frameAsset?.metadata?.frames?.[0]?.thumbnail_url ?? null;
+  const mediaUrl =
+    videoAsset?.file_url ??
+    imageAsset?.file_url ??
+    audioAsset?.file_url ??
+    frameAsset?.metadata?.frames?.[0]?.thumbnail_url ??
+    null;
   const isVideo = !!videoAsset;
   const isAudio = !!audioAsset && !videoAsset && !imageAsset;
 
   const platform = isUpload
     ? 'Local Upload'
-    : instagramUrl?.includes('instagram') ? 'Instagram'
-      : instagramUrl?.includes('tiktok') ? 'TikTok'
-        : instagramUrl?.includes('youtube') ? 'YouTube'
-          : 'Media';
+    : instagramUrl?.includes('instagram')
+    ? 'Instagram'
+    : instagramUrl?.includes('tiktok')
+    ? 'TikTok'
+    : instagramUrl?.includes('youtube')
+    ? 'YouTube'
+    : 'Media';
 
   const sourceLabel = isUpload
-    ? (originalFile ? `Local Upload — ${originalFile}` : 'Local Upload')
-    : (instagramUrl?.replace(/^https?:\/\//, '').slice(0, 38) ?? '');
+    ? originalFile
+      ? `Local Upload — ${originalFile}`
+      : 'Local Upload'
+    : instagramUrl?.replace(/^https?:\/\//, '').slice(0, 36) ?? '';
 
   const duration = jobData?.media_duration ?? jobData?.duration ?? null;
   const handle = jobData?.source_handle ?? jobData?.handle ?? null;
-  // Fall back to first media asset's creation time if job has no created_at
-  const createdAt = jobData?.created_at ?? assets[0]?.created_at ?? null;
+  const createdAt = jobData?.created_at ?? null;
 
   const formatDur = (s) => {
     if (!s) return null;
-    const m = Math.floor(s / 60), sec = s % 60;
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
     return `${m}:${String(sec).padStart(2, '0')}`;
   };
 
   return (
-    <div style={{
-      background: "var(--bg2)",
-      border: "1px solid var(--border)",
-      borderRadius: "4px",
-      padding: "24px 28px",
-      display: "flex",
-      flexDirection: "column",
-      gap: "12px",
-      width: isTablet ? "100%" : "360px",
-      minWidth: isTablet ? "100%" : "360px"
-    }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
-        <div style={{
-          fontFamily: "var(--font-display)", fontSize: "11px", fontWeight: 600,
-          letterSpacing: "4px", color: "var(--text-dim)", textTransform: "uppercase"
-        }}>Forensic Source</div>
-        <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
+    <Cell>
+      <CellHeader label="Media" icon={Film} />
+      <div style={{ padding: '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        {/* Media Preview Box */}
+        <div
+          style={{
+            width: '100%',
+            aspectRatio: '16/9',
+            background: '#05070a',
+            border: '1px solid rgba(74, 184, 232, 0.2)',
+            borderRadius: 6,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            position: 'relative',
+          }}
+        >
+          {mediaUrl ? (
+            isVideo ? (
+              <video src={mediaUrl} controls style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            ) : isAudio ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
+                <Mic size={28} style={{ color: '#4ab8e8' }} />
+                <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '10px', color: '#8faec4' }}>
+                  Acoustic Stream Only
+                </span>
+                <audio src={mediaUrl} controls style={{ width: '180px', height: '28px' }} />
+              </div>
+            ) : (
+              <img src={mediaUrl} alt="Media Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+            )
+          ) : (
+            <Film size={26} strokeWidth={1.5} style={{ color: 'rgba(74,184,232,0.4)' }} />
+          )}
+        </div>
+
+        {/* Metadata row */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          {handle && (
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', fontWeight: 700, color: '#4ab8e8' }}>
+              {handle}
+            </div>
+          )}
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+            <Tag>{platform}</Tag>
+            {duration && <Tag>{formatDur(duration)}</Tag>}
+            {createdAt && <Tag>{new Date(createdAt).toLocaleDateString()}</Tag>}
+          </div>
+        </div>
+
+        {/* Source link */}
+        {isUpload ? (
+          <div
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '9.5px',
+              color: '#8faec4',
+              marginTop: 'auto',
+              overflow: 'hidden',
+              textOverflow: 'ellipsis',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            {sourceLabel}
+          </div>
+        ) : (
+          instagramUrl && (
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 5,
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '9.5px',
+                color: '#4ab8e8',
+                textDecoration: 'none',
+                marginTop: 'auto',
+              }}
+            >
+              <ExternalLink size={10} />
+              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                {sourceLabel}…
+              </span>
+            </a>
+          )
+        )}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 2. Risk Score Gauge Cell ────────────────────────────────── */
+
+function RiskScore({ claims, riskExplanation }) {
+  const { score, level } = calcRiskScore(claims);
+  const color = RISK_LEVEL_COLOR[level] ?? '#3cb878';
+
+  const R = 44,
+    cx = 64,
+    cy = 64,
+    strokeW = 6;
+  const circ = Math.PI * R;
+  const filled = (score / 100) * circ;
+
+  return (
+    <Cell>
+      <CellHeader label="Risk Score" icon={ShieldAlert} />
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          padding: '16px',
+          gap: 6,
+        }}
+      >
+        {/* Semicircular SVG Gauge */}
+        <svg width="132" height="74" viewBox="0 0 128 80" style={{ overflow: 'visible' }}>
+          {/* Background Track */}
+          <path
+            d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
+            fill="none"
+            stroke="rgba(255, 255, 255, 0.08)"
+            strokeWidth={strokeW}
+            strokeLinecap="round"
+          />
+          {/* Animated Fill Arc */}
+          <motion.path
+            d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
+            fill="none"
+            stroke={color}
+            strokeWidth={strokeW}
+            strokeLinecap="round"
+            strokeDasharray={`${circ}`}
+            initial={{ strokeDashoffset: circ }}
+            animate={{ strokeDashoffset: circ - filled }}
+            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+            style={{ filter: `drop-shadow(0 0 6px ${color}88)` }}
+          />
+          {/* Centered numeric score */}
+          <text
+            x={cx}
+            y={cy - 4}
+            textAnchor="middle"
+            fill="#ffffff"
+            fontFamily="'IBM Plex Mono', monospace"
+            fontSize="26"
+            fontWeight="800"
+            style={{ filter: `drop-shadow(0 0 10px ${color}66)` }}
+          >
+            {score}
+          </text>
+        </svg>
+
+        {/* Risk level label */}
+        <div
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '11px',
+            letterSpacing: '0.18em',
+            textTransform: 'uppercase',
+            fontWeight: 800,
+            color,
+            textShadow: `0 0 10px ${color}55`,
+          }}
+        >
+          {level} risk
+        </div>
+
+        {/* Claim count */}
+        <div
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '10.5px',
+            color: '#8faec4',
+            letterSpacing: '0.04em',
+          }}
+        >
+          {claims.length} claim{claims.length !== 1 ? 's' : ''} detected
+        </div>
+
+        {/* AI explanation snippet if provided */}
+        {riskExplanation && (
+          <div
+            style={{
+              marginTop: 10,
+              padding: '8px 10px',
+              background: 'rgba(74, 184, 232, 0.04)',
+              borderLeft: `2px solid ${color}`,
+              borderTop: '1px solid rgba(74, 184, 232, 0.15)',
+              borderRight: '1px solid rgba(74, 184, 232, 0.15)',
+              borderBottom: '1px solid rgba(74, 184, 232, 0.15)',
+              borderRadius: 5,
+              width: '100%',
+              boxSizing: 'border-box',
+              textAlign: 'left',
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontSize: '10.5px',
+                lineHeight: 1.5,
+                color: '#c4d8e8',
+                fontFamily: "'IBM Plex Mono', monospace",
+              }}
+            >
+              {riskExplanation}
+            </p>
+          </div>
+        )}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 3. Intelligence Summary Cell (2 Columns Span) ────────────── */
+
+function IntelligenceSummary({ jobData, claims }) {
+  const summary = jobData?.summary ?? jobData?.executive_summary ?? null;
+
+  const autoSummary = claims.length
+    ? `Analysis detected ${claims.length} verifiable claim${
+        claims.length !== 1 ? 's' : ''
+      } in this media. Review the forensic claims breakdown below for individual veracity ratings.`
+    : 'No verifiable claims detected. Content contains mostly ambient audio, visual montages, or subjective opinion.';
+
+  // Aggregate verdict breakdown counts
+  const verdictCounts = claims.reduce((acc, c) => {
+    const v = getVerdict(c);
+    acc[v.label] = (acc[v.label] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  return (
+    <Cell colSpan={2}>
+      <CellHeader label="Intelligence Summary" icon={HelpCircle} />
+      <div
+        style={{
+          padding: '16px 20px',
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: 14,
+        }}
+      >
+        <p
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '12px',
+            lineHeight: 1.8,
+            color: '#e2edf8',
+            letterSpacing: '0.02em',
+            margin: 0,
+          }}
+        >
+          {summary || autoSummary}
+        </p>
+
+        {/* Verdict Distribution Badges */}
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
+          {Object.entries(verdictCounts).map(([label, count]) => {
+            const entry = Object.values(VERDICT).find((v) => v.label === label) || VERDICT.unverifiable;
+            return (
+              <span
+                key={label}
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: '10.5px',
+                  fontWeight: 700,
+                  color: entry.color,
+                  background: entry.bg,
+                  border: `1px solid ${entry.border}`,
+                  borderRadius: 5,
+                  padding: '3px 10px',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                {count} {label}
+              </span>
+            );
+          })}
+        </div>
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 4. Claims Strip (Middle Full-Width Row) ──────────────────── */
+
+function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
+  return (
+    <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 8,
+          padding: '10px 16px',
+          borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
+          background: 'rgba(74, 184, 232, 0.03)',
+          flexShrink: 0,
+        }}
+      >
+        <BarChart2 size={12} strokeWidth={2.2} style={{ color: '#4ab8e8' }} />
+        <span
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '10px',
+            fontWeight: 800,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: '#4ab8e8',
+          }}
+        >
+          Claims
+        </span>
+        <span
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '10px',
+            color: '#8faec4',
+            opacity: 0.65,
+            marginLeft: 2,
+          }}
+        >
+          — click to investigate
+        </span>
       </div>
 
       <div
         style={{
-          width: '100%',
-          aspectRatio: '16/9',
-          background: '#04070a',
-          border: '1px solid var(--border)',
-          borderRadius: '4px',
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          overflow: 'hidden',
-          position: 'relative',
+          gap: 10,
+          padding: '14px 16px',
+          overflowX: 'auto',
+          scrollbarWidth: 'thin',
         }}
       >
-        {mediaUrl ? (
-          isVideo ? (
-            <video
-              src={mediaUrl}
-              controls
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          ) : isAudio ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-              <Mic size={24} style={{ color: 'var(--ice)' }} />
-              <span style={{ fontSize: '10px', color: 'var(--text-dim)', fontFamily: "var(--font-mono)" }}>Audio Track Only</span>
-              <audio src={mediaUrl} controls style={{ width: '180px', height: '28px' }} />
-            </div>
-          ) : (
-            <img
-              src={mediaUrl}
-              alt="Media Preview"
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          )
-        ) : (
-          <Film size={24} strokeWidth={1} style={{ color: 'var(--text-ghost)', opacity: 0.5 }} />
-        )}
-      </div>
-
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        {handle && (
-          <div style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text)' }}>
-            {handle}
-          </div>
-        )}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--ice)', background: 'var(--ice-muted)', border: '1px solid var(--ice-dim)', borderRadius: '3px', padding: '2px 6px' }}>
-            {platform}
+        {claims.length === 0 && (
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '11px',
+              color: '#8faec4',
+            }}
+          >
+            No claims extracted.
           </span>
-          {duration && (
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-dim)', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: '3px', padding: '2px 6px' }}>
-              {formatDur(duration)}
-            </span>
-          )}
-          {createdAt && (
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--text-dim)', background: 'var(--bg3)', border: '1px solid var(--border)', borderRadius: '3px', padding: '2px 6px' }}>
-              {new Date(createdAt).toLocaleDateString()}
-            </span>
-          )}
-        </div>
-      </div>
+        )}
 
-      {isUpload ? (
-        <div style={{
-          fontFamily: 'var(--font-mono)', fontSize: '9px',
-          color: 'var(--text-ghost)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', marginTop: 'auto'
-        }}>
-          {sourceLabel}
-        </div>
-      ) : instagramUrl && (
-        <a
-          href={instagramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          style={{
-            display: 'inline-flex', alignItems: 'center', gap: '5px',
-            fontFamily: 'var(--font-mono)', fontSize: '9px',
-            color: 'var(--text-ghost)', textDecoration: 'none',
-            marginTop: 'auto',
-          }}
-        >
-          <ExternalLink size={8} />
-          <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            {sourceLabel}…
-          </span>
-        </a>
-      )}
-    </div>
+        {claims.map((claim, i) => {
+          const cfg = getVerdict(claim);
+          const Icon = cfg.icon;
+          const isSelected = claim.id === selectedId || i === selectedId;
+
+          return (
+            <motion.button
+              key={claim.id ?? i}
+              onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
+              whileHover={{ scale: 1.02, borderColor: cfg.color }}
+              whileTap={{ scale: 0.98 }}
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 8,
+                padding: '8px 14px',
+                borderRadius: 6,
+                border: `1px solid ${isSelected ? cfg.color : cfg.border}`,
+                background: isSelected ? cfg.bg : '#000000',
+                cursor: 'pointer',
+                flexShrink: 0,
+                maxWidth: '280px',
+                transition: 'all 0.18s ease',
+                boxShadow: isSelected ? `0 0 14px ${cfg.color}33` : 'none',
+              }}
+            >
+              {/* Left verdict strip */}
+              <div
+                style={{
+                  width: 3,
+                  height: 22,
+                  borderRadius: 2,
+                  background: cfg.color,
+                  boxShadow: `0 0 6px ${cfg.color}`,
+                  flexShrink: 0,
+                }}
+              />
+              <Icon size={12} strokeWidth={2.4} style={{ color: cfg.color, flexShrink: 0 }} />
+              <span
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  color: isSelected ? '#ffffff' : '#c4d8e8',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {claim.claim_text ?? claim.text ?? claim.claim ?? `Claim ${i + 1}`}
+              </span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </Cell>
   );
 }
 
-// ── ForensicTranscriptPanel ──────────────────────────────────────────────────
-function ForensicTranscriptPanel({ transcript, selectedClaim, style = {} }) {
+/* ─── 5. Forensic Transcript Panel (2 Columns Span) ────────────── */
+
+function TranscriptPanel({ transcript, selectedClaim, isMobile, isTablet }) {
   const containerRef = useRef(null);
-
   const claimText = selectedClaim
-    ? (selectedClaim.claim_text ?? selectedClaim.text ?? selectedClaim.claim ?? '')
+    ? selectedClaim.claim_text ?? selectedClaim.text ?? selectedClaim.claim ?? ''
     : '';
-
-  const highlightPassage = (text) => {
-    if (!claimText || !text) return text;
-    const idx = text.toLowerCase().indexOf(claimText.slice(0, 30).toLowerCase());
-    if (idx === -1) return text;
-    return (
-      <>
-        {text.slice(0, idx)}
-        <mark
-          style={{
-            background: 'rgba(74, 184, 232, 0.2)',
-            color: 'var(--ice)',
-            borderRadius: '2px',
-            padding: '1px 0',
-          }}
-        >
-          {text.slice(idx, idx + claimText.length)}
-        </mark>
-        {text.slice(idx + claimText.length)}
-      </>
-    );
-  };
 
   const lines = Array.isArray(transcript)
     ? transcript
     : typeof transcript === 'string'
-      ? transcript.split('\n').filter(Boolean).map((t, i) => ({ text: t, timestamp: null, id: i }))
-      : [];
+    ? transcript.split('\n').filter(Boolean).map((t, i) => ({ text: t, timestamp: null, id: i }))
+    : [];
 
   useEffect(() => {
-    if (!selectedClaim) {
-      if (containerRef.current) {
-        containerRef.current.scrollTop = 0;
-      }
+    if (!selectedClaim && containerRef.current) {
+      containerRef.current.scrollTop = 0;
     }
   }, [selectedClaim]);
 
   return (
-    <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "4px", padding: "24px 28px", flex: 1, display: "flex", flexDirection: "column", minHeight: "340px", maxHeight: "380px", ...style }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          <FileText size={12} style={{ color: 'var(--text-dim)' }} />
-          <span style={{
-            fontFamily: "var(--font-display)", fontSize: "11px", fontWeight: 600,
-            letterSpacing: "4px", color: "var(--text-dim)", textTransform: "uppercase"
-          }}>Forensic Transcript</span>
-        </div>
-        <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
-      </div>
-
-      <div style={{ marginBottom: "16px" }}>
-        <AudioWaveVisualizer />
-      </div>
-
+    <Cell colSpan={isMobile ? 1 : 2} isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader label="Transcript" icon={FileText} />
       <div
         ref={containerRef}
         style={{
           flex: 1,
           overflowY: 'auto',
+          padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px',
-          paddingRight: '6px',
+          gap: 8,
+          maxHeight: '260px',
+          scrollbarWidth: 'thin',
         }}
       >
         {lines.length === 0 && (
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-ghost)' }}>
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '11px',
+              color: '#8faec4',
+            }}
+          >
             No transcript available.
           </span>
         )}
-        {lines.map((line, i) => {
-          const text = line.text ?? line;
+        {lines.map((item, i) => {
+          const text = typeof item === 'string' ? item : item.text;
+          const ts = typeof item === 'string' ? null : item.timestamp;
+          const isMatch = claimText && text && text.toLowerCase().includes(claimText.slice(0, 24).toLowerCase());
+
           return (
-            <div key={line.id ?? i} style={{ display: 'flex', gap: '12px', alignItems: 'baseline' }}>
-              {line.timestamp != null && (
-                <span
-                  style={{
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '9px',
-                    color: 'var(--ice)',
-                    opacity: 0.7,
-                    flexShrink: 0,
-                    minWidth: '32px',
-                  }}
-                >
-                  {typeof line.timestamp === 'number'
-                    ? `${Math.floor(line.timestamp / 60)}:${String(line.timestamp % 60).padStart(2, '0')}`
-                    : line.timestamp}
+            <div
+              key={i}
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '11px',
+                lineHeight: 1.6,
+                color: isMatch ? '#ffffff' : '#c4d8e8',
+                background: isMatch ? 'rgba(74, 184, 232, 0.12)' : 'transparent',
+                borderLeft: isMatch ? '2px solid #4ab8e8' : '2px solid transparent',
+                padding: '4px 8px',
+                borderRadius: 3,
+                display: 'flex',
+                gap: 8,
+              }}
+            >
+              {ts != null && (
+                <span style={{ color: '#4ab8e8', fontSize: '10px', flexShrink: 0 }}>
+                  [{Math.floor(ts / 60)}:{String(Math.floor(ts % 60)).padStart(2, '0')}]
                 </span>
               )}
-              <span
-                style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '12px',
-                  lineHeight: 1.7,
-                  color: 'var(--text-dim)',
-                }}
-              >
-                {highlightPassage(text)}
-              </span>
+              <span>{text}</span>
             </div>
           );
         })}
       </div>
-    </div>
+    </Cell>
   );
 }
 
-// ── ForensicProvenancePanel ──────────────────────────────────────────────────
-function ForensicProvenancePanel({ ocrData, style = {} }) {
-  const structuredFrames = ocrData?.frames_ocr ?? [];
-  const rawText = typeof ocrData === 'string' ? ocrData : (ocrData?.unified_transcript ?? '');
+/* ─── 6. Signal Distribution Cell ─────────────────────────────── */
 
-  const blocks = structuredFrames.flatMap(frame =>
-    (frame.blocks || []).map(block => ({
+function SignalDistribution({ claims, isMobile, isTablet }) {
+  const counts = claims.reduce((acc, c) => {
+    const v = getVerdict(c);
+    acc[v.label] = (acc[v.label] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const max = Math.max(...Object.values(counts), 1);
+  const rows = Object.entries(counts).map(([label, count]) => {
+    const cfg = Object.values(VERDICT).find((v) => v.label === label) || VERDICT.unverifiable;
+    return { label, count, cfg };
+  });
+
+  return (
+    <Cell isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader label="Signal Distribution" icon={BarChart2} />
+      <div
+        style={{
+          flex: 1,
+          padding: '16px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: 12,
+        }}
+      >
+        {rows.length === 0 && (
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: '#8faec4' }}>
+            No data.
+          </span>
+        )}
+        {rows.map(({ label, count, cfg }) => {
+          const Icon = cfg.icon;
+          return (
+            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {Icon && <Icon size={11} strokeWidth={2.4} style={{ color: cfg.color }} />}
+                  <span
+                    style={{
+                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      color: cfg.color,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {label}
+                  </span>
+                </div>
+                <span
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    color: '#ffffff',
+                  }}
+                >
+                  {count}
+                </span>
+              </div>
+              <div
+                style={{
+                  height: 5,
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  borderRadius: 3,
+                  overflow: 'hidden',
+                }}
+              >
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: count / max }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                  style={{
+                    height: '100%',
+                    background: cfg.color,
+                    borderRadius: 3,
+                    transformOrigin: 'left',
+                    boxShadow: `0 0 8px ${cfg.color}`,
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 7. OCR Provenance Cell ──────────────────────────────────── */
+
+function ProvenancePanel({ ocrData, isMobile, isTablet }) {
+  const structuredFrames = ocrData?.frames_ocr ?? [];
+  const rawText = typeof ocrData === 'string' ? ocrData : ocrData?.unified_transcript ?? '';
+
+  const blocks = structuredFrames.flatMap((frame) =>
+    (frame.blocks || []).map((block) => ({
       ...block,
-      timestamp: frame.timestamp_seconds
+      timestamp: frame.timestamp_seconds,
     }))
   );
 
   const displayItems = blocks.length > 0 ? blocks : rawText.split('\n').filter(Boolean);
 
   return (
-    <div style={{ background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "4px", padding: "24px 28px", flex: 1, display: "flex", flexDirection: "column", minHeight: "340px", maxHeight: "380px", ...style }}>
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "16px" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          <Eye size={12} style={{ color: 'var(--text-dim)' }} />
-          <span style={{
-            fontFamily: "var(--font-display)", fontSize: "11px", fontWeight: 600,
-            letterSpacing: "4px", color: "var(--text-dim)", textTransform: "uppercase"
-          }}>OCR · PROVENANCE</span>
-        </div>
-        <div style={{ flex: 1, height: "1px", background: "var(--border)" }} />
-      </div>
-
+    <Cell isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader label="OCR · Provenance" icon={Eye} />
       <div
         style={{
           flex: 1,
           overflowY: 'auto',
+          padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '10px',
-          paddingRight: '6px',
+          gap: 8,
+          maxHeight: '260px',
+          scrollbarWidth: 'thin',
         }}
       >
         {displayItems.length === 0 && (
-          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '11px', color: 'var(--text-ghost)' }}>
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: '#8faec4' }}>
             No on-screen text detected.
           </span>
         )}
@@ -859,27 +952,29 @@ function ForensicProvenancePanel({ ocrData, style = {} }) {
               style={{
                 display: 'flex',
                 flexDirection: 'column',
-                gap: '4px',
-                padding: '8px 10px',
-                background: 'rgba(255, 255, 255, 0.02)',
-                border: '1px solid var(--border)',
-                borderRadius: '4px',
+                gap: 4,
+                padding: '7px 10px',
+                background: '#05070a',
+                border: '1px solid rgba(74, 184, 232, 0.18)',
+                borderRadius: 5,
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', gap: '8px' }}>
+                <div style={{ display: 'flex', gap: 6 }}>
                   {ts != null && (
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '9px', color: 'var(--ice)', opacity: 0.8 }}>
+                    <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '9px', color: '#4ab8e8' }}>
                       [{Math.floor(ts / 60)}:{String(Math.floor(ts % 60)).padStart(2, '0')}]
                     </span>
                   )}
                   {conf != null && (
-                    <span style={{
-                      fontFamily: 'var(--font-mono)',
-                      fontSize: '9px',
-                      color: conf > 0.8 ? '#3ddc84' : '#e8c84a',
-                      opacity: 0.8
-                    }}>
+                    <span
+                      style={{
+                        fontFamily: "'IBM Plex Mono', monospace",
+                        fontSize: '9px',
+                        color: conf > 0.8 ? '#3cb878' : '#e8c84a',
+                        fontWeight: 700,
+                      }}
+                    >
                       {Math.round(conf * 100)}% confidence
                     </span>
                   )}
@@ -887,9 +982,9 @@ function ForensicProvenancePanel({ ocrData, style = {} }) {
               </div>
               <div
                 style={{
-                  fontFamily: 'var(--font-mono)',
-                  fontSize: '11px',
-                  color: 'var(--text-dim)',
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: '10.5px',
+                  color: '#c4d8e8',
                   lineHeight: 1.4,
                 }}
               >
@@ -899,11 +994,12 @@ function ForensicProvenancePanel({ ocrData, style = {} }) {
           );
         })}
       </div>
-    </div>
+    </Cell>
   );
 }
 
-// ── Root export ───────────────────────────────────────────────────────────────
+/* ─── Main Root Component ─────────────────────────────────────── */
+
 export default function ReportDashboard({ onReset }) {
   const { id: jobId } = useParams();
   const isMobile = useMediaQuery('(max-width: 639px)');
@@ -924,13 +1020,13 @@ export default function ReportDashboard({ onReset }) {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '60vh', background: '#080b0f' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '60vh' }}>
         <motion.div
           animate={{ opacity: [0.3, 1, 0.3] }}
-          transition={{ duration: 1.5, repeat: Infinity }}
-          style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#5a7a96' }}
+          transition={{ duration: 1.4, repeat: Infinity }}
+          style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '12px', color: '#4ab8e8' }}
         >
-          Assembling forensic report…
+          Assembling forensic dossier…
         </motion.div>
       </div>
     );
@@ -938,14 +1034,15 @@ export default function ReportDashboard({ onReset }) {
 
   if (error) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '60vh', background: '#080b0f' }}>
-        <span style={{ fontFamily: 'var(--font-mono)', fontSize: '12px', color: '#ff3b3b' }}>
-          Error loading report: {error}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '60vh' }}>
+        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '12px', color: '#ff3b5c' }}>
+          Error loading dossier: {error}
         </span>
       </div>
     );
   }
 
+  // Merge report_data into flat object
   const reportData = jobData?.report?.report_data ?? {};
   const mergedData = { ...reportData, ...jobData };
 
@@ -954,127 +1051,167 @@ export default function ReportDashboard({ onReset }) {
   const ocrText = reportData?.ocr_text ?? mergedData?.ocr_text ?? mergedData?.ocr ?? [];
   const ocrResults = reportData?.ocr_results ?? mergedData?.ocr_results ?? null;
 
-  const score = calcScore(claims);
-  const threat = getThreat(score);
-
-  const selectedClaim = selectedId !== null ? (claims[selectedId] ?? null) : null;
-  const hasUnverified = claims.some(c => (c.classification_label || '').toUpperCase() === 'UNVERIFIED');
+  const selectedClaim =
+    selectedId !== null ? claims.find((c, i) => (c.id ?? i) === selectedId) ?? null : null;
 
   return (
-    <>
-      <style>{BASE_CSS}</style>
-      <style>{`
-                @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
-                @keyframes fadeIn { from{opacity:0} to{opacity:1} }
-                @keyframes slideIn { from{transform:translateX(40px);opacity:0} to{transform:translateX(0);opacity:1} }
-            `}</style>
+    <div
+      style={{
+        minHeight: '100vh',
+        background: '#000000',
+        color: '#c4d8e8',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {/* Click-outside overlay for claim drawer */}
+      <AnimatePresence>
+        {selectedClaim && (
+          <motion.div
+            key="overlay"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            onClick={() => setSelectedId(null)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(0, 0, 0, 0.65)',
+              zIndex: 99,
+              backdropFilter: 'blur(2px)',
+            }}
+          />
+        )}
+      </AnimatePresence>
 
-      <div className="no-print" style={{ display: "flex", flexDirection: isTablet ? "column" : "row", height: isTablet ? "auto" : "100vh", background: "var(--bg)", overflow: isTablet ? "visible" : "hidden" }}>
-        {/* Left Spine */}
-        <LeftSpine
-          report={mergedData}
-          score={score}
-          threat={threat}
+      {/* Claim Detail Drawer */}
+      <AnimatePresence>
+        {selectedClaim && (
+          <DetailDrawer
+            key="drawer"
+            claim={selectedClaim}
+            jobData={mergedData}
+            onClose={() => setSelectedId(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Top Header Bar: Intelligence Report Label + Export Button */}
+      <div
+        className="no-print"
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '20px 24px 8px',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+          <div
+            style={{
+              width: 3,
+              height: 12,
+              background: '#4ab8e8',
+              borderRadius: 1,
+              boxShadow: '0 0 8px rgba(74,184,232,0.6)',
+            }}
+          />
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '11px',
+              fontWeight: 800,
+              letterSpacing: '0.16em',
+              textTransform: 'uppercase',
+              color: '#4ab8e8',
+              textShadow: '0 0 10px rgba(74,184,232,0.3)',
+            }}
+          >
+            INTELLIGENCE REPORT · #{jobData?.id ?? jobId}
+          </span>
+        </div>
+        <ExportMenu jobId={jobData?.id ?? jobId} jobData={jobData} />
+      </div>
+
+      {/* ── Bento Grid matching Fig. 2 ── */}
+      <motion.div
+        className="no-print"
+        variants={staggerContainer}
+        initial="hidden"
+        animate="show"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
+          gridAutoRows: 'auto',
+          gap: isMobile ? '12px' : '14px',
+          padding: isMobile ? '12px 16px 28px' : '14px 24px 32px',
+          width: '100%',
+          boxSizing: 'border-box',
+        }}
+      >
+        {/* Row 1: Media Preview · Risk Score · Intelligence Summary (2 cols) */}
+        <MediaPreview jobData={mergedData} />
+        <RiskScore claims={claims} riskExplanation={mergedData?.risk_explanation} />
+        <IntelligenceSummary jobData={mergedData} claims={claims} />
+
+        {/* Row 2: Claims Strip (Full Width) */}
+        <ClaimsStrip
           claims={claims}
           selectedId={selectedId}
-          onSelectId={setSelectedId}
+          onSelect={setSelectedId}
+          isMobile={isMobile}
           isTablet={isTablet}
         />
 
-        {/* Right scrollable analysis container */}
-        <div style={{ flex: 1, overflowY: isTablet ? "visible" : "auto", padding: isMobile ? "24px 16px 48px" : "32px 32px 64px" }}>
+        {/* Row 3: Transcript (2 cols) · Signal Distribution (1 col) · OCR Provenance (1 col) */}
+        <TranscriptPanel
+          transcript={transcript}
+          selectedClaim={selectedClaim}
+          isMobile={isMobile}
+          isTablet={isTablet}
+        />
+        <SignalDistribution claims={claims} isMobile={isMobile} isTablet={isTablet} />
+        <ProvenancePanel ocrData={ocrResults || ocrText} isMobile={isMobile} isTablet={isTablet} />
 
-          {/* Header */}
-          <div style={{ 
-            marginBottom: "28px", 
-            paddingBottom: "20px", 
-            borderBottom: "1px solid var(--border)", 
-            display: "flex", 
-            flexDirection: isMobile ? "column" : "row",
-            justifyContent: "space-between", 
-            alignItems: isMobile ? "flex-start" : "flex-end",
-            gap: isMobile ? "16px" : "0px"
-          }}>
-            <div>
-              <div style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "4px", color: "var(--text-dim)", marginBottom: "8px" }}>
-                MEDIA ANALYSIS REPORT · {mergedData.analysis_type}
-              </div>
-              <h1 style={{
-                fontFamily: "var(--font-display)", fontSize: "38px", fontWeight: 800,
-                letterSpacing: "-0.5px", color: "var(--text)", lineHeight: 1, textTransform: "uppercase"
-              }}>
-                Fact-Check Intelligence
-              </h1>
-              <div style={{ display: "flex", alignItems: "center", gap: "16px", marginTop: "10px" }}>
-                <span style={{
-                  fontFamily: "var(--font-mono)", fontSize: "10px", color: threat.color,
-                  letterSpacing: "2px", padding: "3px 10px",
-                  border: `1px solid ${threat.color}44`, borderRadius: "3px", background: `${threat.color}11`
-                }}>
-                  {threat.label} THREAT
-                </span>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "10px", color: "var(--text-ghost)" }}>
-                  {claims.length} CLAIMS ANALYSED
-                </span>
-              </div>
-            </div>
-            <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-              <ExportMenu jobId={mergedData?.id} jobData={mergedData} />
-            </div>
-          </div>
-
-          {/* Media source + Summary */}
-          <div style={{ display: "flex", gap: "20px", marginBottom: "20px", flexDirection: isTablet ? "column" : "row", alignItems: "stretch" }}>
-            <ForensicMediaPreview jobData={mergedData} isTablet={isTablet} />
-            <IntelligenceSummary summary={mergedData.summary || "No summary available."} hasUnverified={hasUnverified} />
-          </div>
-
-          {/* Timeline */}
-          <div style={{ marginBottom: "20px" }}>
-            <ForensicTimeline claims={claims} selectedId={selectedId} onSelectId={setSelectedId} />
-          </div>
-
-          {/* Intel Network Graph */}
-          <div style={{ marginBottom: "20px" }}>
-            <IntelNetworkGraph />
-          </div>
-
-          {/* Transcript & OCR */}
-          <div style={{ display: "flex", gap: "20px", marginBottom: "20px", flexDirection: isTablet ? "column" : "row", alignItems: "stretch" }}>
-            <ForensicTranscriptPanel
-              transcript={transcript}
-              selectedClaim={selectedClaim}
-            />
-            <ForensicProvenancePanel
-              ocrData={ocrResults || ocrText}
-            />
-          </div>
-
-          {/* Processing Timeline Gantt strip */}
-          <div style={{ marginTop: "24px", background: "var(--bg2)", border: "1px solid var(--border)", borderRadius: "4px", padding: "16px 20px" }}>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: "11px", fontWeight: 600, letterSpacing: "4px", color: "var(--text-dim)", textTransform: "uppercase", marginBottom: "12px" }}>
+        {/* Row 4: Processing Timeline (Collapsible / Bottom Audit Strip) */}
+        <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
+          <div
+            style={{
+              padding: '10px 16px',
+              borderBottom: '1px solid rgba(74, 184, 232, 0.15)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 8,
+            }}
+          >
+            <Clock size={11} strokeWidth={2.4} style={{ color: '#4ab8e8' }} />
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '10px',
+                fontWeight: 800,
+                letterSpacing: '0.14em',
+                textTransform: 'uppercase',
+                color: '#4ab8e8',
+              }}
+            >
               Pipeline Processing Timeline
-            </div>
+            </span>
+          </div>
+          <div style={{ padding: '12px 16px' }}>
             <ProcessingTimeline jobData={mergedData} />
           </div>
-        </div>
-      </div>
+        </Cell>
+      </motion.div>
 
-      {/* Claim Drawer */}
-      {selectedId !== null && claims[selectedId] && (
-        <ClaimDrawer claim={claims[selectedId]} index={selectedId} onClose={() => setSelectedId(null)} />
-      )}
-
-      {/* Specialized Print Layout (Hidden in UI, Visible in @media print) */}
+      {/* Print Report Template (Visible in @media print) */}
       <PrintReport
         jobData={mergedData}
         claims={claims}
         transcript={transcript}
         ocrData={ocrResults || ocrText}
-        score={score}
       />
-    </>
+    </div>
   );
 }
-// Audio wave visualization hook.
-// IntelNetworkGraph rendering overlay.
