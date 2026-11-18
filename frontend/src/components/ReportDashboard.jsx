@@ -532,6 +532,7 @@ function RiskScore({ claims, riskExplanation }) {
         {/* AI explanation snippet if provided */}
         {riskExplanation && (
           <div
+            className="explanation-box"
             style={{
               marginTop: 10,
               padding: '8px 10px',
@@ -544,6 +545,7 @@ function RiskScore({ claims, riskExplanation }) {
               width: '100%',
               boxSizing: 'border-box',
               textAlign: 'left',
+              transition: 'border-left-color 0.2s ease',
             }}
           >
             <p
@@ -887,6 +889,7 @@ function TranscriptPanel({ transcript, selectedClaim, isMobile, isTablet }) {
           return (
             <div
               key={i}
+              className="transcript-line"
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
                 fontSize: '11px',
@@ -898,6 +901,7 @@ function TranscriptPanel({ transcript, selectedClaim, isMobile, isTablet }) {
                 borderRadius: 3,
                 display: 'flex',
                 gap: 8,
+                transition: 'border-left-color 0.2s ease',
               }}
             >
               {ts != null && (

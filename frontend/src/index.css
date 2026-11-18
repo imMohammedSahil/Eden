@@ -63,6 +63,14 @@ html, body {
     color: #000000 !important;
 }
 
+/* Invert all left accent lines and side borders to solid black on hover */
+.bento-inversion-cell:not(.no-invert):hover .explanation-box,
+.bento-inversion-cell:not(.no-invert):hover .transcript-line,
+.bento-inversion-cell:not(.no-invert):hover [style*="borderLeft"],
+.bento-inversion-cell:not(.no-invert):hover [style*="border-left"] {
+    border-left-color: #000000 !important;
+}
+
 /* Explicit claim styles — always crisp white / vibrant */
 .claim-btn {
     background: #000000 !important;
