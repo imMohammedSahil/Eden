@@ -365,7 +365,7 @@ function StatusBar({ isSubmitted, isProcessing, isSubmitting, url }) {
   if (isProcessing || isSubmitting) {
     icon = <Loader2 size={10} style={{ animation: "spin 1s linear infinite" }} />;
     message = "ANALYSIS IN PROGRESS — PROCESSING INTELLIGENCE";
-    color = "#e8c84a";
+    color = "#4ab8e8";
   } else if (isSubmitted && url) {
     icon = <CheckCircle2 size={10} />;
     message = "OPERATION COMPLETE — RESULTS READY";
@@ -430,7 +430,7 @@ function HoloScanner() {
             key={i}
             animate={{ scale: [0.4, 1.4], opacity: [0.6, 0] }}
             transition={{ duration: 2.2, repeat: Infinity, delay: i * 0.7, ease: "easeOut" }}
-            style={{ position: "absolute", inset: 0, border: "1px solid rgba(232,200,74,0.6)", borderRadius: "50%" }}
+            style={{ position: "absolute", inset: 0, border: "1px solid rgba(74,184,232,0.6)", borderRadius: "50%" }}
           />
         ))}
         <motion.div
@@ -440,14 +440,14 @@ function HoloScanner() {
             position: "absolute",
             inset: 0,
             borderRadius: "50%",
-            background: "conic-gradient(from 0deg, transparent 0%, rgba(232,200,74,0.5) 15%, transparent 30%)",
+            background: "conic-gradient(from 0deg, transparent 0%, rgba(74,184,232,0.5) 15%, transparent 30%)",
           }}
         />
         <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
-          <Radar size={22} color="#e8c84a" style={{ filter: "drop-shadow(0 0 6px #e8c84a)" }} />
+          <Radar size={22} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 8px #4ab8e8)" }} />
         </div>
       </div>
-      <div style={{ position: "absolute", bottom: 18, fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, letterSpacing: "0.2em", color: "#e8c84a" }}>
+      <div style={{ position: "absolute", bottom: 18, fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, letterSpacing: "0.2em", color: "#4ab8e8" }}>
         <motion.span animate={{ opacity: [0.4, 1, 0.4] }} transition={{ duration: 1.4, repeat: Infinity }}>
           SYSTEM LOCKED · PROCESSING TARGET
         </motion.span>
@@ -730,9 +730,9 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
         animate={{
           boxShadow: isActive
             ? [
-              "0 0 0 1px rgba(232,200,74,0.3), 0 0 20px rgba(232,200,74,0.08)",
-              "0 0 0 1px rgba(232,200,74,0.5), 0 0 32px rgba(232,200,74,0.14)",
-              "0 0 0 1px rgba(232,200,74,0.3), 0 0 20px rgba(232,200,74,0.08)",
+              "0 0 0 1px rgba(74,184,232,0.4), 0 0 20px rgba(74,184,232,0.12)",
+              "0 0 0 1px rgba(74,184,232,0.7), 0 0 32px rgba(74,184,232,0.22)",
+              "0 0 0 1px rgba(74,184,232,0.4), 0 0 20px rgba(74,184,232,0.12)",
             ]
             : focused
               ? [
@@ -765,7 +765,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
               top: 0,
               bottom: 0,
               width: "30%",
-              background: `linear-gradient(90deg, transparent, ${isActive ? "rgba(232,200,74,0.08)" : "rgba(74,184,232,0.08)"}, transparent)`,
+              background: `linear-gradient(90deg, transparent, rgba(74,184,232,0.12), transparent)`,
               pointerEvents: "none",
               zIndex: 1,
             }}
@@ -775,7 +775,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
         <div style={{ padding: "0 16px", display: "flex", alignItems: "center", borderRight: "1px solid rgba(74,184,232,0.25)" }}>
           {isActive ? (
             <motion.div animate={{ rotate: 360 }} transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}>
-              <Loader2 size={18} color="#e8c84a" />
+              <Loader2 size={18} color="#4ab8e8" />
             </motion.div>
           ) : (
             <Search size={18} color="#4ab8e8" style={{ transition: "color 0.25s" }} />
@@ -802,7 +802,7 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 14,
             letterSpacing: "0.04em",
-            color: isActive ? "#e8c84a" : "#ffffff",
+            color: isActive ? "#4ab8e8" : "#ffffff",
             padding: "18px 16px",
             caretColor: "#4ab8e8",
           }}
