@@ -45,9 +45,38 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         ? new Date(data.created_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
         : new Date().toISOString().split('T')[0];
 
-    const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
-    const scorePct = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
-    const riskLevel = scorePct >= 66 ? 'HIGH' : scorePct >= 33 ? 'MEDIUM' : 'LOW';
+    // Derive mathematically grounded risk score matching main dashboard
+    let scorePct = 0;
+    let riskLevel = 'LOW';
+    if (claims && claims.length > 0) {
+        const total = claims.reduce((acc, c) => {
+            const raw = (
+                c.classification ??
+                c.classification_label ??
+                c.label ??
+                'unverified'
+            ).toString().toLowerCase();
+            let weight = 0.4; // unverified default
+            if (raw.includes('true') || raw.includes('verified')) weight = 0.0;
+            else if (raw.includes('plausible')) weight = 0.1;
+            else if (raw.includes('mislead')) weight = 0.7;
+            else if (raw.includes('false') || raw.includes('risk')) weight = 1.0;
+            return acc + weight;
+        }, 0);
+        scorePct = Math.round((total / claims.length) * 100);
+        riskLevel = scorePct >= 65 ? 'HIGH' : scorePct >= 35 ? 'MEDIUM' : 'LOW';
+    } else {
+        const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
+        scorePct = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
+        riskLevel = scorePct >= 65 ? 'HIGH' : scorePct >= 35 ? 'MEDIUM' : 'LOW';
+    }
+
+    // Corroborated Veracity Percentage
+    const verifiedCount = claims.filter((c) => {
+        const raw = (c.classification ?? c.classification_label ?? c.label ?? '').toString().toLowerCase();
+        return raw.includes('true') || raw.includes('verified') || raw.includes('plausible');
+    }).length;
+    const veracityPct = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
 
     const summary =
         data?.summary ??
@@ -161,7 +190,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
                         Threat Risk Level
                     </div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: riskLevel === 'LOW' ? '#15803d' : '#b91c1c' }}>
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: riskLevel === 'LOW' ? '#15803d' : riskLevel === 'MEDIUM' ? '#d97706' : '#b91c1c' }}>
                         {riskLevel} ({scorePct}/100)
                     </div>
                 </div>
@@ -170,8 +199,8 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
                         Veracity Status
                     </div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#15803d' }}>
-                        100% Corroborated
+                    <div style={{ fontSize: '13px', fontWeight: 800, color: veracityPct >= 70 ? '#15803d' : veracityPct >= 40 ? '#d97706' : '#b91c1c' }}>
+                        {veracityPct}% Corroborated
                     </div>
                 </div>
 

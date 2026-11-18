@@ -77,9 +77,6 @@ function buildMarkdown(jobId, rawJobData) {
         ? new Date(data.created_at).toISOString().replace("T", " ").slice(0, 19) + " UTC"
         : new Date().toISOString().split("T")[0];
 
-    const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
-    const { pct, level } = deriveRiskLevel(rawScore);
-
     const summary =
         data?.summary ??
         data?.executive_summary ??
@@ -90,6 +87,28 @@ function buildMarkdown(jobId, rawJobData) {
     const claims = Array.isArray(data?.claims) ? data.claims : [];
     const transcript = data?.transcript_text ?? data?.transcript ?? [];
     const ocrData = data?.ocr_results ?? data?.ocr_text ?? data?.ocr ?? null;
+
+    // Harmonize Risk Score with main dashboard formula
+    let pct = 0;
+    let level = "LOW";
+    if (claims.length > 0) {
+        const total = claims.reduce((acc, c) => {
+            const raw = (c.classification_label ?? c.verdict ?? c.label ?? "unverified").toString().toLowerCase();
+            let weight = 0.4;
+            if (raw.includes("true") || raw.includes("verified")) weight = 0.0;
+            else if (raw.includes("plausible")) weight = 0.1;
+            else if (raw.includes("mislead")) weight = 0.7;
+            else if (raw.includes("false") || raw.includes("risk")) weight = 1.0;
+            return acc + weight;
+        }, 0);
+        pct = Math.round((total / claims.length) * 100);
+        level = pct >= 65 ? "HIGH" : pct >= 35 ? "MEDIUM" : "LOW";
+    } else {
+        const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
+        const res = deriveRiskLevel(rawScore);
+        pct = res.pct;
+        level = res.level;
+    }
 
     // Verified vs Disputed counts
     const verifiedCount = claims.filter((c) => {
