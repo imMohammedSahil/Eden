@@ -1230,56 +1230,28 @@ function UploadZone({ onUpload, selectedMode, isSubmitting: parentIsSubmitting }
   );
 }
 
-/* ─── Aperture tab switcher ──────────────────────────────────────
- * A mechanical iris wipe between "ANALYZE URL" and "LOCAL UPLOAD":
- * the outgoing panel irises shut to a point, a ring of radial blades
- * flashes at the center, and the incoming panel irises open.
+/* ─── Cinematic Tab Transition ─────────────────────────────────────
+ * Smooth, slow cinematic transition: soft lens blur, gentle elevation,
+ * and high-framerate deceleration between URL input and Local Upload.
  */
 
-function ApertureBlades({ active }) {
-  const blades = 12;
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: active ? [0, 0.9, 0] : 0 }}
-      transition={{ duration: 0.75, times: [0, 0.45, 1], ease: "easeInOut" }}
-      style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 2 }}
-    >
-      <svg width="72" height="72" viewBox="0 0 64 64">
-        {Array.from({ length: blades }).map((_, i) => (
-          <motion.line
-            key={i}
-            x1="32"
-            y1="32"
-            x2="32"
-            y2="4"
-            stroke="#4ab8e8"
-            strokeWidth="1.5"
-            transform={`rotate(${(360 / blades) * i} 32 32)`}
-            animate={active ? { y2: [32, 4, 32] } : {}}
-            transition={{ duration: 0.75, ease: "easeInOut" }}
-          />
-        ))}
-      </svg>
-    </motion.div>
-  );
-}
-
-function ApertureSwitch({ activeTab, children }) {
+function CinematicTabTransition({ activeTab, children }) {
   return (
     <div style={{ position: "relative" }}>
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
-          initial={{ clipPath: "circle(0% at 50% 25%)", opacity: 0, y: 12, filter: "blur(6px)" }}
-          animate={{ clipPath: "circle(150% at 50% 25%)", opacity: 1, y: 0, filter: "blur(0px)" }}
-          exit={{ clipPath: "circle(0% at 50% 25%)", opacity: 0, y: -8, filter: "blur(6px)" }}
-          transition={{ duration: 0.75, ease: [0.19, 1, 0.22, 1] }}
+          initial={{ opacity: 0, y: 16, filter: "blur(8px)" }}
+          animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ opacity: 0, y: -14, filter: "blur(8px)" }}
+          transition={{
+            duration: 0.65,
+            ease: [0.16, 1, 0.3, 1], // Smooth cinematic deceleration curve
+          }}
         >
           {children}
         </motion.div>
       </AnimatePresence>
-      <ApertureBlades active={activeTab} />
     </div>
   );
 }
@@ -1431,7 +1403,7 @@ export default function CommandBar({
           <ScanlineOverlay opacity={0.015} speedUp={isLocked} />
           <AnimatePresence>{isLocked && <HoloScanner />}</AnimatePresence>
 
-          <div style={{ padding: "14px 22px", borderBottom: "1px solid rgba(74,184,232,0.25)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
+          <div style={{ padding: "16px 22px 8px", borderBottom: "none", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
             <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", color: "#4ab8e8" }}>MULTIMODAL INGESTION TERMINAL</span>
             <div
               style={{
@@ -1497,13 +1469,13 @@ export default function CommandBar({
           </div>
 
           <div style={{ padding: "20px 20px", position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
-            <ApertureSwitch activeTab={activeTab}>
+            <CinematicTabTransition activeTab={activeTab}>
               {activeTab === "url" ? (
                 <URLInput url={url} onUrlChange={onUrlChange} onSubmit={onSubmit} onReset={onReset} isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} />
               ) : (
                 <UploadZone onUpload={onUpload} selectedMode={selectedMode} isSubmitting={isSubmitting} />
               )}
-            </ApertureSwitch>
+            </CinematicTabTransition>
 
             <div>
               <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", color: "#4ab8e8", marginBottom: 10, textTransform: "uppercase" }}>
