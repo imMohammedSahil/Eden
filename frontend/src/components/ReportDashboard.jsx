@@ -279,12 +279,24 @@ function MediaPreview({ jobData }) {
   const audioAsset = assets.find((a) => a.asset_type === 'AUDIO');
   const frameAsset = assets.find((a) => a.asset_type === 'FRAME_DIRECTORY');
 
-  const mediaUrl =
+  const getFullUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith('http')) return url;
+    const cleanPath = url.startsWith('/') ? url : `/${url}`;
+    const mediaPath = cleanPath.startsWith('/media/') ? cleanPath : `/media${cleanPath}`;
+    const apiHost = import.meta.env.VITE_API_BASE_URL
+      ? import.meta.env.VITE_API_BASE_URL.replace('/api', '')
+      : 'http://localhost:8000';
+    return `${apiHost}${mediaPath}`;
+  };
+
+  const rawUrl =
     videoAsset?.file_url ??
     imageAsset?.file_url ??
     audioAsset?.file_url ??
     frameAsset?.metadata?.frames?.[0]?.thumbnail_url ??
     null;
+  const mediaUrl = getFullUrl(rawUrl);
   const isVideo = !!videoAsset;
   const isAudio = !!audioAsset && !videoAsset && !imageAsset;
 
