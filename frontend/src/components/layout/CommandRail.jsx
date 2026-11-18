@@ -92,7 +92,7 @@ export default function CommandRail({ onOpenPalette }) {
                 onClick={() => navigate('/')}
                 whileHover={{ scale: 1.08 }}
                 whileTap={{ scale: 0.94 }}
-                title="Eden — Multimodal Intelligence Engine"
+                aria-label="Eden Home"
                 style={{
                     position: 'relative',
                     width: 32,

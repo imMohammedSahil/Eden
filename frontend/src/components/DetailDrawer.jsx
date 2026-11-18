@@ -377,7 +377,7 @@ export default function DetailDrawer({
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                 <button
                   onClick={handleCopyDossier}
-                  title="Copy full dossier to Markdown"
+                  aria-label="Copy full dossier to Markdown"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -628,7 +628,7 @@ export default function DetailDrawer({
 
                 <button
                   onClick={handleCopyClaim}
-                  title="Copy claim statement"
+                  aria-label="Copy claim statement"
                   style={{
                     display: 'flex',
                     alignItems: 'center',

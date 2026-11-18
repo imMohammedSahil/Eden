@@ -3,6 +3,7 @@ import { Routes, Route, useNavigate, useMatch } from 'react-router-dom';
 import AppShell from './components/layout/AppShell';
 import CommandBar from './components/CommandBar';
 import { createJob, pingBackend } from './services/api';
+import { calcRiskScore } from './services/riskScoring';
 import JobStatus from './components/JobStatus';
 import ReportDashboard from './components/ReportDashboard';
 import { useOperationHistory } from './hooks/useOperationHistory';
@@ -54,10 +55,9 @@ function HomePage({ addOperation }) {
   };
 
   const handleJobComplete = useCallback((jobId, jobData) => {
-    const score = jobData?.risk_score ?? jobData?.riskScore ?? null;
-    const riskLevel = score == null
-      ? 'pending'
-      : score >= 0.66 ? 'high' : score >= 0.33 ? 'medium' : 'low';
+    const claims = jobData?.claims?.length ? jobData.claims : (jobData?.report?.report_data?.claims || []);
+    const rawScore = jobData?.report?.report_data?.overall_risk_score ?? jobData?.risk_score ?? jobData?.riskScore ?? null;
+    const { score, level } = calcRiskScore(claims, rawScore);
     const targetUrl = jobData?.instagram_url || url || null;
     const label = targetUrl
       ? targetUrl.replace(/^https?:\/\//, '').slice(0, 40)
@@ -67,7 +67,7 @@ function HomePage({ addOperation }) {
       id: jobId,
       url: targetUrl,
       label,
-      riskLevel,
+      riskLevel: level,
       riskScore: score,
       timestamp: Date.now(),
     });
