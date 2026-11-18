@@ -727,28 +727,6 @@ export default function PipelineStepper({ processingPhase, jobId }) {
           >
             LIVE SIGNAL & FORENSIC LOG STREAM
           </span>
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span
-              style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: "#3cb878",
-                boxShadow: "0 0 6px #3cb878",
-                display: "inline-block",
-              }}
-            />
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8.5,
-                color: "#3cb878",
-                letterSpacing: "0.12em",
-              }}
-            >
-              MONITOR ACTIVE
-            </span>
-          </div>
         </div>
 
         {/* Terminal body */}
