@@ -1,0 +1,231 @@
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import PipelineStepper from "./PipelineStepper";
+import TubesBackground from "./TubesBackground";
+import { ArrowLeft, Play, Pause, RefreshCw } from "lucide-react";
+
+const DEMO_PHASES = [
+  { index: 0, label: "Acquire", phase: "Downloading media from Instagram (AUDIO mode)…" },
+  { index: 1, label: "Decode", phase: "Demuxing media container and validating streams…" },
+  { index: 2, label: "Transcribe", phase: "Transcribing audio with Whisper ASR…" },
+  { index: 3, label: "Extract", phase: "Running OCR text extraction on video frames…" },
+  { index: 4, label: "Analyze", phase: "Analyzing extracted content (Multi-Provider Gemini)…" },
+];
+
+export default function PipelinePreview() {
+  const [stageIdx, setStageIdx] = useState(0);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+
+  useEffect(() => {
+    if (!isAutoPlaying) return;
+    const timer = setInterval(() => {
+      setStageIdx((prev) => (prev + 1) % DEMO_PHASES.length);
+    }, 3200);
+    return () => clearInterval(timer);
+  }, [isAutoPlaying]);
+
+  const current = DEMO_PHASES[stageIdx];
+
+  return (
+    <TubesBackground
+      style={{
+        minHeight: "100vh",
+        background: "#000000",
+        padding: "32px 24px 60px",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+      }}
+    >
+      <div style={{ width: "100%", maxWidth: 860, marginBottom: 28 }}>
+        {/* Navigation & Header */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            marginBottom: 20,
+            flexWrap: "wrap",
+            gap: 12,
+          }}
+        >
+          <Link
+            to="/app"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 11,
+              letterSpacing: "0.12em",
+              color: "#4ab8e8",
+              textDecoration: "none",
+              padding: "6px 14px",
+              background: "rgba(74,184,232,0.08)",
+              border: "1px solid rgba(74,184,232,0.3)",
+              borderRadius: 6,
+            }}
+          >
+            <ArrowLeft size={13} />
+            BACK TO EDEN APP
+          </Link>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <button
+              onClick={() => setIsAutoPlaying(!isAutoPlaying)}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11,
+                letterSpacing: "0.12em",
+                color: isAutoPlaying ? "#000000" : "#4ab8e8",
+                background: isAutoPlaying ? "#4ab8e8" : "rgba(74,184,232,0.08)",
+                border: "1px solid #4ab8e8",
+                borderRadius: 6,
+                padding: "6px 14px",
+                cursor: "pointer",
+                transition: "all 0.2s",
+                fontWeight: 600,
+              }}
+            >
+              {isAutoPlaying ? <Pause size={13} /> : <Play size={13} />}
+              {isAutoPlaying ? "PAUSE AUTO-CYCLE" : "AUTO-CYCLE DEMO"}
+            </button>
+          </div>
+        </div>
+
+        {/* Stage Selector Bar */}
+        <div
+          style={{
+            background: "#000000",
+            border: "1px solid rgba(74,184,232,0.3)",
+            borderRadius: 8,
+            padding: "8px 12px",
+            display: "flex",
+            gap: 8,
+            flexWrap: "wrap",
+            justifyContent: "space-between",
+            alignItems: "center",
+            boxShadow: "0 0 24px rgba(0,0,0,0.8)",
+          }}
+        >
+          <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+            {DEMO_PHASES.map((p, idx) => (
+              <button
+                key={p.label}
+                onClick={() => {
+                  setIsAutoPlaying(false);
+                  setStageIdx(idx);
+                }}
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 10,
+                  letterSpacing: "0.12em",
+                  padding: "5px 12px",
+                  borderRadius: 5,
+                  cursor: "pointer",
+                  border: stageIdx === idx ? "1px solid #4ab8e8" : "1px solid rgba(255,255,255,0.1)",
+                  background: stageIdx === idx ? "#4ab8e8" : "transparent",
+                  color: stageIdx === idx ? "#000000" : "rgba(255,255,255,0.7)",
+                  fontWeight: stageIdx === idx ? 700 : 400,
+                  transition: "all 0.2s",
+                }}
+              >
+                0{idx + 1} · {p.label.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 9,
+              color: "rgba(74,184,232,0.7)",
+              letterSpacing: "0.14em",
+            }}
+          >
+            INTERACTIVE PREVIEW
+          </span>
+        </div>
+      </div>
+
+      {/* Main Stepper Component Under Test */}
+      <div style={{ width: "100%", maxWidth: 860 }}>
+        <PipelineStepper
+          processingPhase={current.phase}
+          jobId="EDEN-IEEE-PREVIEW"
+        />
+      </div>
+
+      {/* Design System Verification Panel */}
+      <div
+        style={{
+          width: "100%",
+          maxWidth: 860,
+          marginTop: 24,
+          padding: "16px 22px",
+          background: "#000000",
+          border: "1px solid rgba(74,184,232,0.25)",
+          borderRadius: 8,
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          flexWrap: "wrap",
+          gap: 16,
+        }}
+      >
+        <div>
+          <div
+            style={{
+              fontFamily: "'Barlow Condensed', sans-serif",
+              fontSize: 14,
+              fontWeight: 700,
+              letterSpacing: "0.12em",
+              color: "#ffffff",
+            }}
+          >
+            UPGRADED PALETTE AUDIT
+          </div>
+          <div
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 9,
+              color: "rgba(255,255,255,0.5)",
+              letterSpacing: "0.08em",
+              marginTop: 2,
+            }}
+          >
+            High-contrast obsidian black, cyber cyan glow, verified emerald & zero visual overdumping
+          </div>
+        </div>
+
+        <div style={{ display: "flex", gap: 10 }}>
+          {[
+            { name: "Obsidian", color: "#000000", border: "rgba(74,184,232,0.3)" },
+            { name: "Cyber Cyan", color: "#4ab8e8", border: "#4ab8e8" },
+            { name: "Emerald", color: "#3cb878", border: "#3cb878" },
+            { name: "High White", color: "#ffffff", border: "#ffffff" },
+          ].map((c) => (
+            <div key={c.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <div
+                style={{
+                  width: 14,
+                  height: 14,
+                  borderRadius: 3,
+                  background: c.color,
+                  border: `1px solid ${c.border}`,
+                }}
+              />
+              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: "rgba(255,255,255,0.6)" }}>
+                {c.name}
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </TubesBackground>
+  );
+}

@@ -249,9 +249,10 @@ function StageNode({ stage, index, status, stageTime }) {
   const isDone = status === "done";
   const isPending = status === "pending";
 
-  const nodeColor = isDone ? "#3cb878" : isActive ? "#4ab8e8" : "#1e2a38";
-  const textColor = isDone ? "#3cb878" : isActive ? "#4ab8e8" : "#2a3a48";
-  const sublabelColor = isDone ? "#256040" : isActive ? "#2a6080" : "#1a2530";
+  const nodeBorder = isDone ? "#3cb878" : isActive ? "#4ab8e8" : "rgba(74,184,232,0.25)";
+  const nodeBg = isDone ? "rgba(60,184,120,0.12)" : isActive ? "rgba(74,184,232,0.12)" : "#000000";
+  const textColor = isDone ? "#3cb878" : isActive ? "#ffffff" : "rgba(255,255,255,0.45)";
+  const sublabelColor = isDone ? "rgba(60,184,120,0.7)" : isActive ? "#4ab8e8" : "rgba(255,255,255,0.35)";
 
   return (
     <div
@@ -264,68 +265,55 @@ function StageNode({ stage, index, status, stageTime }) {
         position: "relative",
       }}
     >
-      {/* Node circle with pulse rings */}
-      <div style={{ position: "relative", width: 52, height: 52, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        {/* Pulse rings — active only */}
+      {/* Node circle */}
+      <div style={{ position: "relative", width: 48, height: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {isActive && (
-          <>
-            {[0, 1].map((i) => (
-              <div
-                key={i}
-                style={{
-                  position: "absolute",
-                  width: 52,
-                  height: 52,
-                  borderRadius: "50%",
-                  border: "1.5px solid rgba(74,184,232,0.5)",
-                  animation: `eden-pulse-ring 1.8s ease-out ${i * 0.9}s infinite`,
-                  transformOrigin: "center",
-                }}
-              />
-            ))}
-          </>
+          <div
+            style={{
+              position: "absolute",
+              inset: -3,
+              borderRadius: "50%",
+              border: "1.5px solid rgba(74,184,232,0.5)",
+              animation: "eden-pulse-ring 1.8s ease-out infinite",
+            }}
+          />
         )}
 
-        {/* Outer ring */}
         <div
           style={{
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             borderRadius: "50%",
-            border: `1.5px solid ${nodeColor}`,
-            background: isDone
-              ? "rgba(60,184,120,0.1)"
-              : isActive
-              ? "rgba(74,184,232,0.08)"
-              : "rgba(13,17,23,0.8)",
+            border: `1.5px solid ${nodeBorder}`,
+            background: nodeBg,
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             boxShadow: isDone
-              ? "0 0 18px rgba(60,184,120,0.25)"
+              ? "0 0 16px rgba(60,184,120,0.25)"
               : isActive
-              ? "0 0 22px rgba(74,184,232,0.3), 0 0 44px rgba(74,184,232,0.1)"
+              ? "0 0 20px rgba(74,184,232,0.35)"
               : "none",
-            transition: "all 0.5s ease",
+            transition: "all 0.3s ease",
             position: "relative",
             zIndex: 1,
           }}
         >
           {isDone ? (
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}>
-              <CheckCircle2 size={20} color="#3cb878" style={{ filter: "drop-shadow(0 0 6px rgba(60,184,120,0.8))" }} />
+              <CheckCircle2 size={18} color="#3cb878" style={{ filter: "drop-shadow(0 0 5px rgba(60,184,120,0.8))" }} />
             </motion.div>
           ) : isActive ? (
-            <div style={{ animation: "eden-spin 1.4s linear infinite" }}>
-              <Loader2 size={20} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 6px rgba(74,184,232,0.9))" }} />
+            <div style={{ animation: "eden-spin 1.2s linear infinite" }}>
+              <Loader2 size={18} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 6px rgba(74,184,232,0.9))" }} />
             </div>
           ) : (
             <span
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 13,
+                fontSize: 12,
                 fontWeight: 600,
-                color: "#2a3a48",
+                color: "rgba(255,255,255,0.4)",
                 letterSpacing: "0.05em",
               }}
             >
@@ -340,12 +328,12 @@ function StageNode({ stage, index, status, stageTime }) {
         <div
           style={{
             fontFamily: "'Barlow Condensed', sans-serif",
-            fontSize: 13,
+            fontSize: 14,
             fontWeight: 700,
-            letterSpacing: "0.2em",
+            letterSpacing: "0.14em",
             color: textColor,
-            transition: "color 0.4s",
-            textShadow: isActive ? "0 0 10px rgba(74,184,232,0.5)" : "none",
+            transition: "color 0.3s",
+            textShadow: isActive ? "0 0 10px rgba(74,184,232,0.4)" : "none",
           }}
         >
           {stage.label}
@@ -357,12 +345,11 @@ function StageNode({ stage, index, status, stageTime }) {
             letterSpacing: "0.1em",
             color: sublabelColor,
             marginTop: 2,
-            transition: "color 0.4s",
+            transition: "color 0.3s",
           }}
         >
           {stage.sublabel}
         </div>
-        {/* Stage timer */}
         {(isActive || isDone) && stageTime != null && (
           <motion.div
             initial={{ opacity: 0 }}
@@ -370,7 +357,7 @@ function StageNode({ stage, index, status, stageTime }) {
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
               fontSize: 9,
-              color: isDone ? "#256040" : "#2a6080",
+              color: isDone ? "#3cb878" : "#4ab8e8",
               marginTop: 4,
               letterSpacing: "0.08em",
             }}
@@ -390,21 +377,19 @@ function Connector({ done }) {
         flex: 1,
         height: 1,
         position: "relative",
-        marginTop: 25, // Patched: aligned properly with the center of the 52px node
+        marginTop: 24,
         overflow: "hidden",
       }}
     >
-      {/* Base line */}
       <div
         style={{
           position: "absolute",
           inset: 0,
-          background: done ? "#3cb878" : "#1e2a38",
-          transition: "background 0.6s ease",
+          background: done ? "#3cb878" : "rgba(74,184,232,0.2)",
+          transition: "background 0.5s ease",
           boxShadow: done ? "0 0 6px rgba(60,184,120,0.4)" : "none",
         }}
       />
-      {/* Animated shimmer on done */}
       {done && (
         <motion.div
           initial={{ x: "-100%" }}
@@ -425,9 +410,9 @@ function Connector({ done }) {
 
 function LogLine({ line, isLast }) {
   const colors = {
-    info: "#4a6070",
+    info: "rgba(255, 255, 255, 0.75)",
     success: "#3cb878",
-    phase: "#e8c84a",
+    phase: "#4ab8e8",
     error: "#ff3b5c",
   };
   const prefixes = {
@@ -440,9 +425,9 @@ function LogLine({ line, isLast }) {
   return (
     <motion.div
       className="eden-log-line"
-      initial={{ opacity: 0, x: -8 }}
+      initial={{ opacity: 0, x: -6 }}
       animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.25, ease: "easeOut" }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       style={{
         display: "flex",
         gap: 10,
@@ -454,11 +439,11 @@ function LogLine({ line, isLast }) {
       }}
     >
       {/* Timestamp */}
-      <span style={{ color: "#1e3040", fontSize: 9, flexShrink: 0, letterSpacing: "0.05em" }}>
+      <span style={{ color: "rgba(74, 184, 232, 0.5)", fontSize: 9, flexShrink: 0, letterSpacing: "0.05em" }}>
         {line.timestamp}
       </span>
       {/* Address */}
-      <span style={{ color: "#1a3040", fontSize: 9, flexShrink: 0 }}>
+      <span style={{ color: "rgba(255, 255, 255, 0.3)", fontSize: 9, flexShrink: 0 }}>
         {line.addr}
       </span>
       {/* Prefix glyph */}
@@ -510,44 +495,51 @@ export default function PipelineStepper({ processingPhase, jobId }) {
         display: "flex",
         flexDirection: "column",
         gap: 0,
-        animation: "eden-flicker 8s infinite",
+        background: "#000000",
+        border: "1px solid rgba(74, 184, 232, 0.35)",
+        borderRadius: 12,
+        overflow: "hidden",
+        boxShadow: "0 0 40px rgba(0,0,0,0.95), 0 0 20px rgba(74,184,232,0.06)",
       }}
     >
       {/* ── Top header bar ── */}
       <motion.div
-        initial={{ opacity: 0, y: -12 }}
+        initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        transition={{ duration: 0.4 }}
         style={{
-          background: "rgba(8,11,15,0.95)",
-          border: "1px solid #1e2a38",
-          borderBottom: "none",
-          borderRadius: "10px 10px 0 0",
-          padding: "14px 24px",
+          background: "#000000",
+          borderBottom: "1px solid rgba(74, 184, 232, 0.2)",
+          padding: "16px 24px",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
           position: "relative",
-          overflow: "hidden",
         }}
       >
-        <ScanlineOverlay opacity={0.018} />
+        <ScanlineOverlay opacity={0.015} />
+
         {/* Left: title */}
         <div style={{ display: "flex", alignItems: "center", gap: 12, position: "relative", zIndex: 1 }}>
           <motion.div
-            animate={{ opacity: [0.6, 1, 0.6] }}
+            animate={{ scale: [1, 1.25, 1], opacity: [0.7, 1, 0.7] }}
             transition={{ duration: 2, repeat: Infinity }}
-          >
-            <Radio size={14} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 5px rgba(74,184,232,0.9))" }} />
-          </motion.div>
+            style={{
+              width: 8,
+              height: 8,
+              borderRadius: "50%",
+              background: "#4ab8e8",
+              boxShadow: "0 0 10px #4ab8e8",
+            }}
+          />
           <div>
             <div
               style={{
                 fontFamily: "'Barlow Condensed', sans-serif",
                 fontSize: 17,
                 fontWeight: 800,
-                letterSpacing: "0.22em",
-                color: "#c8dde8",
+                letterSpacing: "0.18em",
+                color: "#ffffff",
                 lineHeight: 1,
               }}
             >
@@ -556,27 +548,53 @@ export default function PipelineStepper({ processingPhase, jobId }) {
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8.5,
-                letterSpacing: "0.15em",
-                color: "#2a4050",
-                marginTop: 3,
+                fontSize: 9,
+                letterSpacing: "0.14em",
+                color: "rgba(74, 184, 232, 0.7)",
+                marginTop: 4,
               }}
             >
-              JOB · {jobId ? String(jobId).toUpperCase().slice(0, 20) : "—"}
+              JOB · {jobId ? String(jobId).toUpperCase().slice(0, 20) : "PROCESSING"}
             </div>
           </div>
         </div>
+
+        {/* Center: Processing phase badge */}
+        {processingPhase && (
+          <div style={{ position: "relative", zIndex: 1 }}>
+            <motion.div
+              key={processingPhase}
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 9.5,
+                fontWeight: 600,
+                letterSpacing: "0.14em",
+                color: "#4ab8e8",
+                background: "rgba(74, 184, 232, 0.08)",
+                border: "1px solid rgba(74, 184, 232, 0.35)",
+                borderRadius: 5,
+                padding: "5px 14px",
+                boxShadow: "0 0 12px rgba(74, 184, 232, 0.15)",
+                textTransform: "uppercase",
+              }}
+            >
+              {processingPhase}
+            </motion.div>
+          </div>
+        )}
 
         {/* Right: elapsed timer */}
         <div style={{ position: "relative", zIndex: 1, textAlign: "right" }}>
           <div
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 24,
-              fontWeight: 600,
+              fontSize: 22,
+              fontWeight: 700,
               color: "#4ab8e8",
-              letterSpacing: "0.12em",
-              textShadow: "0 0 16px rgba(74,184,232,0.5)",
+              letterSpacing: "0.1em",
+              textShadow: "0 0 14px rgba(74,184,232,0.5)",
               lineHeight: 1,
             }}
           >
@@ -586,64 +604,26 @@ export default function PipelineStepper({ processingPhase, jobId }) {
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
               fontSize: 8,
-              letterSpacing: "0.18em",
-              color: "#1e3040",
-              marginTop: 3,
+              letterSpacing: "0.16em",
+              color: "rgba(255, 255, 255, 0.4)",
+              marginTop: 4,
             }}
           >
             ELAPSED
           </div>
         </div>
-
-        {/* Processing phase badge */}
-        {processingPhase && (
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              transform: "translateX(-50%)",
-              zIndex: 1,
-            }}
-          >
-            <motion.div
-              key={processingPhase}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9,
-                letterSpacing: "0.18em",
-                color: "#e8c84a",
-                background: "rgba(232,200,74,0.06)",
-                border: "1px solid rgba(232,200,74,0.2)",
-                borderRadius: 4,
-                padding: "4px 12px",
-                textShadow: "0 0 8px rgba(232,200,74,0.4)",
-              }}
-            >
-              {processingPhase.toUpperCase()}
-            </motion.div>
-          </div>
-        )}
       </motion.div>
 
       {/* ── Stepper panel ── */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.1, duration: 0.5 }}
+      <div
         style={{
-          background: "rgba(10,14,22,0.97)",
-          border: "1px solid #1e2a38",
-          borderTop: "1px solid #141e28",
-          borderBottom: "none",
-          padding: "32px 32px 28px",
+          background: "#000000",
+          borderBottom: "1px solid rgba(74, 184, 232, 0.2)",
+          padding: "32px 32px 26px",
           position: "relative",
-          overflow: "hidden",
         }}
       >
         <GridBg />
-        <ScanlineOverlay opacity={0.015} />
 
         <div
           style={{
@@ -652,7 +632,6 @@ export default function PipelineStepper({ processingPhase, jobId }) {
             display: "flex",
             alignItems: "flex-start",
             justifyContent: "center",
-            gap: 0,
           }}
         >
           {STAGES.map((stage, i) => {
@@ -677,22 +656,22 @@ export default function PipelineStepper({ processingPhase, jobId }) {
         {/* Progress bar under stepper */}
         <div
           style={{
-            marginTop: 24,
-            height: 2,
-            background: "#0d1117",
-            borderRadius: 1,
+            marginTop: 26,
+            height: 3,
+            background: "rgba(255, 255, 255, 0.08)",
+            borderRadius: 2,
             overflow: "hidden",
-            border: "1px solid #1e2a38",
+            border: "1px solid rgba(74, 184, 232, 0.2)",
           }}
         >
           <motion.div
             animate={{ width: `${((activeStageIndex + 0.5) / STAGES.length) * 100}%` }}
-            transition={{ duration: 0.8, ease: "easeInOut" }}
+            transition={{ duration: 0.6, ease: "easeInOut" }}
             style={{
               height: "100%",
-              background: "linear-gradient(90deg, #1a4060, #4ab8e8)",
-              boxShadow: "0 0 8px rgba(74,184,232,0.6)",
-              borderRadius: 1,
+              background: "linear-gradient(90deg, #1e6a8a, #4ab8e8)",
+              boxShadow: "0 0 10px rgba(74,184,232,0.7)",
+              borderRadius: 2,
             }}
           />
         </div>
@@ -700,15 +679,15 @@ export default function PipelineStepper({ processingPhase, jobId }) {
           style={{
             display: "flex",
             justifyContent: "space-between",
-            marginTop: 6,
+            marginTop: 8,
           }}
         >
           <span
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8,
-              color: "#1e3040",
-              letterSpacing: "0.1em",
+              fontSize: 8.5,
+              color: "rgba(255, 255, 255, 0.5)",
+              letterSpacing: "0.12em",
             }}
           >
             STAGE {activeStageIndex + 1} OF {STAGES.length}
@@ -716,26 +695,21 @@ export default function PipelineStepper({ processingPhase, jobId }) {
           <span
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8,
-              color: "#1e3040",
-              letterSpacing: "0.1em",
+              fontSize: 8.5,
+              color: "#4ab8e8",
+              letterSpacing: "0.12em",
+              fontWeight: 600,
             }}
           >
             {Math.round(((activeStageIndex + 0.5) / STAGES.length) * 100)}% COMPLETE
           </span>
         </div>
-      </motion.div>
+      </div>
 
       {/* ── Signal log terminal ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2, duration: 0.5 }}
+      <div
         style={{
-          background: "rgba(6,9,13,0.98)",
-          border: "1px solid #1e2a38",
-          borderTop: "1px solid #0d1520",
-          borderRadius: "0 0 10px 10px",
+          background: "#000000",
           overflow: "hidden",
           position: "relative",
         }}
@@ -743,84 +717,71 @@ export default function PipelineStepper({ processingPhase, jobId }) {
         {/* Terminal header bar */}
         <div
           style={{
-            padding: "8px 16px",
-            borderBottom: "1px solid #111a24",
+            padding: "9px 18px",
+            borderBottom: "1px solid rgba(74, 184, 232, 0.15)",
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            background: "rgba(8,11,15,0.8)",
+            background: "#000000",
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <div style={{ display: "flex", gap: 5 }}>
-              {["#ff3b5c", "#e8c84a", "#3cb878"].map((c) => (
-                <div key={c} style={{ width: 8, height: 8, borderRadius: "50%", background: c, opacity: 0.5 }} />
-              ))}
-            </div>
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9,
-                color: "#1e3040",
-                letterSpacing: "0.15em",
-                marginLeft: 4,
-              }}
-            >
-              SIGNAL LOG — EDEN/FORENSIC-TERMINAL
-            </span>
-          </div>
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: 9.5,
+              fontWeight: 700,
+              color: "#4ab8e8",
+              letterSpacing: "0.16em",
+            }}
+          >
+            LIVE SIGNAL & FORENSIC LOG STREAM
+          </span>
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <Terminal size={10} color="#1e3040" />
+            <span
+              style={{
+                width: 6,
+                height: 6,
+                borderRadius: "50%",
+                background: "#3cb878",
+                boxShadow: "0 0 6px #3cb878",
+                display: "inline-block",
+              }}
+            />
             <span
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8,
-                color: "#1e3040",
-                letterSpacing: "0.1em",
+                fontSize: 8.5,
+                color: "#3cb878",
+                letterSpacing: "0.12em",
               }}
             >
-              {logLines.length} ENTRIES
+              MONITOR ACTIVE
             </span>
           </div>
         </div>
 
-        {/* Log body */}
+        {/* Terminal body */}
         <div
           className="eden-log-scroll"
           style={{
-            height: 200,
+            padding: "14px 20px 18px",
+            maxHeight: 180,
             overflowY: "auto",
-            overflowX: "hidden",
-            padding: "12px 16px",
-            position: "relative",
+            display: "flex",
+            flexDirection: "column",
+            background: "#000000",
           }}
         >
-          <ScanlineOverlay opacity={0.012} />
-          <div style={{ position: "relative", zIndex: 1 }}>
-            {/* Boot line */}
-            <div
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 10,
-                color: "#1a3040",
-                marginBottom: 8,
-                letterSpacing: "0.06em",
-              }}
-            >
-              Eden Intelligence System v3.1 · Secure Channel · E2E Encrypted
-              <br />
-              ──────────────────────────────────────────────────────
-            </div>
-
-            <AnimatePresence initial={false}>
-              {logLines.map((line, i) => (
-                <LogLine key={line.id} line={line} isLast={i === logLines.length - 1} />
-              ))}
-            </AnimatePresence>
-            <div ref={logEndRef} />
-          </div>
+          {logLines.map((line, idx) => (
+            <LogLine
+              key={line.id}
+              line={line}
+              isLast={idx === logLines.length - 1}
+            />
+          ))}
+          <div ref={logEndRef} />
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

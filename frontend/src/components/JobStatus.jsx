@@ -714,41 +714,6 @@ export default function JobStatus({ jobId, onComplete, onReset }) {
           )}
         </AnimatePresence>
       </div>
-
-      {/* Bottom status indicators */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 0.5 }}
-        style={{
-          marginTop: 20,
-          display: "flex",
-          alignItems: "center",
-          gap: 20,
-        }}
-      >
-        {[
-          { icon: Wifi, label: "SECURE CHANNEL" },
-          { icon: Zap, label: "REAL-TIME PROCESSING" },
-          { icon: Radio, label: "E2E ENCRYPTED" },
-        ].map(({ icon: Icon, label }) => (
-          <div
-            key={label}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8,
-              color: "#1a2e3a",
-              letterSpacing: "0.12em",
-            }}
-          >
-            <Icon size={9} color="#1a2e3a" />
-            {label}
-          </div>
-        ))}
-      </motion.div>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import CommandPalette from './components/CommandPalette';
 import TubesBackground from './components/TubesBackground';
 import OperationsDirectory from './components/OperationsDirectory';
 import ResearchLibrary from './components/ResearchLibrary';
+import PipelinePreview from './components/PipelinePreview';
 import './index.css';
 
 // ── Home page: command bar + live pipeline status ─────────────────────────────
@@ -178,6 +179,8 @@ function App() {
         <Route path="/app" element={<HomePage addOperation={addOperation} />} />
         <Route path="/operations" element={<OperationsDirectory operations={operations} />} />
         <Route path="/library" element={<ResearchLibrary />} />
+        <Route path="/preview" element={<PipelinePreview />} />
+        <Route path="/preview-pipeline" element={<PipelinePreview />} />
         <Route path="/operation/:id" element={<OperationPage />} />
       </Routes>
       <CommandPalette
