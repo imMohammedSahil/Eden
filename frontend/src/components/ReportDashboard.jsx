@@ -183,6 +183,7 @@ const staggerItem = {
 /* ─── Bento Cell Wrappers ─────────────────────────────────────── */
 
 function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
+  const [hovered, setHovered] = useState(false);
   const spanStyle = isMobile
     ? {}
     : colSpan
@@ -194,15 +195,22 @@ function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
   return (
     <motion.div
       variants={variants ?? staggerItem}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       style={{
-        background: '#000000',
-        border: '1px solid rgba(74, 184, 232, 0.22)',
+        background: hovered
+          ? 'linear-gradient(180deg, #0d263b 0%, #081a2b 100%)'
+          : '#000000',
+        border: `1px solid ${hovered ? '#4ab8e8' : 'rgba(74, 184, 232, 0.22)'}`,
         borderRadius: 8,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: '0 4px 24px rgba(0, 0, 0, 0.65)',
+        boxShadow: hovered
+          ? '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 20px rgba(74, 184, 232, 0.3)'
+          : '0 4px 24px rgba(0, 0, 0, 0.65)',
         position: 'relative',
+        transition: 'all 0.28s cubic-bezier(0.16, 1, 0.3, 1)',
         ...spanStyle,
         ...style,
       }}
@@ -221,8 +229,9 @@ function CellHeader({ label, icon: Icon, rightContent }) {
         justifyContent: 'space-between',
         padding: '10px 16px',
         borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
-        background: 'rgba(74, 184, 232, 0.03)',
+        background: 'rgba(74, 184, 232, 0.04)',
         flexShrink: 0,
+        transition: 'background 0.28s ease',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -252,7 +261,7 @@ function Tag({ children }) {
         fontFamily: "'IBM Plex Mono', monospace",
         fontSize: '9.5px',
         color: '#c4d8e8',
-        background: '#000000',
+        background: 'rgba(0, 0, 0, 0.45)',
         border: '1px solid rgba(74, 184, 232, 0.28)',
         borderRadius: 4,
         padding: '2px 7px',
@@ -322,7 +331,7 @@ function MediaPreview({ jobData }) {
           style={{
             width: '100%',
             height: '180px',
-            background: '#05070a',
+            background: 'rgba(0, 0, 0, 0.45)',
             border: '1px solid rgba(74, 184, 232, 0.2)',
             borderRadius: 6,
             display: 'flex',
@@ -1047,7 +1056,7 @@ function ProvenancePanel({ ocrData, isMobile, isTablet }) {
                 flexDirection: 'column',
                 gap: 4,
                 padding: '7px 10px',
-                background: '#05070a',
+                background: 'rgba(0, 0, 0, 0.45)',
                 border: '1px solid rgba(74, 184, 232, 0.18)',
                 borderRadius: 5,
               }}
