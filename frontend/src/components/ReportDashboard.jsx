@@ -967,11 +967,20 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
     return acc;
   }, {});
 
-  const max = Math.max(...Object.values(counts), 1);
-  const rows = Object.entries(counts).map(([label, count]) => {
-    const cfg = Object.values(VERDICT).find((v) => v.label === label) || VERDICT.unverifiable;
-    return { label, count, cfg };
-  });
+  const CATEGORIES = [
+    { label: 'Verified', cfg: VERDICT.verified },
+    { label: 'Plausible', cfg: VERDICT.plausible },
+    { label: 'Unverifiable', cfg: VERDICT.unverifiable },
+    { label: 'Misleading', cfg: VERDICT.misleading },
+    { label: 'False', cfg: VERDICT.false },
+  ];
+
+  const max = Math.max(...CATEGORIES.map((c) => counts[c.label] ?? 0), 1);
+  const rows = CATEGORIES.map(({ label, cfg }) => ({
+    label,
+    count: counts[label] ?? 0,
+    cfg,
+  }));
 
   return (
     <Cell isMobile={isMobile} isTablet={isTablet}>
@@ -979,22 +988,17 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
       <div
         style={{
           flex: 1,
-          padding: '16px',
+          padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          gap: 12,
+          gap: 10,
         }}
       >
-        {rows.length === 0 && (
-          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: '#8faec4' }}>
-            No data.
-          </span>
-        )}
         {rows.map(({ label, count, cfg }) => {
           const Icon = cfg.icon;
           return (
-            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   {Icon && <Icon size={11} strokeWidth={2.4} style={{ color: cfg.color }} />}
@@ -1016,30 +1020,34 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: '10px',
                     fontWeight: 700,
-                    color: '#ffffff',
+                    color: count > 0 ? '#ffffff' : '#5a788e',
                   }}
                 >
                   {count}
                 </span>
               </div>
               <div
+                className="signal-bar-track"
                 style={{
-                  height: 5,
+                  height: 4,
                   background: 'rgba(255, 255, 255, 0.06)',
-                  borderRadius: 3,
+                  borderRadius: 2,
                   overflow: 'hidden',
+                  transition: 'background 0.2s ease',
                 }}
               >
                 <motion.div
+                  className="signal-bar-fill"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: count / max }}
                   transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
                   style={{
                     height: '100%',
                     background: cfg.color,
-                    borderRadius: 3,
+                    borderRadius: 2,
                     transformOrigin: 'left',
-                    boxShadow: `0 0 8px ${cfg.color}`,
+                    boxShadow: count > 0 ? `0 0 8px ${cfg.color}` : 'none',
+                    transition: 'background 0.2s ease, box-shadow 0.2s ease',
                   }}
                 />
               </div>
