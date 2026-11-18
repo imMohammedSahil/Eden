@@ -48,10 +48,14 @@ function HomePage({ addOperation }) {
     const riskLevel = score == null
       ? 'pending'
       : score >= 0.66 ? 'high' : score >= 0.33 ? 'medium' : 'low';
+    const label = url
+      ? url.replace(/^https?:\/\//, '').slice(0, 40)
+      : (jobData?.original_filename || 'Local Upload');
+
     addOperation({
       id: jobId,
-      url,
-      label: url.replace(/^https?:\/\//, '').slice(0, 40),
+      url: url || null,
+      label,
       riskLevel,
       riskScore: score,
       timestamp: Date.now(),
@@ -61,16 +65,8 @@ function HomePage({ addOperation }) {
 
   // Called by CommandBar's Upload tab after a successful file upload
   const handleUpload = useCallback((job) => {
-    addOperation({
-      id: job.id,
-      url: null,
-      label: job.original_filename || 'Local Upload',
-      riskLevel: 'pending',
-      riskScore: null,
-      timestamp: Date.now(),
-    });
-    navigate(`/operation/${job.id}`);
-  }, [navigate, addOperation]);
+    setActiveJobId(job.id);
+  }, []);
 
   const handleReset = useCallback(() => {
     setUrl('');

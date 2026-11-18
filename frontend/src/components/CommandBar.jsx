@@ -1472,40 +1472,38 @@ export default function CommandBar({
             </div>
           </div>
 
-          <div style={{ padding: "20px 20px", position: "relative", zIndex: 1 }}>
+          <div style={{ padding: "20px 20px", position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 16 }}>
             <ApertureSwitch activeTab={activeTab}>
               {activeTab === "url" ? (
-                <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-                  <URLInput url={url} onUrlChange={onUrlChange} onSubmit={onSubmit} onReset={onReset} isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} />
-
-                  <div>
-                    <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", color: "#4ab8e8", marginBottom: 10, textTransform: "uppercase" }}>
-                      DUAL-MODAL EXTRACTION PIPELINE
-                    </div>
-                    <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
-                      <ModeCard
-                        mode="text"
-                        label="Visual & Text Track"
-                        desc="OpenCV frame sampling and OCR text overlay extraction for cross-modal claim corroboration."
-                        isSelected={selectedMode === "text"}
-                        onClick={onModeChange}
-                        locked={isLocked}
-                      />
-                      <ModeCard
-                        mode="audio"
-                        label="Speech & Audio Track"
-                        desc="FFmpeg 16kHz stream isolation and Whisper speech-to-text diarization for acoustic forensics."
-                        isSelected={selectedMode === "audio"}
-                        onClick={onModeChange}
-                        locked={isLocked}
-                      />
-                    </div>
-                  </div>
-                </div>
+                <URLInput url={url} onUrlChange={onUrlChange} onSubmit={onSubmit} onReset={onReset} isSubmitted={isSubmitted} isProcessing={isProcessing} isSubmitting={isSubmitting} />
               ) : (
                 <UploadZone onUpload={onUpload} selectedMode={selectedMode} isSubmitting={isSubmitting} />
               )}
             </ApertureSwitch>
+
+            <div>
+              <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 10.5, fontWeight: 800, letterSpacing: "0.16em", color: "#4ab8e8", marginBottom: 10, textTransform: "uppercase" }}>
+                DUAL-MODAL EXTRACTION PIPELINE
+              </div>
+              <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", gap: 10 }}>
+                <ModeCard
+                  mode="text"
+                  label="Visual & Text Track"
+                  desc="OpenCV frame sampling and OCR text overlay extraction for cross-modal claim corroboration."
+                  isSelected={selectedMode === "text"}
+                  onClick={onModeChange}
+                  locked={isLocked}
+                />
+                <ModeCard
+                  mode="audio"
+                  label="Speech & Audio Track"
+                  desc="FFmpeg 16kHz stream isolation and Whisper speech-to-text diarization for acoustic forensics."
+                  isSelected={selectedMode === "audio"}
+                  onClick={onModeChange}
+                  locked={isLocked}
+                />
+              </div>
+            </div>
           </div>
         </motion.div>
 
