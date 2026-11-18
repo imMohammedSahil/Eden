@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutDashboard, ScanSearch, BookOpen, Settings } from 'lucide-react';
+import edenLogo from '../../assets/eden-logo.png';
 
 const ACCENT = '#4ab8e8';
 const ACCENT_SOFT = 'rgba(74,184,232,0.35)';
@@ -86,40 +87,53 @@ export default function CommandRail({ onOpenPalette }) {
             {/* ⌘K palette trigger — top of rail */}
             <CmdKButton onClick={onOpenPalette} />
 
-            {/* Wordmark / home link */}
+            {/* Wordmark / home emblem link */}
             <motion.button
                 onClick={() => navigate('/')}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
+                whileHover={{ scale: 1.08 }}
+                whileTap={{ scale: 0.94 }}
+                title="Eden — Multimodal Intelligence Engine"
                 style={{
                     position: 'relative',
-                    fontFamily: 'var(--font-mono)',
-                    fontSize: '11px',
-                    fontWeight: 600,
-                    letterSpacing: '0.15em',
-                    color: 'var(--color-text-primary)',
+                    width: 32,
+                    height: 32,
                     marginBottom: '16px',
                     marginTop: '4px',
                     userSelect: 'none',
                     background: 'transparent',
                     border: 'none',
                     cursor: 'pointer',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    padding: 0,
                 }}
             >
                 <motion.span
                     aria-hidden
-                    animate={{ opacity: [0.4, 0.9, 0.4] }}
-                    transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                    animate={{ opacity: [0.3, 0.8, 0.3], scale: [0.95, 1.08, 0.95] }}
+                    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
                     style={{
                         position: 'absolute',
-                        inset: -6,
-                        borderRadius: '50%',
+                        inset: -4,
+                        borderRadius: '8px',
                         background: `radial-gradient(circle, ${ACCENT_SOFT} 0%, transparent 70%)`,
-                        filter: 'blur(3px)',
+                        filter: 'blur(4px)',
                         pointerEvents: 'none',
                     }}
                 />
-                <span style={{ position: 'relative' }}>E</span>
+                <img
+                    src={edenLogo}
+                    alt="Eden Emblem"
+                    style={{
+                        width: 28,
+                        height: 28,
+                        borderRadius: 6,
+                        position: 'relative',
+                        zIndex: 1,
+                        filter: 'drop-shadow(0 0 6px rgba(74,184,232,0.45))',
+                    }}
+                />
             </motion.button>
 
             {/* Nav icons with liquid sliding active-pill */}
