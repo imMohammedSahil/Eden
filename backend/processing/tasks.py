@@ -45,14 +45,9 @@ def extract_ocr_text(self, job_id: int):
 
     # ── Mode guard ────────────────────────────────────────────────────────────
     if job.analysis_type == 'AUDIO':
-        # If this is a video asset (contains visual presentation frames), allow OCR for multi-modal analysis
-        has_visual = job.media_assets.filter(
-            asset_type__in=[MediaAssetType.VIDEO, MediaAssetType.IMAGE]
-        ).exists()
-        if not has_visual:
-            job.processing_phase = "OCR skipped — pure audio asset in AUDIO mode."
-            job.save(update_fields=['processing_phase'])
-            return {"status": "skipped", "reason": "audio_mode"}
+        job.processing_phase = "OCR skipped (AUDIO mode)."
+        job.save(update_fields=['processing_phase'])
+        return {"status": "skipped", "reason": "audio_mode"}
 
     # ── Pipeline failure guard (ALWAYS_EAGER chain termination workaround) ────
     if job.status == AnalysisJobStatus.FAILED:
