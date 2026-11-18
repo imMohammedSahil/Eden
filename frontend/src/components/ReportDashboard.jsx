@@ -1353,6 +1353,9 @@ export default function ReportDashboard({ onReset }) {
           <DetailDrawer
             key="drawer"
             claim={selectedClaim}
+            claims={claims}
+            selectedId={selectedId}
+            onSelectClaim={(id) => setSelectedId(id)}
             jobData={mergedData}
             onClose={() => setSelectedId(null)}
           />
