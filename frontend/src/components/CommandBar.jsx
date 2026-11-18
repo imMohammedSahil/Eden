@@ -808,31 +808,6 @@ function URLInput({ url, onUrlChange, onSubmit, onReset, isSubmitted, isProcessi
           }}
         />
 
-        {/* Matrix-decode telemetry: validity + length readout decrypts in */}
-        {url && !isActive && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              paddingRight: 10,
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8.5,
-              letterSpacing: "0.08em",
-              color: "#4ab8e8",
-              whiteSpace: "nowrap",
-            }}
-          >
-            {isValidFormat ? <CheckCircle2 size={9} color="#4ab8e8" /> : <AlertCircle size={9} color="#ffffff" />}
-            <DecodeText
-              text={`${isValidFormat ? "VALID" : "CHECK"} · LEN ${url.length.toString().padStart(3, "0")}`}
-              triggerKey={isValidFormat}
-              speed={18}
-            />
-          </motion.div>
-        )}
 
         <div style={{ display: "flex", alignItems: "center", gap: 0 }}>
           {(url || isSubmitted) && !isActive && (
