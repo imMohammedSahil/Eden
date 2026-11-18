@@ -34,6 +34,15 @@ function HomePage({ addOperation }) {
       if (job.error) {
         setErrorMsg(job.error);
       } else {
+        const label = url ? url.replace(/^https?:\/\//, '').slice(0, 40) : 'Pending Target';
+        addOperation({
+          id: job.id,
+          url: url || null,
+          label,
+          riskLevel: 'pending',
+          riskScore: null,
+          timestamp: Date.now(),
+        });
         setActiveJobId(job.id);
       }
     } catch (error) {
@@ -49,13 +58,14 @@ function HomePage({ addOperation }) {
     const riskLevel = score == null
       ? 'pending'
       : score >= 0.66 ? 'high' : score >= 0.33 ? 'medium' : 'low';
-    const label = url
-      ? url.replace(/^https?:\/\//, '').slice(0, 40)
+    const targetUrl = jobData?.instagram_url || url || null;
+    const label = targetUrl
+      ? targetUrl.replace(/^https?:\/\//, '').slice(0, 40)
       : (jobData?.original_filename || 'Local Upload');
 
     addOperation({
       id: jobId,
-      url: url || null,
+      url: targetUrl,
       label,
       riskLevel,
       riskScore: score,
@@ -66,8 +76,17 @@ function HomePage({ addOperation }) {
 
   // Called by CommandBar's Upload tab after a successful file upload
   const handleUpload = useCallback((job) => {
+    const label = job?.original_filename || 'Local Upload';
+    addOperation({
+      id: job.id,
+      url: null,
+      label,
+      riskLevel: 'pending',
+      riskScore: null,
+      timestamp: Date.now(),
+    });
     setActiveJobId(job.id);
-  }, []);
+  }, [addOperation]);
 
   const handleReset = useCallback(() => {
     setUrl('');

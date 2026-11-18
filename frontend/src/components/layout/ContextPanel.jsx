@@ -66,13 +66,14 @@ function formatTs(ts) {
 }
 
 function truncateUrl(url, max = 24) {
-  if (!url) return "Local Upload";
+  if (!url) return "Target Stream";
   try {
     const u = new URL(url);
     const s = u.hostname + u.pathname;
     return s.length > max ? s.slice(0, max) + "…" : s;
   } catch {
-    return url.length > max ? url.slice(0, max) + "…" : url;
+    const clean = String(url).replace(/^https?:\/\//, '');
+    return clean.length > max ? clean.slice(0, max) + "…" : clean;
   }
 }
 
@@ -403,7 +404,7 @@ function OperationRow({ op, isActive }) {
                 maxWidth: "100%",
               }}
             >
-              {truncateUrl(op.url || op.label)}
+              {truncateUrl(op.url || op.label || (op.id ? `Operation #${op.id}` : "Target Stream"))}
             </div>
             <div
               style={{

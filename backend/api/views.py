@@ -135,11 +135,17 @@ class AnalysisJobViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=['get'])
     def status(self, request, pk=None):
         job = self.get_object()
+        risk_score = None
+        if hasattr(job, 'report') and job.report and job.report.report_data:
+            risk_score = job.report.report_data.get('overall_risk_score')
         return Response({
             'id': job.id,
             'status': job.status,
             'processing_phase': job.processing_phase,
             'error_message': job.error_message,
+            'instagram_url': job.instagram_url,
+            'original_filename': job.original_filename,
+            'risk_score': risk_score,
         })
 
 

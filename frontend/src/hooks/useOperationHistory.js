@@ -50,63 +50,72 @@ export function useOperationHistory() {
         return () => window.removeEventListener('storage', handler);
     }, []);
 
-    // Sync with backend jobs database on mount to load all completed jobs and purge deleted ones
+    // Sync with backend jobs database on mount and periodically to load completed jobs in real-time
     useEffect(() => {
         let isMounted = true;
-        fetch('/api/jobs/')
-            .then((res) => (res.ok ? res.json() : null))
-            .then((backendJobs) => {
-                if (!isMounted || !Array.isArray(backendJobs)) return;
-                const DELETED_IDS = new Set([18, '18', 20, '20']);
-                
-                setOperations((prev) => {
-                    const opsMap = new Map();
 
-                    // 1. Populate from backend completed jobs
-                    backendJobs
-                        .filter((j) => j.status === 'COMPLETED' && !DELETED_IDS.has(j.id) && !DELETED_IDS.has(String(j.id)))
-                        .forEach((j) => {
-                            const score = j.report?.report_data?.overall_risk_score ?? null;
-                            const riskLevel = score == null
-                                ? 'low'
-                                : score >= 0.66 ? 'high' : score >= 0.33 ? 'medium' : 'low';
-                            const label = j.instagram_url
-                                ? j.instagram_url.replace(/^https?:\/\//, '').slice(0, 40)
-                                : (j.original_filename || 'Local Upload');
-                            opsMap.set(String(j.id), {
-                                id: j.id,
-                                url: j.instagram_url || null,
-                                label,
-                                riskLevel,
-                                riskScore: score,
-                                timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
+        const syncBackendJobs = () => {
+            fetch('/api/jobs/')
+                .then((res) => (res.ok ? res.json() : null))
+                .then((backendJobs) => {
+                    if (!isMounted || !Array.isArray(backendJobs)) return;
+                    const DELETED_IDS = new Set([18, '18', 20, '20']);
+                    
+                    setOperations((prev) => {
+                        const opsMap = new Map();
+
+                        // 1. Populate from backend completed jobs
+                        backendJobs
+                            .filter((j) => j.status === 'COMPLETED' && !DELETED_IDS.has(j.id) && !DELETED_IDS.has(String(j.id)))
+                            .forEach((j) => {
+                                const score = j.report?.report_data?.overall_risk_score ?? null;
+                                const riskLevel = score == null
+                                    ? 'low'
+                                    : score >= 0.66 ? 'high' : score >= 0.33 ? 'medium' : 'low';
+                                const label = j.instagram_url
+                                    ? j.instagram_url.replace(/^https?:\/\//, '').slice(0, 40)
+                                    : (j.original_filename || 'Local Upload');
+                                opsMap.set(String(j.id), {
+                                    id: j.id,
+                                    url: j.instagram_url || null,
+                                    label,
+                                    riskLevel,
+                                    riskScore: score,
+                                    timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
+                                });
                             });
+
+                        // 2. Preserve any local pending operations and custom metadata
+                        prev.forEach((o) => {
+                            const idStr = String(o.id);
+                            if (!DELETED_IDS.has(o.id) && !DELETED_IDS.has(idStr)) {
+                                if (opsMap.has(idStr)) {
+                                    opsMap.set(idStr, { ...opsMap.get(idStr), ...o });
+                                } else {
+                                    // Preserve pending operations currently processing
+                                    opsMap.set(idStr, o);
+                                }
+                            }
                         });
 
-                    // 2. Preserve any local custom metadata for existing jobs
-                    prev.forEach((o) => {
-                        const idStr = String(o.id);
-                        if (!DELETED_IDS.has(o.id) && !DELETED_IDS.has(idStr)) {
-                            if (opsMap.has(idStr)) {
-                                opsMap.set(idStr, { ...opsMap.get(idStr), ...o });
-                            } else {
-                                opsMap.set(idStr, o);
-                            }
-                        }
+                        // 3. Sort newest first (highest ID first)
+                        const merged = Array.from(opsMap.values())
+                            .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
+                            .slice(0, MAX_ENTRIES);
+
+                        writeStorage(merged);
+                        return merged;
                     });
+                })
+                .catch(() => {});
+        };
 
-                    // 3. Sort newest first (highest ID first)
-                    const merged = Array.from(opsMap.values())
-                        .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
-                        .slice(0, MAX_ENTRIES);
+        syncBackendJobs();
+        const interval = setInterval(syncBackendJobs, 4000);
 
-                    writeStorage(merged);
-                    return merged;
-                });
-            })
-            .catch(() => {});
         return () => {
             isMounted = false;
+            clearInterval(interval);
         };
     }, []);
 
