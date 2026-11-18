@@ -56,8 +56,8 @@ def get_task_func(task):
 
 def run_pipeline_async(job_id: int, analysis_mode: str):
     def run():
-        # Short delay to ensure the request returns 201 Created to the client first
-        time.sleep(0.5)
+        # Minimal tick to let request return 201 Created to the client first
+        time.sleep(0.05)
         from ingestion.tasks import ingest_instagram_media
         from processing.tasks import extract_ocr_text, extract_audio_transcription
         from analysis.tasks import analyze_job_content

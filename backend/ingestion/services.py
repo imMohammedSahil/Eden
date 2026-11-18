@@ -110,19 +110,20 @@ class InstagramIngestionService:
         base_args = [
             sys.executable, '-m', 'yt_dlp', '--config-location', _devnull,
             '--no-cookies-from-browser', '--user-agent', user_agent,
+            '--write-info-json',
         ] + cookie_args
 
         output_template = os.path.join(self.download_dir, 'source_media.%(ext)s')
 
-        # ── Step 1: metadata (optional enrichment only) ───────────────────────
-        metadata = self._extract_metadata(base_args, url)
-        # ─────────────────────────────────────────────────────────────────────
-
-        # ── Step 2: download actual media ─────────────────────────────────────
+        # ── Single-pass media download (metadata written concurrently via --write-info-json) ──
         if mode == 'audio':
             local_path = self._download_audio(base_args, output_template, url)
         else:
             local_path = self._download_text_mode(base_args, output_template, url)
+        # ─────────────────────────────────────────────────────────────────────
+
+        # ── Read metadata from single-pass download ───────────────────────────
+        metadata = self._read_info_json(url)
         # ─────────────────────────────────────────────────────────────────────
 
         # ── Classify the downloaded file ──────────────────────────────────────
@@ -156,34 +157,31 @@ class InstagramIngestionService:
             'metadata': metadata,
         }
 
-    def _extract_metadata(self, base_args: list, url: str) -> dict:
+    def _read_info_json(self, url: str) -> dict:
         """
-        Optional metadata extraction via yt-dlp --dump-json.
-        Returns stub dict on any failure — metadata is never a hard dependency.
+        Fast single-pass metadata extraction from info.json written by yt-dlp.
+        Avoids redundant pre-download network calls and subprocesses.
         """
-        import subprocess, json
+        import json
         stub = {
             'page_title': 'Instagram Post', 'source_url': url,
             'uploader': None, 'upload_date': None,
             'view_count': None, 'like_count': None,
         }
         try:
-            res = subprocess.run(
-                base_args + ['--no-playlist', '--dump-json', '--quiet', '--no-warnings', url],
-                check=True, capture_output=True, text=True, timeout=30,
-            )
-            info = json.loads(res.stdout)
-            title = info.get('title') or info.get('description', 'Instagram Post')[:50]
-            return {
-                'page_title': title, 'source_url': url,
-                'uploader': info.get('uploader'),
-                'upload_date': info.get('upload_date'),
-                'view_count': info.get('view_count'),
-                'like_count': info.get('like_count'),
-            }
+            for p in Path(self.download_dir).glob("*.info.json"):
+                info = json.loads(p.read_text(encoding='utf-8', errors='ignore'))
+                title = info.get('title') or info.get('description', 'Instagram Post')[:50]
+                return {
+                    'page_title': title, 'source_url': url,
+                    'uploader': info.get('uploader'),
+                    'upload_date': info.get('upload_date'),
+                    'view_count': info.get('view_count'),
+                    'like_count': info.get('like_count'),
+                }
         except Exception as e:
-            print(f"!!! METADATA EXTRACTION FAILED (non-fatal, using stub): {e} !!!")
-            return stub
+            print(f"!!! INFO.JSON PARSE FAILED (non-fatal, using stub): {e} !!!")
+        return stub
 
     def _download_audio(self, base_args: list, output_template: str, url: str) -> str:
         """
