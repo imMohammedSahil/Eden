@@ -152,10 +152,10 @@ class OcrExtractionService:
                 "If there is no visible text, reply with exactly: NO_TEXT_FOUND"
             )
 
-            # Primary: gemini-2.0-flash, Fallback: gemini-1.5-flash
+            # Primary: gemini-2.5-flash, Fallback: gemini-2.5-flash-lite
             try:
                 response = client.models.generate_content(
-                    model="gemini-2.0-flash",
+                    model="gemini-2.5-flash",
                     contents=[
                         types.Content(parts=[
                             types.Part(text=prompt),
@@ -165,7 +165,7 @@ class OcrExtractionService:
                 )
             except Exception as prim_e:
                 response = client.models.generate_content(
-                    model="gemini-1.5-flash",
+                    model="gemini-2.5-flash-lite",
                     contents=[
                         types.Content(parts=[
                             types.Part(text=prompt),
@@ -357,9 +357,9 @@ class AudioExtractionService:
                 "Ensure timestamps are floats. Split segments at logical sentences or pauses."
             )
 
-            print("!!! Requesting transcription from gemini-2.0-flash...")
+            print("!!! Requesting transcription from gemini-2.5-flash...")
             response = client.models.generate_content(
-                model="gemini-2.0-flash",
+                model="gemini-2.5-flash",
                 contents=[audio_file, prompt],
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",

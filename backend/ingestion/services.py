@@ -9,6 +9,7 @@ TEXT mode:   yt-dlp (best) for video/reel  OR  yt-dlp thumbnail for image post
 AUDIO mode:  yt-dlp (bestaudio/best)
 """
 import os
+import requests
 from pathlib import Path
 from django.conf import settings
 from ingestion.cache import MediaCache
