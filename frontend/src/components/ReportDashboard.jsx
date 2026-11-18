@@ -610,23 +610,7 @@ function IntelligenceSummary({ jobData, claims }) {
             >
               DISPUTED CLAIMS
             </span>
-          ) : (
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '9px',
-                fontWeight: 700,
-                color: '#3cb878',
-                background: 'rgba(60, 184, 120, 0.08)',
-                border: '1px solid rgba(60, 184, 120, 0.3)',
-                borderRadius: 4,
-                padding: '2px 8px',
-                letterSpacing: '0.08em',
-              }}
-            >
-              CORROBORATED
-            </span>
-          )
+          ) : null
         }
       />
       <div
