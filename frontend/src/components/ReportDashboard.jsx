@@ -321,7 +321,7 @@ function MediaPreview({ jobData }) {
         <div
           style={{
             width: '100%',
-            aspectRatio: '16/9',
+            height: '180px',
             background: '#05070a',
             border: '1px solid rgba(74, 184, 232, 0.2)',
             borderRadius: 6,
@@ -334,7 +334,19 @@ function MediaPreview({ jobData }) {
         >
           {mediaUrl ? (
             isVideo ? (
-              <video src={mediaUrl} controls style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <video
+                src={mediaUrl}
+                controls
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '100%',
+                  width: 'auto',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  borderRadius: 4,
+                  display: 'block',
+                }}
+              />
             ) : isAudio ? (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
                 <Mic size={28} style={{ color: '#4ab8e8' }} />
@@ -344,7 +356,19 @@ function MediaPreview({ jobData }) {
                 <audio src={mediaUrl} controls style={{ width: '180px', height: '28px' }} />
               </div>
             ) : (
-              <img src={mediaUrl} alt="Media Preview" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <img
+                src={mediaUrl}
+                alt="Media Preview"
+                style={{
+                  maxWidth: '100%',
+                  maxHeight: '100%',
+                  width: 'auto',
+                  height: 'auto',
+                  objectFit: 'contain',
+                  borderRadius: 4,
+                  display: 'block',
+                }}
+              />
             )
           ) : (
             <Film size={26} strokeWidth={1.5} style={{ color: 'rgba(74,184,232,0.4)' }} />
