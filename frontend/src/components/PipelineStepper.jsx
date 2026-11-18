@@ -107,11 +107,11 @@ const STAGES = [
 const phaseToStageIndex = (phase) => {
   if (!phase) return 0;
   const p = phase.toLowerCase();
-  if (p.includes("acquir") || p.includes("fetch") || p.includes("download")) return 0;
-  if (p.includes("decod") || p.includes("parse") || p.includes("extract_media")) return 1;
-  if (p.includes("transcrib") || p.includes("speech") || p.includes("audio")) return 2;
-  if (p.includes("ocr") || p.includes("visual") || p.includes("extract_text")) return 3;
-  if (p.includes("analyz") || p.includes("correlat") || p.includes("report") || p.includes("complet")) return 4;
+  if (p.includes("acquir") || p.includes("fetch") || p.includes("download") || p.includes("local file received")) return 0;
+  if (p.includes("decod") || p.includes("demux") || p.includes("parse") || p.includes("preparing for processing") || p.includes("extracting audio track") || p.includes("extracting frames")) return 1;
+  if (p.includes("transcrib") || p.includes("speech") || p.includes("whisper") || p.includes("audio")) return 2;
+  if (p.includes("ocr") || p.includes("visual") || p.includes("frame") || p.includes("extract_text")) return 3;
+  if (p.includes("analyz") || p.includes("correlat") || p.includes("report") || p.includes("complet") || p.includes("generat")) return 4;
   return 0;
 };
 
@@ -475,8 +475,8 @@ function LogLine({ line, isLast }) {
 
 /* ─── Main Component ──────────────────────────────────────────── */
 
-export default function PipelineStepper({ processingPhase, jobId }) {
-  const activeStageIndex = phaseToStageIndex(processingPhase);
+export default function PipelineStepper({ processingPhase, jobId, activeStageIndex: stageOverride }) {
+  const activeStageIndex = typeof stageOverride === "number" ? stageOverride : phaseToStageIndex(processingPhase);
   const elapsed = useElapsed();
   const stageTimers = useStageTimers(activeStageIndex);
   const logLines = useSignalLog(activeStageIndex, processingPhase);

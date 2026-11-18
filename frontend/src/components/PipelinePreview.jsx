@@ -157,6 +157,7 @@ export default function PipelinePreview() {
         <PipelineStepper
           processingPhase={current.phase}
           jobId="EDEN-IEEE-PREVIEW"
+          activeStageIndex={stageIdx}
         />
       </div>
 
