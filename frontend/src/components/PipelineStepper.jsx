@@ -481,9 +481,11 @@ export default function PipelineStepper({ processingPhase, jobId }) {
   const stageTimers = useStageTimers(activeStageIndex);
   const logLines = useSignalLog(activeStageIndex, processingPhase);
 
-  const logEndRef = useRef(null);
+  const logContainerRef = useRef(null);
   useEffect(() => {
-    logEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (logContainerRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
   }, [logLines.length]);
 
   return (
@@ -751,6 +753,7 @@ export default function PipelineStepper({ processingPhase, jobId }) {
 
         {/* Terminal body */}
         <div
+          ref={logContainerRef}
           className="eden-log-scroll"
           style={{
             padding: "14px 20px 18px",
@@ -768,7 +771,6 @@ export default function PipelineStepper({ processingPhase, jobId }) {
               isLast={idx === logLines.length - 1}
             />
           ))}
-          <div ref={logEndRef} />
         </div>
       </div>
     </div>
