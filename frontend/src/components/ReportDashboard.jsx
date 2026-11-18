@@ -578,24 +578,71 @@ function IntelligenceSummary({ jobData, claims }) {
     return acc;
   }, {});
 
+  const verifiedCount = claims.filter((c) => {
+    const v = getVerdict(c);
+    return v.label === 'Verified' || v.label === 'Plausible';
+  }).length;
+  const verifiedRate = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
+  const hasUnverified = claims.some((c) => {
+    const v = getVerdict(c);
+    return v.label === 'False' || v.label === 'Misleading';
+  });
+
   return (
     <Cell colSpan={2}>
-      <CellHeader label="Intelligence Summary" icon={HelpCircle} />
+      <CellHeader
+        label="Intelligence Summary"
+        icon={HelpCircle}
+        rightContent={
+          hasUnverified ? (
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '9px',
+                fontWeight: 800,
+                color: '#ff3b5c',
+                background: 'rgba(255, 59, 92, 0.1)',
+                border: '1px solid rgba(255, 59, 92, 0.35)',
+                borderRadius: 4,
+                padding: '2px 8px',
+                letterSpacing: '0.08em',
+              }}
+            >
+              DISPUTED CLAIMS
+            </span>
+          ) : (
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '9px',
+                fontWeight: 700,
+                color: '#3cb878',
+                background: 'rgba(60, 184, 120, 0.08)',
+                border: '1px solid rgba(60, 184, 120, 0.3)',
+                borderRadius: 4,
+                padding: '2px 8px',
+                letterSpacing: '0.08em',
+              }}
+            >
+              CORROBORATED
+            </span>
+          )
+        }
+      />
       <div
         style={{
           padding: '16px 20px',
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: 'space-between',
           gap: 14,
         }}
       >
         <p
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '12px',
-            lineHeight: 1.8,
+            fontSize: '13px',
+            lineHeight: 1.85,
             color: '#e2edf8',
             letterSpacing: '0.02em',
             margin: 0,
@@ -603,6 +650,45 @@ function IntelligenceSummary({ jobData, claims }) {
         >
           {summary || autoSummary}
         </p>
+
+        {/* Telemetry metrics bar filling empty space */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 10,
+            padding: '10px 14px',
+            background: 'rgba(74, 184, 232, 0.03)',
+            border: '1px solid rgba(74, 184, 232, 0.15)',
+            borderRadius: 6,
+            marginTop: 'auto',
+          }}
+        >
+          <div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '8.5px', color: '#8faec4', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+              Claims Evaluated
+            </div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '13px', fontWeight: 800, color: '#4ab8e8', marginTop: 2 }}>
+              {claims.length}
+            </div>
+          </div>
+          <div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '8.5px', color: '#8faec4', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+              Veracity Index
+            </div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '13px', fontWeight: 800, color: verifiedRate >= 70 ? '#3cb878' : verifiedRate >= 40 ? '#e8c84a' : '#ff3b5c', marginTop: 2 }}>
+              {verifiedRate}%
+            </div>
+          </div>
+          <div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '8.5px', color: '#8faec4', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+              Consistency
+            </div>
+            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '13px', fontWeight: 800, color: '#ffffff', marginTop: 2 }}>
+              {hasUnverified ? 'Disputed' : 'High Match'}
+            </div>
+          </div>
+        </div>
 
         {/* Verdict Distribution Badges */}
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
