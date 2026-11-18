@@ -77,6 +77,10 @@ def run_pipeline_async(job_id: int, analysis_mode: str):
             if analysis_mode == 'audio':
                 print(f"!!! Async Thread: Transcribing audio for job {job_id}...")
                 get_task_func(extract_audio_transcription)(dummy_task, job_id)
+                # For video reels containing visual frames, extract OCR too for multi-modal analysis
+                if job.media_assets.filter(asset_type='VIDEO').exists():
+                    print(f"!!! Async Thread: Running OCR on video frames for job {job_id}...")
+                    get_task_func(extract_ocr_text)(dummy_task, job_id)
             else:
                 print(f"!!! Async Thread: Running OCR for job {job_id}...")
                 get_task_func(extract_ocr_text)(dummy_task, job_id)
