@@ -7,7 +7,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { LayoutDashboard, ScanSearch, BookOpen, Activity, Settings } from 'lucide-react';
+import { LayoutDashboard, ScanSearch, BookOpen, Settings } from 'lucide-react';
 
 const ACCENT = '#4ab8e8';
 const ACCENT_SOFT = 'rgba(74,184,232,0.35)';
@@ -16,7 +16,6 @@ const NAV_ITEMS = [
     { icon: LayoutDashboard, label: 'Dashboard', path: '/' },
     { icon: ScanSearch, label: 'Operations', path: '/operations' },
     { icon: BookOpen, label: 'Library', path: '/library' },
-    { icon: Activity, label: 'Pipeline Preview', path: '/preview' },
 ];
 
 // ── ⌘K trigger button ─────────────────────────────────────────────────────────

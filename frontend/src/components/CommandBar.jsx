@@ -1432,25 +1432,7 @@ export default function CommandBar({
           <AnimatePresence>{isLocked && <HoloScanner />}</AnimatePresence>
 
           <div style={{ padding: "14px 22px", borderBottom: "1px solid rgba(74,184,232,0.25)", display: "flex", alignItems: "center", justifyContent: "space-between", position: "relative", zIndex: 1 }}>
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", color: "#4ab8e8" }}>MULTIMODAL INGESTION TERMINAL</span>
-              <a
-                href="#/preview"
-                style={{
-                  fontFamily: "'IBM Plex Mono', monospace",
-                  fontSize: 9,
-                  letterSpacing: "0.12em",
-                  color: "#4ab8e8",
-                  background: "rgba(74,184,232,0.08)",
-                  border: "1px solid rgba(74,184,232,0.35)",
-                  borderRadius: 4,
-                  padding: "3px 8px",
-                  textDecoration: "none",
-                }}
-              >
-                PREVIEW PIPELINE ↗
-              </a>
-            </div>
+            <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 11.5, fontWeight: 800, letterSpacing: "0.14em", color: "#4ab8e8" }}>MULTIMODAL INGESTION TERMINAL</span>
             <div
               style={{
                 display: "flex",
