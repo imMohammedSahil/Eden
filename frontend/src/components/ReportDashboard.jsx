@@ -843,7 +843,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
 
 /* ─── 5. Forensic Transcript Panel (2 Columns Span) ────────────── */
 
-function TranscriptPanel({ transcript, selectedClaim, isMobile, isTablet }) {
+function TranscriptPanel({ transcript, selectedClaim, analysisType, mediaAssets, isMobile, isTablet }) {
   const containerRef = useRef(null);
   const claimText = selectedClaim
     ? selectedClaim.claim_text ?? selectedClaim.text ?? selectedClaim.claim ?? ''
@@ -854,6 +854,15 @@ function TranscriptPanel({ transcript, selectedClaim, isMobile, isTablet }) {
     : typeof transcript === 'string'
     ? transcript.split('\n').filter(Boolean).map((t, i) => ({ text: t, timestamp: null, id: i }))
     : [];
+
+  const isImageOrTextOnly =
+    analysisType === 'TEXT' ||
+    (mediaAssets?.some((a) => a.asset_type === 'IMAGE') &&
+      !mediaAssets?.some((a) => a.asset_type === 'AUDIO' || a.asset_type === 'VIDEO'));
+
+  const reason = isImageOrTextOnly
+    ? 'No acoustic stream detected (static image / silent visual track). Speech extraction via Whisper ASR bypassed; forensic text corroborated via OCR Provenance.'
+    : 'No spoken dialogue or audible speech detected in this media stream.';
 
   useEffect(() => {
     if (!selectedClaim && containerRef.current) {
@@ -878,15 +887,39 @@ function TranscriptPanel({ transcript, selectedClaim, isMobile, isTablet }) {
         }}
       >
         {lines.length === 0 && (
-          <span
+          <div
             style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: '11px',
-              color: '#8faec4',
+              padding: '12px 14px',
+              background: 'rgba(74, 184, 232, 0.04)',
+              border: '1px solid rgba(74, 184, 232, 0.18)',
+              borderRadius: 6,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 4,
             }}
           >
-            No transcript available.
-          </span>
+            <div
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '11px',
+                fontWeight: 700,
+                color: '#4ab8e8',
+                letterSpacing: '0.06em',
+              }}
+            >
+              No Speech Track Detected
+            </div>
+            <div
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '10px',
+                color: '#8faec4',
+                lineHeight: 1.5,
+              }}
+            >
+              {reason}
+            </div>
+          </div>
         )}
         {lines.map((item, i) => {
           const text = typeof item === 'string' ? item : item.text;
@@ -1280,6 +1313,8 @@ export default function ReportDashboard({ onReset }) {
         <TranscriptPanel
           transcript={transcript}
           selectedClaim={selectedClaim}
+          analysisType={mergedData?.analysis_type}
+          mediaAssets={mergedData?.media_assets}
           isMobile={isMobile}
           isTablet={isTablet}
         />
