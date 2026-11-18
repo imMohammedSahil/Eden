@@ -17,11 +17,50 @@ html, body {
     transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.glass-card:hover {
-    border-color: #4ab8e8;
-    background: #0e3a63;
-    box-shadow: 0 12px 40px 0 rgba(0, 0, 0, 0.7), 0 0 20px rgba(74, 184, 232, 0.35);
-    transform: translateY(-2px);
+/* ─── Tactile Cyan & Obsidian Inversion ─────────────────────────── */
+.bento-inversion-cell {
+    background: #000000;
+    border: 1px solid rgba(74, 184, 232, 0.22);
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.65);
+    transition: background 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+.bento-inversion-cell:hover {
+    background: #4ab8e8 !important;
+    border-color: #4ab8e8 !important;
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8), 0 0 32px rgba(74, 184, 232, 0.5) !important;
+}
+
+.bento-inversion-cell:hover .bento-header {
+    background: rgba(0, 0, 0, 0.12) !important;
+    border-bottom-color: rgba(0, 0, 0, 0.22) !important;
+}
+
+.bento-inversion-cell:hover p,
+.bento-inversion-cell:hover span:not(.keep-badge),
+.bento-inversion-cell:hover a,
+.bento-inversion-cell:hover div:not(.keep-badge):not(.invert-box) {
+    color: #000000 !important;
+}
+
+.bento-inversion-cell:hover svg:not(.keep-badge) {
+    color: #000000 !important;
+    stroke: #000000 !important;
+}
+
+.bento-inversion-cell:hover text {
+    fill: #000000 !important;
+}
+
+.bento-inversion-cell:hover .invert-box {
+    background: rgba(0, 0, 0, 0.12) !important;
+    border-color: rgba(0, 0, 0, 0.25) !important;
+}
+
+.bento-inversion-cell:hover .invert-pill {
+    background: rgba(0, 0, 0, 0.15) !important;
+    border-color: rgba(0, 0, 0, 0.35) !important;
+    color: #000000 !important;
 }
 
 .glow-blue {

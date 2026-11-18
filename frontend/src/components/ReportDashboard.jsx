@@ -183,7 +183,6 @@ const staggerItem = {
 /* ─── Bento Cell Wrappers ─────────────────────────────────────── */
 
 function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
-  const [hovered, setHovered] = useState(false);
   const spanStyle = isMobile
     ? {}
     : colSpan
@@ -195,20 +194,13 @@ function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
   return (
     <motion.div
       variants={variants ?? staggerItem}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
+      className="bento-inversion-cell"
       style={{
-        background: hovered ? '#0e3a63' : '#000000',
-        border: `1px solid ${hovered ? '#4ab8e8' : 'rgba(74, 184, 232, 0.22)'}`,
         borderRadius: 8,
         overflow: 'hidden',
         display: 'flex',
         flexDirection: 'column',
-        boxShadow: hovered
-          ? '0 12px 36px rgba(0, 0, 0, 0.85), 0 0 24px rgba(74, 184, 232, 0.35)'
-          : '0 4px 24px rgba(0, 0, 0, 0.65)',
         position: 'relative',
-        transition: 'all 0.25s ease',
         ...spanStyle,
         ...style,
       }}
@@ -221,15 +213,16 @@ function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
 function CellHeader({ label, icon: Icon, rightContent }) {
   return (
     <div
+      className="bento-header"
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
         padding: '10px 16px',
-        borderBottom: '1px solid rgba(74, 184, 232, 0.22)',
-        background: 'rgba(0, 0, 0, 0.2)',
+        borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
+        background: 'rgba(74, 184, 232, 0.04)',
         flexShrink: 0,
-        transition: 'background 0.25s ease',
+        transition: 'background 0.2s ease, border-color 0.2s ease',
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
@@ -255,6 +248,7 @@ function CellHeader({ label, icon: Icon, rightContent }) {
 function Tag({ children }) {
   return (
     <span
+      className="invert-pill"
       style={{
         fontFamily: "'IBM Plex Mono', monospace",
         fontSize: '9.5px',
@@ -264,6 +258,7 @@ function Tag({ children }) {
         borderRadius: 4,
         padding: '2px 7px',
         letterSpacing: '0.04em',
+        transition: 'all 0.2s ease',
       }}
     >
       {children}
@@ -326,6 +321,7 @@ function MediaPreview({ jobData }) {
       <div style={{ padding: '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
         {/* Media Preview Box */}
         <div
+          className="invert-box"
           style={{
             width: '100%',
             height: '180px',
@@ -337,6 +333,7 @@ function MediaPreview({ jobData }) {
             justifyContent: 'center',
             overflow: 'hidden',
             position: 'relative',
+            transition: 'all 0.2s ease',
           }}
         >
           {mediaUrl ? (
@@ -644,6 +641,7 @@ function IntelligenceSummary({ jobData, claims }) {
 
         {/* Telemetry metrics bar filling empty space */}
         <div
+          className="invert-box"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
@@ -653,6 +651,7 @@ function IntelligenceSummary({ jobData, claims }) {
             border: '1px solid rgba(74, 184, 232, 0.15)',
             borderRadius: 6,
             marginTop: 'auto',
+            transition: 'all 0.2s ease',
           }}
         >
           <div>
