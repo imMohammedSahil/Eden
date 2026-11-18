@@ -16,6 +16,12 @@ export const getJob = async (jobId) => {
   return response.json();
 };
 
+export const getJobs = async () => {
+  const response = await fetch(`${API_BASE}/jobs/`);
+  if (!response.ok) throw new Error('Failed to fetch jobs');
+  return response.json();
+};
+
 export const getJobStatus = async (jobId) => {
   const response = await fetch(`${API_BASE}/jobs/${jobId}/status/`);
   if (!response.ok) throw new Error('Failed to fetch job status');

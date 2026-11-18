@@ -6,6 +6,7 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { calcRiskScore } from '../services/riskScoring';
+import { getJobs } from '../services/api';
 
 const STORAGE_KEY = 'eden:operations';
 const MAX_ENTRIES = 50;
@@ -56,8 +57,7 @@ export function useOperationHistory() {
         let isMounted = true;
 
         const syncBackendJobs = () => {
-            fetch('/api/jobs/')
-                .then((res) => (res.ok ? res.json() : null))
+            getJobs()
                 .then((backendJobs) => {
                     if (!isMounted || !Array.isArray(backendJobs)) return;
                     const DELETED_IDS = new Set([18, '18', 20, '20']);

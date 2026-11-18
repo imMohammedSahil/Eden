@@ -202,12 +202,25 @@ function ScanlineOverlay() {
   );
 }
 
+function getRiskConfig(riskLevel, riskScore) {
+  const norm = (riskLevel || "").toLowerCase();
+  if (norm in RISK_CONFIG && norm !== "pending") return RISK_CONFIG[norm];
+  if (riskScore != null) {
+    const s = Number(riskScore);
+    const scoreVal = s <= 1 ? s * 100 : s;
+    if (scoreVal >= 65) return RISK_CONFIG.high;
+    if (scoreVal >= 35) return RISK_CONFIG.medium;
+    return RISK_CONFIG.low;
+  }
+  return RISK_CONFIG[norm] || RISK_CONFIG.pending;
+}
+
 function LiveIndicator() {
   return null;
 }
 
 function RiskBadge({ riskLevel, riskScore, hovered }) {
-  const cfg = RISK_CONFIG[riskLevel] || RISK_CONFIG.pending;
+  const cfg = getRiskConfig(riskLevel, riskScore);
   return (
     <div
       style={{
@@ -251,7 +264,7 @@ function RiskBadge({ riskLevel, riskScore, hovered }) {
             opacity: 0.75,
           }}
         >
-          {Math.round(riskScore * 100)}%
+          {riskScore <= 1 ? Math.round(riskScore * 100) : Math.round(riskScore)}%
         </div>
       )}
     </div>
@@ -260,7 +273,8 @@ function RiskBadge({ riskLevel, riskScore, hovered }) {
 
 function RiskBar({ riskScore, riskLevel }) {
   if (riskScore == null) return null;
-  const cfg = RISK_CONFIG[riskLevel] || RISK_CONFIG.pending;
+  const cfg = getRiskConfig(riskLevel, riskScore);
+  const pct = riskScore <= 1 ? riskScore * 100 : riskScore;
   return (
     <div
       style={{
@@ -274,7 +288,7 @@ function RiskBar({ riskScore, riskLevel }) {
     >
       <motion.div
         initial={{ width: 0 }}
-        animate={{ width: `${riskScore * 100}%` }}
+        animate={{ width: `${Math.min(100, pct)}%` }}
         transition={{ duration: 0.9, ease: "easeOut", delay: 0.1 }}
         style={{
           height: "100%",
@@ -293,7 +307,7 @@ const rowVariants = {
 };
 
 function OperationRow({ op, isActive }) {
-  const cfg = RISK_CONFIG[op.riskLevel] || RISK_CONFIG.pending;
+  const cfg = getRiskConfig(op.riskLevel, op.riskScore);
   const [hovered, setHovered] = useState(false);
 
   return (
