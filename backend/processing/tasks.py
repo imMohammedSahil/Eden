@@ -108,10 +108,14 @@ def extract_ocr_text(self, job_id: int):
             frame_manifest_data = None
             if cache and job.instagram_url:
                 cached_frames = cache.get_artifact(job.instagram_url, 'frames')
-                if cached_frames and (cached_frames / 'manifest.json').exists():
-                    frame_manifest_data = json.loads(
-                        (cached_frames / 'manifest.json').read_text()
-                    )
+                manifest_file = None
+                if cached_frames:
+                    if (cached_frames / 'frame_manifest.json').exists():
+                        manifest_file = cached_frames / 'frame_manifest.json'
+                    elif (cached_frames / 'manifest.json').exists():
+                        manifest_file = cached_frames / 'manifest.json'
+                if manifest_file:
+                    frame_manifest_data = json.loads(manifest_file.read_text())
                     print(f"!!! FRAMES CACHE HIT for job {job_id} !!!")
 
             if frame_manifest_data is None:

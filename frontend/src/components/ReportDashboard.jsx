@@ -1309,8 +1309,11 @@ export default function ReportDashboard({ onReset }) {
 
   const claims = mergedData?.claims ?? reportData?.claims ?? [];
   const transcript = mergedData?.transcript_text ?? reportData?.transcript_text ?? jobData?.transcript_text ?? [];
-  const ocrText = reportData?.ocr_text ?? mergedData?.ocr_text ?? mergedData?.ocr ?? [];
-  const ocrResults = reportData?.ocr_results ?? mergedData?.ocr_results ?? null;
+  const ocrAsset = jobData?.media_assets?.find((a) => a.asset_type === 'OCR_RESULTS')?.metadata;
+  const ocrResults = (reportData?.ocr_results && (reportData.ocr_results.frames_ocr?.length > 0 || reportData.ocr_results.unified_transcript))
+    ? reportData.ocr_results
+    : ocrAsset || mergedData?.ocr_results || null;
+  const ocrText = reportData?.ocr_text || mergedData?.ocr_text || ocrAsset?.unified_transcript || mergedData?.ocr || [];
 
   const selectedClaim =
     selectedId !== null ? claims.find((c, i) => (c.id ?? i) === selectedId) ?? null : null;
