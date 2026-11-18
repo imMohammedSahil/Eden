@@ -71,12 +71,37 @@ html, body {
     border-left-color: #000000 !important;
 }
 
-/* Explicit claim styles — always crisp white / vibrant */
-.claim-btn {
-    background: #000000 !important;
+/* Glass claim pill styling */
+.glass-claim-pill {
+    background: rgba(0, 0, 0, 0.55) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
 }
-.claim-text {
+
+.glass-claim-pill:hover {
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+.bento-inversion-cell:hover .glass-claim-pill {
+    background: rgba(0, 0, 0, 0.65) !important;
+    backdrop-filter: blur(16px) !important;
+    -webkit-backdrop-filter: blur(16px) !important;
+    border-color: rgba(0, 0, 0, 0.4) !important;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.glass-claim-pill .claim-text,
+.bento-inversion-cell:hover .glass-claim-pill .claim-text {
     color: #ffffff !important;
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.glass-claim-pill .claim-icon,
+.bento-inversion-cell:hover .glass-claim-pill .claim-icon {
+    stroke: currentColor !important;
 }
 
 .glow-blue {

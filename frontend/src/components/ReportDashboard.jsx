@@ -715,8 +715,9 @@ function IntelligenceSummary({ jobData, claims }) {
 
 function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
   return (
-    <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet} noInvert>
+    <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
       <div
+        className="bento-header"
         style={{
           display: 'flex',
           alignItems: 'center',
@@ -725,6 +726,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
           borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
           background: 'rgba(74, 184, 232, 0.03)',
           flexShrink: 0,
+          transition: 'background 0.2s ease, border-color 0.2s ease',
         }}
       >
         <BarChart2 size={12} strokeWidth={2.2} style={{ color: '#4ab8e8' }} />
@@ -783,22 +785,26 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
             <motion.button
               key={claim.id ?? i}
               onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
-              whileHover={{ borderColor: cfg.color }}
-              whileTap={{ scale: 0.99 }}
-              className="claim-btn"
+              whileHover={{ scale: 1.025, borderColor: cfg.color }}
+              whileTap={{ scale: 0.98 }}
+              className="claim-btn glass-claim-pill"
               style={{
                 display: 'flex',
                 alignItems: 'center',
                 gap: 8,
-                padding: '8px 14px',
-                borderRadius: 6,
-                border: `1px solid ${isSelected ? cfg.color : cfg.border}`,
-                background: isSelected ? cfg.bg : '#000000',
+                padding: '9px 15px',
+                borderRadius: 8,
+                border: isSelected ? `1.5px solid ${cfg.color}` : '1px solid rgba(255, 255, 255, 0.18)',
+                background: isSelected ? cfg.bg : 'rgba(0, 0, 0, 0.55)',
+                backdropFilter: 'blur(16px)',
+                WebkitBackdropFilter: 'blur(16px)',
                 cursor: 'pointer',
                 flexShrink: 0,
-                maxWidth: '280px',
-                transition: 'all 0.18s ease',
-                boxShadow: 'none',
+                maxWidth: '290px',
+                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+                boxShadow: isSelected
+                  ? `0 4px 20px ${cfg.color}44, inset 0 1px 1px rgba(255, 255, 255, 0.2)`
+                  : '0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15)',
               }}
             >
               {/* Left verdict strip */}
@@ -808,17 +814,18 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                   height: 22,
                   borderRadius: 2,
                   background: cfg.color,
+                  boxShadow: `0 0 8px ${cfg.color}`,
                   flexShrink: 0,
                 }}
               />
-              <Icon size={12} strokeWidth={2.4} className="claim-icon" style={{ color: cfg.color, flexShrink: 0 }} />
+              <Icon size={12} strokeWidth={2.4} className="claim-icon" style={{ color: cfg.color, stroke: cfg.color, flexShrink: 0 }} />
               <span
                 className="claim-text"
                 style={{
                   fontFamily: "'IBM Plex Mono', monospace",
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: isSelected ? '#ffffff' : '#e2edf8',
+                  color: '#ffffff',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
