@@ -520,18 +520,7 @@ export default function PipelineStepper({ processingPhase, jobId }) {
         <ScanlineOverlay opacity={0.015} />
 
         {/* Left: title */}
-        <div style={{ display: "flex", alignItems: "center", gap: 12, position: "relative", zIndex: 1 }}>
-          <motion.div
-            animate={{ scale: [1, 1.25, 1], opacity: [0.7, 1, 0.7] }}
-            transition={{ duration: 2, repeat: Infinity }}
-            style={{
-              width: 8,
-              height: 8,
-              borderRadius: "50%",
-              background: "#4ab8e8",
-              boxShadow: "0 0 10px #4ab8e8",
-            }}
-          />
+        <div style={{ display: "flex", alignItems: "center", position: "relative", zIndex: 1 }}>
           <div>
             <div
               style={{
