@@ -72,7 +72,7 @@ const VERDICT = {
     weight: 0.85,
   },
   unverifiable: {
-    label: 'Unverifiable',
+    label: 'Unverified',
     color: '#e8c84a',
     bg: 'rgba(232, 200, 74, 0.09)',
     border: 'rgba(232, 200, 74, 0.3)',
@@ -1017,19 +1017,19 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
   }, {});
 
   const CATEGORIES = [
-    { label: 'Verified', cfg: VERDICT.verified },
-    { label: 'Plausible', cfg: VERDICT.plausible },
-    { label: 'Unverifiable', cfg: VERDICT.unverifiable },
-    { label: 'Misleading', cfg: VERDICT.misleading },
-    { label: 'False', cfg: VERDICT.false },
+    { label: 'Verified', cfg: VERDICT.verified, match: (l) => l === 'Verified' },
+    { label: 'Plausible', cfg: VERDICT.plausible, match: (l) => l === 'Plausible' },
+    { label: 'Unverified', cfg: VERDICT.unverified, match: (l) => l === 'Unverified' || l === 'Unverifiable' || l === 'Satire' },
+    { label: 'Misleading', cfg: VERDICT.misleading, match: (l) => l === 'Misleading' },
+    { label: 'False', cfg: VERDICT.false, match: (l) => l === 'False' || l === 'Likely False' || l === 'High Risk' },
   ];
 
-  const max = Math.max(...CATEGORIES.map((c) => counts[c.label] ?? 0), 1);
-  const rows = CATEGORIES.map(({ label, cfg }) => ({
-    label,
-    count: counts[label] ?? 0,
-    cfg,
-  }));
+  const rows = CATEGORIES.map(({ label, cfg, match }) => {
+    const count = Object.entries(counts).reduce((sum, [l, c]) => (match(l) ? sum + c : sum), 0);
+    return { label, count, cfg };
+  });
+
+  const max = Math.max(...rows.map((r) => r.count), 1);
 
   const effectiveColSpan = colSpan ?? (isMobile ? 1 : 1);
   const totalClaims = claims.length;
