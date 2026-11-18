@@ -1048,26 +1048,22 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
         }}
       >
         {rows.map(({ label, count, cfg }) => {
-          const Icon = cfg.icon;
           const pct = totalClaims > 0 && count > 0 ? Math.round((count / totalClaims) * 100) : 0;
           return (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  {Icon && <Icon size={11} strokeWidth={2.4} style={{ color: cfg.color }} />}
-                  <span
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      color: cfg.color,
-                      letterSpacing: '0.08em',
-                      textTransform: 'uppercase',
-                    }}
-                  >
-                    {label}
-                  </span>
-                </div>
+                <span
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    color: cfg.color,
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {label}
+                </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                   {count > 0 && effectiveColSpan > 1 && (
                     <span
