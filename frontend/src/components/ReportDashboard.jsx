@@ -1125,21 +1125,45 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
 /* ─── 7. OCR Provenance Cell ──────────────────────────────────── */
 
 function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
-  const structuredFrames = ocrData?.frames_ocr ?? [];
-  const rawText = typeof ocrData === 'string' ? ocrData : ocrData?.unified_transcript ?? '';
-
-  const blocks = structuredFrames.flatMap((frame) =>
-    (frame.blocks || []).map((block) => ({
-      ...block,
-      timestamp: frame.timestamp_seconds,
-    }))
-  );
-
-  const displayItems = blocks.length > 0 ? blocks : rawText.split('\n').filter(Boolean);
+  let displayItems = [];
+  if (Array.isArray(ocrData)) {
+    displayItems = ocrData;
+  } else if (ocrData?.frames_ocr?.length > 0) {
+    displayItems = ocrData.frames_ocr.flatMap((frame) =>
+      (frame.blocks || []).map((block) => ({
+        ...block,
+        timestamp: frame.timestamp_seconds,
+      }))
+    );
+  } else if (Array.isArray(ocrData?.blocks) && ocrData.blocks.length > 0) {
+    displayItems = ocrData.blocks;
+  } else {
+    const raw =
+      typeof ocrData === 'string'
+        ? ocrData
+        : ocrData?.unified_transcript || ocrData?.ocr_text || ocrData?.text || '';
+    displayItems = raw.split('\n').filter(Boolean);
+  }
 
   return (
     <Cell colSpan={colSpan ?? (isMobile ? 1 : 1)} isMobile={isMobile} isTablet={isTablet}>
-      <CellHeader label="OCR · Provenance" icon={Eye} />
+      <CellHeader
+        label="OCR · Provenance"
+        icon={Eye}
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '10px',
+              color: '#8faec4',
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+            }}
+          >
+            {displayItems.length} {displayItems.length === 1 ? 'BLOCK' : 'BLOCKS'}
+          </span>
+        }
+      />
       <div
         style={{
           flex: 1,
@@ -1147,13 +1171,14 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
           padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
+          justifyContent: displayItems.length === 0 ? 'center' : 'flex-start',
           gap: 8,
           maxHeight: '260px',
           scrollbarWidth: 'thin',
         }}
       >
         {displayItems.length === 0 && (
-          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: '#8faec4' }}>
+          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: '#8faec4', textAlign: 'center' }}>
             No on-screen text detected.
           </span>
         )}
@@ -1165,6 +1190,7 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
           return (
             <div
               key={i}
+              className="invert-box"
               style={{
                 display: 'flex',
                 flexDirection: 'column',
@@ -1173,6 +1199,7 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
                 background: 'rgba(0, 0, 0, 0.45)',
                 border: '1px solid rgba(74, 184, 232, 0.18)',
                 borderRadius: 5,
+                transition: 'background 0.2s ease, border-color 0.2s ease',
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
