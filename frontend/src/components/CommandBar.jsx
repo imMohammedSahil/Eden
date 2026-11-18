@@ -1237,15 +1237,15 @@ function UploadZone({ onUpload, selectedMode, isSubmitting: parentIsSubmitting }
  */
 
 function ApertureBlades({ active }) {
-  const blades = 10;
+  const blades = 12;
   return (
     <motion.div
       initial={{ opacity: 0 }}
-      animate={{ opacity: active ? [0, 1, 0] : 0 }}
-      transition={{ duration: 0.5, times: [0, 0.35, 1] }}
+      animate={{ opacity: active ? [0, 0.9, 0] : 0 }}
+      transition={{ duration: 0.75, times: [0, 0.45, 1], ease: "easeInOut" }}
       style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", pointerEvents: "none", zIndex: 2 }}
     >
-      <svg width="64" height="64" viewBox="0 0 64 64">
+      <svg width="72" height="72" viewBox="0 0 64 64">
         {Array.from({ length: blades }).map((_, i) => (
           <motion.line
             key={i}
@@ -1257,7 +1257,7 @@ function ApertureBlades({ active }) {
             strokeWidth="1.5"
             transform={`rotate(${(360 / blades) * i} 32 32)`}
             animate={active ? { y2: [32, 4, 32] } : {}}
-            transition={{ duration: 0.5, ease: "easeInOut" }}
+            transition={{ duration: 0.75, ease: "easeInOut" }}
           />
         ))}
       </svg>
@@ -1271,10 +1271,10 @@ function ApertureSwitch({ activeTab, children }) {
       <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
-          initial={{ clipPath: "circle(0% at 50% 20%)", opacity: 0 }}
-          animate={{ clipPath: "circle(140% at 50% 20%)", opacity: 1 }}
-          exit={{ clipPath: "circle(0% at 50% 20%)", opacity: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ clipPath: "circle(0% at 50% 25%)", opacity: 0, y: 12, filter: "blur(6px)" }}
+          animate={{ clipPath: "circle(150% at 50% 25%)", opacity: 1, y: 0, filter: "blur(0px)" }}
+          exit={{ clipPath: "circle(0% at 50% 25%)", opacity: 0, y: -8, filter: "blur(6px)" }}
+          transition={{ duration: 0.75, ease: [0.19, 1, 0.22, 1] }}
         >
           {children}
         </motion.div>
@@ -1437,38 +1437,62 @@ export default function CommandBar({
               style={{
                 display: "flex",
                 background: "#000000",
-                border: "1px solid #4ab8e8",
-                borderRadius: 6,
-                overflow: "hidden",
+                border: "1px solid rgba(74, 184, 232, 0.4)",
+                borderRadius: 8,
+                padding: 3,
+                position: "relative",
                 opacity: isLocked ? 0.4 : 1,
                 pointerEvents: isLocked ? "none" : "auto",
-                transition: "opacity 0.3s",
+                transition: "opacity 0.4s",
               }}
             >
               {[
                 { id: "url", label: "ANALYZE URL" },
                 { id: "upload", label: "LOCAL UPLOAD" },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id)}
-                  style={{
-                    padding: "8px 20px",
-                    background: activeTab === tab.id ? "#4ab8e8" : "transparent",
-                    border: "none",
-                    borderRight: tab.id === "url" ? "1px solid #4ab8e8" : "none",
-                    cursor: "pointer",
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    letterSpacing: "0.12em",
-                    color: activeTab === tab.id ? "#000000" : "#ffffff",
-                    transition: "all 0.2s",
-                  }}
-                >
-                  {tab.label}
-                </button>
-              ))}
+              ].map((tab) => {
+                const isSelected = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    style={{
+                      position: "relative",
+                      padding: "8px 22px",
+                      background: "transparent",
+                      border: "none",
+                      cursor: "pointer",
+                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontSize: 10.5,
+                      fontWeight: 800,
+                      letterSpacing: "0.14em",
+                      color: isSelected ? "#000000" : "rgba(255, 255, 255, 0.7)",
+                      transition: "color 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
+                      zIndex: 1,
+                    }}
+                  >
+                    {isSelected && (
+                      <motion.div
+                        layoutId="activeTerminalTabPill"
+                        transition={{
+                          type: "spring",
+                          stiffness: 120,
+                          damping: 19,
+                          mass: 1.1,
+                        }}
+                        style={{
+                          position: "absolute",
+                          inset: 0,
+                          background: "#4ab8e8",
+                          borderRadius: 6,
+                          boxShadow: "0 0 16px rgba(74,184,232,0.45), inset 0 0 8px rgba(255,255,255,0.2)",
+                          zIndex: -1,
+                        }}
+                      />
+                    )}
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
