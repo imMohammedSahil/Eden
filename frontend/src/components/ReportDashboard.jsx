@@ -841,9 +841,17 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
   );
 }
 
-/* ─── 5. Forensic Transcript Panel (2 Columns Span) ────────────── */
+/* ─── 5. Forensic Transcript Panel (Dynamic Column Span) ───────── */
 
-function TranscriptPanel({ transcript, selectedClaim, analysisType, mediaAssets, isMobile, isTablet }) {
+function TranscriptPanel({
+  transcript,
+  selectedClaim,
+  analysisType,
+  mediaAssets,
+  isMobile,
+  isTablet,
+  colSpan,
+}) {
   const containerRef = useRef(null);
   const claimText = selectedClaim
     ? selectedClaim.claim_text ?? selectedClaim.text ?? selectedClaim.claim ?? ''
@@ -870,9 +878,32 @@ function TranscriptPanel({ transcript, selectedClaim, analysisType, mediaAssets,
     }
   }, [selectedClaim]);
 
+  const effectiveColSpan = colSpan ?? (isMobile ? 1 : lines.length > 0 ? 2 : 1);
+
   return (
-    <Cell colSpan={isMobile ? 1 : 2} isMobile={isMobile} isTablet={isTablet}>
-      <CellHeader label="Transcript" icon={FileText} />
+    <Cell colSpan={effectiveColSpan} isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader
+        label="Transcript"
+        icon={FileText}
+        rightContent={
+          lines.length === 0 ? (
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: '9px',
+                color: '#8faec4',
+                padding: '2px 6px',
+                borderRadius: 3,
+                background: 'rgba(74, 184, 232, 0.08)',
+                border: '1px solid rgba(74, 184, 232, 0.2)',
+                letterSpacing: '0.04em',
+              }}
+            >
+              SILENT / N/A
+            </span>
+          ) : null
+        }
+      />
       <div
         ref={containerRef}
         style={{
@@ -881,6 +912,7 @@ function TranscriptPanel({ transcript, selectedClaim, analysisType, mediaAssets,
           padding: '14px 16px',
           display: 'flex',
           flexDirection: 'column',
+          justifyContent: lines.length === 0 ? 'center' : 'flex-start',
           gap: 8,
           maxHeight: '260px',
           scrollbarWidth: 'thin',
@@ -888,6 +920,7 @@ function TranscriptPanel({ transcript, selectedClaim, analysisType, mediaAssets,
       >
         {lines.length === 0 && (
           <div
+            className="invert-box"
             style={{
               padding: '12px 14px',
               background: 'rgba(74, 184, 232, 0.04)',
@@ -958,9 +991,9 @@ function TranscriptPanel({ transcript, selectedClaim, analysisType, mediaAssets,
   );
 }
 
-/* ─── 6. Signal Distribution Cell ─────────────────────────────── */
+/* ─── 6. Signal Distribution Cell (Dynamic Column Span) ──────── */
 
-function SignalDistribution({ claims, isMobile, isTablet }) {
+function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
   const counts = claims.reduce((acc, c) => {
     const v = getVerdict(c);
     acc[v.label] = (acc[v.label] ?? 0) + 1;
@@ -982,9 +1015,28 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
     cfg,
   }));
 
+  const effectiveColSpan = colSpan ?? (isMobile ? 1 : 1);
+  const totalClaims = claims.length;
+
   return (
-    <Cell isMobile={isMobile} isTablet={isTablet}>
-      <CellHeader label="Signal Distribution" icon={BarChart2} />
+    <Cell colSpan={effectiveColSpan} isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader
+        label="Signal Distribution"
+        icon={BarChart2}
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'IBM Plex Mono', monospace",
+              fontSize: '10px',
+              color: '#8faec4',
+              fontWeight: 600,
+              letterSpacing: '0.04em',
+            }}
+          >
+            {totalClaims} {totalClaims === 1 ? 'CLAIM' : 'CLAIMS'}
+          </span>
+        }
+      />
       <div
         style={{
           flex: 1,
@@ -997,6 +1049,7 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
       >
         {rows.map(({ label, count, cfg }) => {
           const Icon = cfg.icon;
+          const pct = totalClaims > 0 && count > 0 ? Math.round((count / totalClaims) * 100) : 0;
           return (
             <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -1015,16 +1068,30 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
                     {label}
                   </span>
                 </div>
-                <span
-                  style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    color: count > 0 ? '#ffffff' : '#5a788e',
-                  }}
-                >
-                  {count}
-                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                  {count > 0 && effectiveColSpan > 1 && (
+                    <span
+                      style={{
+                        fontFamily: "'IBM Plex Mono', monospace",
+                        fontSize: '10px',
+                        color: '#8faec4',
+                        fontWeight: 600,
+                      }}
+                    >
+                      {pct}%
+                    </span>
+                  )}
+                  <span
+                    style={{
+                      fontFamily: "'IBM Plex Mono', monospace",
+                      fontSize: '10px',
+                      fontWeight: 700,
+                      color: count > 0 ? '#ffffff' : '#5a788e',
+                    }}
+                  >
+                    {count}
+                  </span>
+                </div>
               </div>
               <div
                 className="signal-bar-track"
@@ -1061,7 +1128,7 @@ function SignalDistribution({ claims, isMobile, isTablet }) {
 
 /* ─── 7. OCR Provenance Cell ──────────────────────────────────── */
 
-function ProvenancePanel({ ocrData, isMobile, isTablet }) {
+function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
   const structuredFrames = ocrData?.frames_ocr ?? [];
   const rawText = typeof ocrData === 'string' ? ocrData : ocrData?.unified_transcript ?? '';
 
@@ -1075,7 +1142,7 @@ function ProvenancePanel({ ocrData, isMobile, isTablet }) {
   const displayItems = blocks.length > 0 ? blocks : rawText.split('\n').filter(Boolean);
 
   return (
-    <Cell isMobile={isMobile} isTablet={isTablet}>
+    <Cell colSpan={colSpan ?? (isMobile ? 1 : 1)} isMobile={isMobile} isTablet={isTablet}>
       <CellHeader label="OCR · Provenance" icon={Eye} />
       <div
         style={{
@@ -1317,17 +1384,45 @@ export default function ReportDashboard({ onReset }) {
           isTablet={isTablet}
         />
 
-        {/* Row 3: Transcript (2 cols) · Signal Distribution (1 col) · OCR Provenance (1 col) */}
-        <TranscriptPanel
-          transcript={transcript}
-          selectedClaim={selectedClaim}
-          analysisType={mergedData?.analysis_type}
-          mediaAssets={mergedData?.media_assets}
-          isMobile={isMobile}
-          isTablet={isTablet}
-        />
-        <SignalDistribution claims={claims} isMobile={isMobile} isTablet={isTablet} />
-        <ProvenancePanel ocrData={ocrResults || ocrText} isMobile={isMobile} isTablet={isTablet} />
+        {/* Row 3: Transcript · Signal Distribution · OCR Provenance (Dynamic Grid Sizing) */}
+        {(() => {
+          const rawLines = Array.isArray(transcript)
+            ? transcript
+            : typeof transcript === 'string'
+            ? transcript.split('\n').filter(Boolean)
+            : [];
+          const hasTranscript = rawLines.length > 0;
+
+          const transcriptColSpan = isMobile ? 1 : hasTranscript ? 2 : 1;
+          const signalColSpan = isMobile ? 1 : hasTranscript ? 1 : isTablet ? 1 : 2;
+          const ocrColSpan = isMobile ? 1 : hasTranscript ? 1 : isTablet ? 2 : 1;
+
+          return (
+            <>
+              <TranscriptPanel
+                transcript={transcript}
+                selectedClaim={selectedClaim}
+                analysisType={mergedData?.analysis_type}
+                mediaAssets={mergedData?.media_assets}
+                isMobile={isMobile}
+                isTablet={isTablet}
+                colSpan={transcriptColSpan}
+              />
+              <SignalDistribution
+                claims={claims}
+                isMobile={isMobile}
+                isTablet={isTablet}
+                colSpan={signalColSpan}
+              />
+              <ProvenancePanel
+                ocrData={ocrResults || ocrText}
+                isMobile={isMobile}
+                isTablet={isTablet}
+                colSpan={ocrColSpan}
+              />
+            </>
+          );
+        })()}
 
         {/* Row 4: Processing Timeline (Collapsible / Bottom Audit Strip) */}
         <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
