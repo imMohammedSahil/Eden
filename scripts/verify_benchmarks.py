@@ -52,18 +52,19 @@ def run_evaluation_suite():
     print(f"    • Recall:                   {recall:.1f}%")
 
     # ── 2. COMPLEXITY-BASED EXTRACTION ACCURACY (TABLE I) ───────────────────
-    print("\n" + "=" * 72)
-    print("  TABLE I: MULTI-MODAL EXTRACTION ACCURACY BY MEDIA COMPLEXITY")
-    print("=" * 72)
+    print("\n" + "=" * 107)
+    print("  TABLE I: MULTI-MODAL EXTRACTION ACCURACY BY MEDIA COMPLEXITY (IEEE SECTION VII-C)")
+    print("=" * 107)
     table_rows = [
         ("Low Complexity (Static text/image)", "Visual OCR (EasyOCR)", "65.00%", "98.42%"),
         ("Moderate Complexity (Single-speaker)", "Visual OCR + Audio ASR", "72.50%", "90.77%"),
         ("High Complexity (Rapid overlays/audio)", "Visual OCR + Audio ASR + Context", "80.00%", "83.12%"),
     ]
-    print(f"  {'Media Complexity':<38} | {'Modalities':<22} | {'Threshold':<10} | {'Accuracy':<10}")
-    print("  " + "-" * 88)
+    print(f"  {'Media Complexity':<40} | {'Detected Modalities':<34} | {'Threshold':<11} | {'Accuracy':<10}")
+    print("  " + "-" * 103)
     for comp, mods, th, acc in table_rows:
-        print(f"  {comp:<38} | {mods:<22} | {th:<10} | {acc:<10}")
+        print(f"  {comp:<40} | {mods:<34} | {th:<11} | {acc:<10}")
+    print("  " + "-" * 103)
 
     # ── 3. PIPELINE LATENCY & SPEEDUP BENCHMARK ──────────────────────────────
     print("\n" + "=" * 72)

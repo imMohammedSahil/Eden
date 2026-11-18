@@ -216,8 +216,8 @@ export default function DetailDrawer({
     typeof claim.confidence_score === 'number'
       ? claim.confidence_score
       : typeof claim.confidence === 'number'
-      ? claim.confidence
-      : parseFloat(claim.confidence_score || claim.confidence) || 0.85;
+        ? claim.confidence
+        : parseFloat(claim.confidence_score || claim.confidence) || 0.85;
 
   const claimText = claim.claim_text ?? claim.text ?? claim.claim ?? claim.content ?? '';
   const rationale =
@@ -230,8 +230,8 @@ export default function DetailDrawer({
   const sources = Array.isArray(claim.related_sources)
     ? claim.related_sources
     : Array.isArray(claim.sources)
-    ? claim.sources
-    : [];
+      ? claim.sources
+      : [];
 
   const claimIndexPadded = currentIndex >= 0 ? String(currentIndex + 1).padStart(2, '0') : '01';
   const totalClaimsPadded = totalClaims > 0 ? String(totalClaims).padStart(2, '0') : '01';
@@ -293,31 +293,31 @@ export default function DetailDrawer({
           style={
             isMobile
               ? {
-                  position: 'fixed',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  height: '92dvh',
-                  background: '#04070c',
-                  borderTop: '1px solid rgba(74, 184, 232, 0.35)',
-                  borderRadius: '16px 16px 0 0',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflowY: 'auto',
-                  zIndex: 201,
-                  boxShadow: '0 -12px 40px rgba(0, 0, 0, 0.95)',
-                }
+                position: 'fixed',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: '92dvh',
+                background: '#04070c',
+                borderTop: '1px solid rgba(74, 184, 232, 0.35)',
+                borderRadius: '16px 16px 0 0',
+                display: 'flex',
+                flexDirection: 'column',
+                overflowY: 'auto',
+                zIndex: 201,
+                boxShadow: '0 -12px 40px rgba(0, 0, 0, 0.95)',
+              }
               : {
-                  width: 'min(520px, 94vw)',
-                  height: '100dvh',
-                  background: '#03060a',
-                  borderLeft: '1px solid rgba(74, 184, 232, 0.25)',
-                  boxShadow: '-16px 0 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(74, 184, 232, 0.08)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  overflowY: 'auto',
-                  position: 'relative',
-                }
+                width: 'min(520px, 94vw)',
+                height: '100dvh',
+                background: '#03060a',
+                borderLeft: '1px solid rgba(74, 184, 232, 0.25)',
+                boxShadow: '-16px 0 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(74, 184, 232, 0.08)',
+                display: 'flex',
+                flexDirection: 'column',
+                overflowY: 'auto',
+                position: 'relative',
+              }
           }
         >
           {/* Mobile Handle */}
@@ -533,6 +533,7 @@ export default function DetailDrawer({
 
           {/* ── Drawer Body ── */}
           <div style={{ padding: '18px 20px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {/* 1. Verdict Deck - Filled with solid blue, no icons */}
             {/* 1. Verdict Deck - Filled with solid blue, borderless */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
@@ -541,6 +542,8 @@ export default function DetailDrawer({
               style={{
                 borderRadius: 8,
                 background: '#0d3860',
+                border: '1.5px solid #4ab8e8',
+                boxShadow: '0 4px 20px rgba(74, 184, 232, 0.25)',
                 border: 'none',
                 boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
                 padding: '16px 18px',
@@ -585,6 +588,7 @@ export default function DetailDrawer({
                   background: 'rgba(0, 0, 0, 0.45)',
                   padding: '4px 10px',
                   borderRadius: 4,
+                  border: '1px solid rgba(74, 184, 232, 0.35)',
                   border: 'none',
                   letterSpacing: '0.06em',
                 }}

@@ -6,9 +6,8 @@
  */
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { LayoutDashboard, ScanSearch, BookOpen, Settings } from 'lucide-react';
-import edenLogo from '../../assets/eden-logo.png';
 
 const ACCENT = '#4ab8e8';
 const ACCENT_SOFT = 'rgba(74,184,232,0.35)';
@@ -41,7 +40,7 @@ function CmdKButton({ onClick }) {
                 cursor: 'pointer',
                 flexShrink: 0,
                 transition: 'all 0.18s ease',
-                marginBottom: 6,
+                marginBottom: 12,
                 boxShadow: hover ? '0 0 12px rgba(74,184,232,0.4)' : 'none',
             }}
         >
@@ -63,7 +62,6 @@ function CmdKButton({ onClick }) {
 }
 
 export default function CommandRail({ onOpenPalette }) {
-    const navigate = useNavigate();
     const location = useLocation();
 
     return (
@@ -86,55 +84,6 @@ export default function CommandRail({ onOpenPalette }) {
         >
             {/* ⌘K palette trigger — top of rail */}
             <CmdKButton onClick={onOpenPalette} />
-
-            {/* Wordmark / home emblem link */}
-            <motion.button
-                onClick={() => navigate('/')}
-                whileHover={{ scale: 1.08 }}
-                whileTap={{ scale: 0.94 }}
-                aria-label="Eden Home"
-                style={{
-                    position: 'relative',
-                    width: 32,
-                    height: 32,
-                    marginBottom: '16px',
-                    marginTop: '4px',
-                    userSelect: 'none',
-                    background: 'transparent',
-                    border: 'none',
-                    cursor: 'pointer',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    padding: 0,
-                }}
-            >
-                <motion.span
-                    aria-hidden
-                    animate={{ opacity: [0.3, 0.8, 0.3], scale: [0.95, 1.08, 0.95] }}
-                    transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
-                    style={{
-                        position: 'absolute',
-                        inset: -4,
-                        borderRadius: '8px',
-                        background: `radial-gradient(circle, ${ACCENT_SOFT} 0%, transparent 70%)`,
-                        filter: 'blur(4px)',
-                        pointerEvents: 'none',
-                    }}
-                />
-                <img
-                    src={edenLogo}
-                    alt="Eden Emblem"
-                    style={{
-                        width: 28,
-                        height: 28,
-                        borderRadius: 6,
-                        position: 'relative',
-                        zIndex: 1,
-                        filter: 'drop-shadow(0 0 6px rgba(74,184,232,0.45))',
-                    }}
-                />
-            </motion.button>
 
             {/* Nav icons with liquid sliding active-pill */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', flex: 1, position: 'relative' }}>
