@@ -1380,7 +1380,7 @@ export default function ReportDashboard({ onReset }) {
             INTELLIGENCE REPORT · #{jobData?.id ?? jobId}
           </span>
         </div>
-        <ExportMenu jobId={jobData?.id ?? jobId} jobData={jobData} />
+        <ExportMenu jobId={jobData?.id ?? jobId} jobData={mergedData} />
       </div>
 
       {/* ── Bento Grid matching Fig. 2 ── */}

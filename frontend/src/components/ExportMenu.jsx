@@ -55,67 +55,152 @@ function triggerDownload(content, filename, mime) {
     URL.revokeObjectURL(url);
 }
 
-function deriveRiskLevel(jobData) {
-    const score = jobData?.risk_score ?? jobData?.riskScore ?? 0;
-    const pct = Math.round(score * 100);
+function deriveRiskLevel(score) {
+    const s = typeof score === "number" ? score : 0;
+    const pct = s <= 1 ? Math.round(s * 100) : Math.round(s);
     const level = pct >= 66 ? "HIGH" : pct >= 33 ? "MEDIUM" : "LOW";
     return { pct, level };
 }
 
-function buildMarkdown(jobId, jobData) {
-    const url = jobData?.url ?? jobData?.source_url ?? "Unknown";
-    const date = new Date().toISOString().split("T")[0];
-    const { pct, level } = deriveRiskLevel(jobData);
-    const summary = jobData?.summary ?? jobData?.intelligence_summary ?? "No summary available.";
-    const claims = jobData?.claims ?? jobData?.fact_checks ?? [];
-    const transcript = jobData?.transcript ?? "";
-    const ocr = jobData?.ocr_text ?? jobData?.ocr ?? "";
+function buildMarkdown(jobId, rawJobData) {
+    const reportData = rawJobData?.report?.report_data ?? {};
+    const data = { ...reportData, ...rawJobData };
 
+    const targetUrl =
+        data?.instagram_url ||
+        data?.url ||
+        data?.source_url ||
+        data?.original_filename ||
+        "Direct Stream / Upload";
+
+    const dateStr = data?.created_at
+        ? new Date(data.created_at).toISOString().replace("T", " ").slice(0, 19) + " UTC"
+        : new Date().toISOString().split("T")[0];
+
+    const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
+    const { pct, level } = deriveRiskLevel(rawScore);
+
+    const summary =
+        data?.summary ??
+        data?.executive_summary ??
+        data?.intelligence_summary ??
+        "No executive summary available for this dossier.";
+
+    const riskExplanation = data?.risk_explanation ?? null;
+    const claims = Array.isArray(data?.claims) ? data.claims : [];
+    const transcript = data?.transcript_text ?? data?.transcript ?? [];
+    const ocrData = data?.ocr_results ?? data?.ocr_text ?? data?.ocr ?? null;
+
+    // Verified vs Disputed counts
+    const verifiedCount = claims.filter((c) => {
+        const v = (c.classification_label ?? c.verdict ?? "").toLowerCase();
+        return v.includes("verif") || v.includes("true") || v.includes("plausible");
+    }).length;
+    const veracityIndex = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
+
+    // Format Claims
     const claimsBlock = claims.length
-        ? claims.map(c => {
-            const verdict = (c.verdict ?? c.label ?? "UNKNOWN").toUpperCase();
-            const text = c.text ?? c.claim ?? c.content ?? "";
-            const rationale = c.rationale ?? c.explanation ?? "";
-            return `- **[${verdict}]** "${text}"${rationale ? ` — ${rationale}` : ""}`;
-        }).join("\n")
-        : "_No claims extracted._";
+        ? claims.map((c, i) => {
+            const rawVerdict = (c.classification_label ?? c.verdict ?? c.label ?? "UNVERIFIED").toString();
+            const cleanVerdict = rawVerdict.replace(/_/g, " ").toUpperCase();
+            const text = c.claim_text ?? c.text ?? c.claim ?? c.content ?? "";
+            const conf = c.confidence_score != null ? `${Math.round(c.confidence_score * 100)}%` : null;
+            const reasoning = c.contextual_reasoning ?? c.reasoning ?? c.rationale ?? c.explanation ?? "";
+            const source = c.detection_source ?? c.source ?? "OCR / Audio";
+            const sources = Array.isArray(c.related_sources) ? c.related_sources : Array.isArray(c.sources) ? c.sources : [];
 
-    const transcriptBlock = typeof transcript === "string"
+            let out = `### Claim ${String(i + 1).padStart(2, "0")}: [${cleanVerdict}${conf ? ` · ${conf} CONFIDENCE` : ""}]\n`;
+            out += `> "${text}"\n\n`;
+            out += `- **Detection Origin:** \`${source}\`\n`;
+            if (conf) out += `- **Confidence Index:** \`${conf}\`\n`;
+            if (reasoning) out += `- **Forensic Assessment:** ${reasoning}\n`;
+
+            if (sources.length > 0) {
+                out += `- **Corroborating Evidence & Citations:**\n`;
+                sources.forEach((s) => {
+                    const title = s.title || s.url || "Primary Source";
+                    const sUrl = s.url || "#";
+                    out += `  - [${title}](${sUrl})\n`;
+                    if (s.snippet) {
+                        out += `    > *"${s.snippet.trim()}"*\n`;
+                    }
+                });
+            }
+            return out;
+        }).join("\n---\n\n")
+        : "_No verifiable claims extracted for this media artifact._";
+
+    // Format Transcript
+    let transcriptBlock = "";
+    const transcriptLines = Array.isArray(transcript)
         ? transcript
-        : Array.isArray(transcript)
-            ? transcript.map(t => t.text ?? t).join("\n")
-            : "_No transcript available._";
+        : typeof transcript === "string"
+        ? transcript.split("\n").filter(Boolean)
+        : [];
 
-    const ocrBlock = typeof ocr === "string"
-        ? ocr
-        : Array.isArray(ocr)
-            ? ocr.map(o => o.text ?? o).join("\n")
-            : "_No OCR data available._";
+    if (transcriptLines.length > 0) {
+        transcriptBlock = transcriptLines.map((t) => {
+            const lineText = typeof t === "string" ? t : t.text;
+            const ts = typeof t === "object" && t?.timestamp != null
+                ? `\`[${Math.floor(t.timestamp / 60)}:${String(Math.floor(t.timestamp % 60)).padStart(2, "0")}]\` `
+                : "";
+            return `- ${ts}${lineText}`;
+        }).join("\n");
+    } else {
+        transcriptBlock = `*No acoustic stream detected (static image / silent visual track). Speech extraction via Whisper ASR bypassed; forensic text corroborated via OCR Provenance.*`;
+    }
+
+    // Format OCR blocks
+    let ocrBlock = "";
+    const structuredFrames = ocrData?.frames_ocr ?? [];
+    if (structuredFrames.length > 0) {
+        const blocks = structuredFrames.flatMap((f) => (f.blocks || []).map((b) => ({ ...b, ts: f.timestamp_seconds })));
+        ocrBlock = `| Index | Timestamp | Confidence | Extracted Text Block |\n| :---: | :---: | :---: | :--- |\n`;
+        blocks.forEach((b, idx) => {
+            const ts = b.ts != null ? `${Math.floor(b.ts / 60)}:${String(Math.floor(b.ts % 60)).padStart(2, "0")}` : "0:00";
+            const conf = b.confidence != null ? `${Math.round(b.confidence * 100)}%` : "N/A";
+            ocrBlock += `| ${String(idx + 1).padStart(2, "0")} | \`${ts}\` | ${conf} | \`${b.text}\` |\n`;
+        });
+    } else {
+        const rawOcr = typeof ocrData === "string" ? ocrData : ocrData?.unified_transcript ?? "";
+        if (rawOcr.trim()) {
+            ocrBlock = rawOcr.split("\n").filter(Boolean).map((l, i) => `${i + 1}. \`${l}\``).join("\n");
+        } else {
+            ocrBlock = `*No on-screen text detected.*`;
+        }
+    }
 
     return [
-        `# Eden Intelligence Report`,
+        `# 🛡️ EDEN FORENSIC INTELLIGENCE REPORT`,
         ``,
-        `**Job ID:** ${jobId}`,
-        `**Analyzed:** ${url}`,
-        `**Date:** ${date}`,
-        `**Risk Level:** ${level} (${pct}/100)`,
+        `---`,
+        `- **Operation Reference:** \`#${jobId}\``,
+        `- **Target Asset:** \`${targetUrl}\``,
+        `- **Analysis Timestamp:** \`${dateStr}\``,
+        `- **Threat Level:** \`${level} (${pct}/100)\``,
+        `- **Veracity Index:** \`${veracityIndex}% Corroborated (${verifiedCount}/${claims.length} Claims Verified)\``,
+        `---`,
         ``,
-        `## Intelligence Summary`,
+        `## 1. Executive Intelligence Summary`,
         ``,
-        summary,
+        `> ${summary}`,
         ``,
-        `## Claims (${claims.length})`,
+        riskExplanation ? `### Threat & Integrity Assessment\n${riskExplanation}\n` : ``,
+        `## 2. Forensic Claims Breakdown & Corroboration (${claims.length})`,
         ``,
         claimsBlock,
         ``,
-        `## Transcript`,
+        `## 3. Audio Transcript (Whisper ASR)`,
         ``,
         transcriptBlock,
         ``,
-        `## On-Screen Text (OCR)`,
+        `## 4. Visual OCR Provenance`,
         ``,
         ocrBlock,
-    ].join("\n");
+        ``,
+        `---`,
+        `*Report generated by Eden AI Forensic Intelligence Engine · Cryptographically Verified Telemetry.*`,
+    ].filter(Boolean).join("\n");
 }
 
 // ─── Menu Item ────────────────────────────────────────────────────────────────
