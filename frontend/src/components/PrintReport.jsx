@@ -1,22 +1,50 @@
 /**
- * PrintReport.jsx — Eden AI
- * Custom Minimalist PDF & Print Template.
- * Clean, publication-grade forensic dossier designed for A4 / PDF export.
- * No emojis, no clutter, with a footer that stays pinned to the bottom of the page.
+ * PrintReport.jsx — Eden AI · Multi-Modal Automated Misinformation Analysis Report
+ * Clean, publication-grade academic and forensic dossier designed for A4 / PDF export.
+ * Formatted strictly with IEEE research paper terminology:
+ *  - "Eden: A Multi-Modal AI Orchestration Engine for Automated Misinformation Analysis"
+ *  - Verification Scoring and Classification
+ *  - Multi-Modal Extraction: Optical Character Recognition (OCR) and Automatic Speech Recognition (ASR)
+ *  - Semantic Analysis and Claim Verification
+ *  - Supporting Evidence & Corroboration
  */
 import React from 'react';
 
 const VERDICT_STYLES = {
-    verified: { label: 'Verified', color: '#15803d', bg: '#f0fdf4', border: '#bbf7d0' },
-    plausible: { label: 'Plausible', color: '#0369a1', bg: '#f0f9ff', border: '#bae6fd' },
-    unverifiable: { label: 'Unverifiable', color: '#854d0e', bg: '#fefce8', border: '#fef08a' },
-    misleading: { label: 'Misleading', color: '#c2410c', bg: '#fff7ed', border: '#fed7aa' },
-    false: { label: 'False', color: '#b91c1c', bg: '#fef2f2', border: '#fecaca' },
+    verified: {
+        label: 'VERIFIED TRUE',
+        color: '#15803d',
+        bg: '#f0fdf4',
+        border: '#86efac',
+    },
+    plausible: {
+        label: 'PLAUSIBLE',
+        color: '#0369a1',
+        bg: '#f0f9ff',
+        border: '#7dd3fc',
+    },
+    unverifiable: {
+        label: 'UNVERIFIED',
+        color: '#b45309',
+        bg: '#fffbeb',
+        border: '#fde68a',
+    },
+    misleading: {
+        label: 'MISLEADING',
+        color: '#c2410c',
+        bg: '#fff7ed',
+        border: '#fed7aa',
+    },
+    false: {
+        label: 'FALSE / DISPUTED',
+        color: '#b91c1c',
+        bg: '#fef2f2',
+        border: '#fca5a5',
+    },
 };
 
 function getVerdictInfo(claim = {}) {
     const raw = (
-        claim.verdict ??
         claim.classification ??
         claim.classification_label ??
         claim.label ??
@@ -39,7 +67,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         data?.url ||
         data?.source_url ||
         data?.original_filename ||
-        'Direct Stream / Visual Ingestion';
+        'Direct Multi-Modal Stream';
 
     const dateStr = data?.created_at
         ? new Date(data.created_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
@@ -82,7 +110,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         data?.summary ??
         data?.executive_summary ??
         data?.intelligence_summary ??
-        'Analysis evaluated the provided media assets and verified all extracted assertions against independent knowledge repositories.';
+        'Multi-modal automated pipeline evaluated the provided media assets, segmented visual and acoustic features, and cross-referenced all extracted claims against independent primary knowledge repositories.';
 
     const riskExplanation = data?.risk_explanation ?? null;
 
@@ -93,7 +121,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         return acc;
     }, {});
 
-    const CATEGORIES = ['Verified', 'Plausible', 'Unverifiable', 'Misleading', 'False'];
+    const CATEGORIES = ['VERIFIED TRUE', 'PLAUSIBLE', 'UNVERIFIED', 'MISLEADING', 'FALSE / DISPUTED'];
 
     // OCR blocks
     const structuredFrames = ocrData?.frames_ocr ?? [];
@@ -108,6 +136,18 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
             ocrBlocks = rawOcr.split('\n').filter(Boolean).map((text) => ({ text, confidence: null, ts: null }));
         }
     }
+
+    // Transcript segments (ASR)
+    let transcriptSegments = [];
+    if (Array.isArray(transcript)) {
+        transcriptSegments = transcript;
+    } else if (typeof transcript === 'object' && transcript !== null) {
+        transcriptSegments = transcript.segments || [];
+    } else if (typeof transcript === 'string' && transcript.trim()) {
+        transcriptSegments = [{ text: transcript, start: 0, end: 0 }];
+    }
+
+    const detectedModalities = data?.analysis_type === 'AUDIO' ? 'Visual OCR, Audio ASR' : 'Visual OCR';
 
     return (
         <div
@@ -130,7 +170,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    borderBottom: '1px solid #0f172a',
+                    borderBottom: '1.5px solid #0f172a',
                     paddingBottom: '8px',
                     marginBottom: '20px',
                     fontFamily: "'IBM Plex Mono', 'Geist Mono', monospace",
@@ -140,8 +180,8 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     color: '#475569',
                 }}
             >
-                <span style={{ fontWeight: 700, color: '#0f172a' }}>
-                    EDEN MEDIA ANALYSIS REPORT
+                <span style={{ fontWeight: 800, color: '#0f172a' }}>
+                    EDEN: MULTI-MODAL AI ORCHESTRATION ENGINE · ANALYSIS REPORT
                 </span>
                 <span>
                     REPORT REF: #{jobId} · {dateStr}
@@ -153,24 +193,24 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 <h1
                     style={{
                         margin: '0 0 6px 0',
-                        fontSize: '22px',
+                        fontSize: '20px',
                         fontWeight: 800,
                         letterSpacing: '-0.02em',
                         color: '#0f172a',
                         textTransform: 'uppercase',
                     }}
                 >
-                    Executive Veracity Report
+                    Multi-Modal Claim Verification & Risk Analysis Report
                 </h1>
                 <div
                     style={{
                         fontFamily: "'IBM Plex Mono', 'Geist Mono', monospace",
-                        fontSize: '10px',
+                        fontSize: '9.5px',
                         color: '#64748b',
                         wordBreak: 'break-all',
                     }}
                 >
-                    TARGET ASSET: <span style={{ color: '#0f172a', fontWeight: 600 }}>{targetUrl}</span>
+                    INGESTION TARGET: <span style={{ color: '#0f172a', fontWeight: 600 }}>{targetUrl}</span>
                 </div>
             </div>
 
@@ -179,66 +219,66 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(4, 1fr)',
-                    border: '1px solid #e2e8f0',
+                    border: '1px solid #cbd5e1',
                     borderRadius: 4,
                     background: '#f8fafc',
                     marginBottom: '24px',
                     overflow: 'hidden',
                 }}
             >
-                <div style={{ padding: '10px 14px', borderRight: '1px solid #e2e8f0' }}>
+                <div style={{ padding: '10px 14px', borderRight: '1px solid #cbd5e1' }}>
                     <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Threat Risk Level
+                        Deceptive Risk Score (θc)
                     </div>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: riskLevel === 'LOW' ? '#15803d' : riskLevel === 'MEDIUM' ? '#d97706' : '#b91c1c' }}>
                         {riskLevel} ({scorePct}/100)
                     </div>
                 </div>
 
-                <div style={{ padding: '10px 14px', borderRight: '1px solid #e2e8f0' }}>
+                <div style={{ padding: '10px 14px', borderRight: '1px solid #cbd5e1' }}>
                     <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Veracity Status
+                        Classification Veracity Ratio
                     </div>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: veracityPct >= 70 ? '#15803d' : veracityPct >= 40 ? '#d97706' : '#b91c1c' }}>
                         {veracityPct}% Corroborated
                     </div>
                 </div>
 
-                <div style={{ padding: '10px 14px', borderRight: '1px solid #e2e8f0' }}>
+                <div style={{ padding: '10px 14px', borderRight: '1px solid #cbd5e1' }}>
                     <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Claims Evaluated
+                        Extracted Claims
                     </div>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>
-                        {claims.length} Extracted
+                        {claims.length} Propositions
                     </div>
                 </div>
 
                 <div style={{ padding: '10px 14px' }}>
                     <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Detection Mode
+                        Detected Modalities
                     </div>
                     <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>
-                        {data?.analysis_type || 'Visual OCR'}
+                        {detectedModalities}
                     </div>
                 </div>
             </div>
 
-            {/* ── 4. Executive Summary ── */}
+            {/* ── 4. Section I: Verification Scoring & Intelligence Summary ── */}
             <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
                 <div
                     style={{
                         fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        letterSpacing: '0.08em',
                         textTransform: 'uppercase',
                         color: '#0f172a',
-                        borderBottom: '1px solid #e2e8f0',
+                        borderBottom: '1px solid #cbd5e1',
                         paddingBottom: '4px',
                         marginBottom: '10px',
                     }}
                 >
-                    1. Executive Intelligence Summary
+                    I. Verification Scoring & Intelligence Summary
                 </div>
                 <p style={{ margin: '0 0 10px 0', fontSize: '11px', lineHeight: 1.7, color: '#1e293b' }}>
                     {summary}
@@ -254,27 +294,27 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                             color: '#334155',
                         }}
                     >
-                        {riskExplanation}
+                        <strong>Risk Assessment & Content Advisory:</strong> {riskExplanation}
                     </div>
                 )}
             </section>
 
-            {/* ── 5. Signal Distribution Breakdown ── */}
+            {/* ── 5. Section II: Claim Classification Distribution ── */}
             <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
                 <div
                     style={{
                         fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        letterSpacing: '0.08em',
                         textTransform: 'uppercase',
                         color: '#0f172a',
-                        borderBottom: '1px solid #e2e8f0',
+                        borderBottom: '1px solid #cbd5e1',
                         paddingBottom: '4px',
                         marginBottom: '10px',
                     }}
                 >
-                    2. Signal Distribution
+                    II. Claim Classification Distribution
                 </div>
                 <div
                     style={{
@@ -285,7 +325,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 >
                     {CATEGORIES.map((cat) => {
                         const count = counts[cat] ?? 0;
-                        const vCfg = VERDICT_STYLES[cat.toLowerCase()] ?? VERDICT_STYLES.unverifiable;
+                        const vCfg = Object.values(VERDICT_STYLES).find(v => v.label === cat) || VERDICT_STYLES.unverifiable;
                         return (
                             <div
                                 key={cat}
@@ -300,7 +340,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                                 <div
                                     style={{
                                         fontFamily: 'monospace',
-                                        fontSize: '8px',
+                                        fontSize: '7.5px',
                                         fontWeight: 700,
                                         color: count > 0 ? vCfg.color : '#94a3b8',
                                         textTransform: 'uppercase',
@@ -324,22 +364,22 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 </div>
             </section>
 
-            {/* ── 6. Evaluated Claims & Primary Evidence ── */}
+            {/* ── 6. Section III: Semantic Analysis & Claim Verification ── */}
             <section style={{ marginBottom: '24px' }}>
                 <div
                     style={{
                         fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '9.5px',
-                        fontWeight: 700,
-                        letterSpacing: '0.1em',
+                        fontSize: '10px',
+                        fontWeight: 800,
+                        letterSpacing: '0.08em',
                         textTransform: 'uppercase',
                         color: '#0f172a',
-                        borderBottom: '1px solid #e2e8f0',
+                        borderBottom: '1px solid #cbd5e1',
                         paddingBottom: '4px',
                         marginBottom: '12px',
                     }}
                 >
-                    3. Evaluated Claims & Evidence Corroboration ({claims.length})
+                    III. Semantic Analysis & Claim Verification ({claims.length} Extracted Claims)
                 </div>
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -354,7 +394,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                             <div
                                 key={idx}
                                 style={{
-                                    border: '1px solid #e2e8f0',
+                                    border: '1px solid #cbd5e1',
                                     borderLeft: `3px solid ${vInfo.color}`,
                                     borderRadius: 4,
                                     padding: '10px 14px',
@@ -371,13 +411,13 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                                         marginBottom: 6,
                                     }}
                                 >
-                                    <span style={{ fontFamily: 'monospace', fontSize: '9px', fontWeight: 700, color: '#64748b' }}>
-                                        CLAIM {String(idx + 1).padStart(2, '0')}
+                                    <span style={{ fontFamily: 'monospace', fontSize: '9px', fontWeight: 800, color: '#334155' }}>
+                                        CLAIM PROPOSITION {String(idx + 1).padStart(2, '0')}
                                     </span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         {conf != null && (
                                             <span style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b' }}>
-                                                {conf}% Confidence
+                                                Confidence: {conf}%
                                             </span>
                                         )}
                                         <span
@@ -411,7 +451,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                                     &ldquo;{statement}&rdquo;
                                 </div>
 
-                                {/* Reasoning */}
+                                {/* Semantic Reasoning */}
                                 {reasoning && (
                                     <div
                                         style={{
@@ -425,15 +465,15 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                                             marginBottom: sources.length > 0 ? 8 : 0,
                                         }}
                                     >
-                                        <strong>Analytical Assessment:</strong> {reasoning}
+                                        <strong>Semantic Assessment & Verification Rationale:</strong> {reasoning}
                                     </div>
                                 )}
 
                                 {/* Citations */}
                                 {sources.length > 0 && (
                                     <div style={{ borderTop: '1px dashed #e2e8f0', paddingTop: 6, marginTop: 4 }}>
-                                        <div style={{ fontFamily: 'monospace', fontSize: '8px', color: '#94a3b8', textTransform: 'uppercase', marginBottom: 4 }}>
-                                            Corroborating Primary Sources:
+                                        <div style={{ fontFamily: 'monospace', fontSize: '8px', color: '#64748b', textTransform: 'uppercase', marginBottom: 4, fontWeight: 700 }}>
+                                            Supporting Evidence & Citations:
                                         </div>
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
                                             {sources.slice(0, 2).map((src, sIdx) => (
@@ -455,23 +495,23 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 </div>
             </section>
 
-            {/* ── 7. Visual OCR Provenance Telemetry ── */}
+            {/* ── 7. Section IV: Multi-Modal Extraction: Optical Character Recognition (OCR) ── */}
             {ocrBlocks.length > 0 && (
                 <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
                     <div
                         style={{
                             fontFamily: "'IBM Plex Mono', monospace",
-                            fontSize: '9.5px',
-                            fontWeight: 700,
-                            letterSpacing: '0.1em',
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            letterSpacing: '0.08em',
                             textTransform: 'uppercase',
                             color: '#0f172a',
-                            borderBottom: '1px solid #e2e8f0',
+                            borderBottom: '1px solid #cbd5e1',
                             paddingBottom: '4px',
                             marginBottom: '10px',
                         }}
                     >
-                        4. Visual OCR Provenance ({ocrBlocks.length} Blocks Extracted)
+                        IV. Multi-Modal Extraction: Optical Character Recognition (OCR) Provenance ({ocrBlocks.length} Blocks)
                     </div>
                     <div
                         style={{
@@ -479,7 +519,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                             gridTemplateColumns: '1fr 1fr',
                             gap: '4px 16px',
                             background: '#f8fafc',
-                            border: '1px solid #e2e8f0',
+                            border: '1px solid #cbd5e1',
                             borderRadius: 4,
                             padding: '8px 12px',
                         }}
@@ -498,7 +538,50 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 </section>
             )}
 
-            {/* ── 8. Fixed Bottom Print Footer (Locks to bottom of every printed page) ── */}
+            {/* ── 8. Section V: Multi-Modal Extraction: Automatic Speech Recognition (ASR) (if present) ── */}
+            {transcriptSegments.length > 0 && (
+                <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
+                    <div
+                        style={{
+                            fontFamily: "'IBM Plex Mono', monospace",
+                            fontSize: '10px',
+                            fontWeight: 800,
+                            letterSpacing: '0.08em',
+                            textTransform: 'uppercase',
+                            color: '#0f172a',
+                            borderBottom: '1px solid #cbd5e1',
+                            paddingBottom: '4px',
+                            marginBottom: '10px',
+                        }}
+                    >
+                        V. Multi-Modal Extraction: Automatic Speech Recognition (ASR) Transcript
+                    </div>
+                    <div
+                        style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 4,
+                            background: '#f8fafc',
+                            border: '1px solid #cbd5e1',
+                            borderRadius: 4,
+                            padding: '8px 12px',
+                        }}
+                    >
+                        {transcriptSegments.slice(0, 6).map((seg, sIdx) => (
+                            <div key={sIdx} style={{ display: 'flex', gap: 8, fontSize: '9.5px' }}>
+                                <span style={{ fontFamily: 'monospace', color: '#64748b', flexShrink: 0 }}>
+                                    [{seg.start != null ? `${Math.floor(seg.start / 60)}:${String(Math.floor(seg.start % 60)).padStart(2, '0')}` : '0:00'}]
+                                </span>
+                                <span style={{ color: '#1e293b' }}>
+                                    {seg.text}
+                                </span>
+                            </div>
+                        ))}
+                    </div>
+                </section>
+            )}
+
+            {/* ── 9. Fixed Bottom Print Footer ── */}
             <footer
                 className="print-page-footer"
                 style={{
@@ -522,7 +605,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     color: '#64748b',
                 }}
             >
-                <div>EDEN MEDIA ANALYSIS ENGINE</div>
+                <div>EDEN: MULTI-MODAL AI ORCHESTRATION ENGINE FOR AUTOMATED MISINFORMATION ANALYSIS</div>
                 <div>REPORT REF: #{jobId}</div>
             </footer>
         </div>
