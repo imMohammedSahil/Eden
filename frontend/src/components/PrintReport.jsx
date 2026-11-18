@@ -141,10 +141,10 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 }}
             >
                 <span style={{ fontWeight: 700, color: '#0f172a' }}>
-                    EDEN OSINT FORENSIC DOSSIER
+                    EDEN MEDIA ANALYSIS REPORT
                 </span>
                 <span>
-                    CASE REF: EDN-{jobId} · {dateStr}
+                    REPORT REF: #{jobId} · {dateStr}
                 </span>
             </div>
 
@@ -508,6 +508,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     right: 0,
                     borderTop: '1px solid #cbd5e1',
                     paddingTop: '8px',
+                    paddingBottom: '12px',
                     paddingLeft: '32px',
                     paddingRight: '32px',
                     background: '#ffffff',
@@ -521,9 +522,8 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                     color: '#64748b',
                 }}
             >
-                <div>EDEN FORENSIC INTELLIGENCE ENGINE · SYSTEM CONFIDENTIAL</div>
-                <div>CASE REF: EDN-{jobId}</div>
-                <div style={{ fontWeight: 700, color: '#0f172a' }}>CRYPTOGRAPHICALLY VERIFIED</div>
+                <div>EDEN MEDIA ANALYSIS ENGINE</div>
+                <div>REPORT REF: #{jobId}</div>
             </footer>
         </div>
     );
