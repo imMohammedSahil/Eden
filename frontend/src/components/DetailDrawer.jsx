@@ -1,93 +1,60 @@
 /**
- * DetailDrawer.jsx — Eden AI · Forensic Claim Investigation Dossier
- * Ground-up revamp matching the Electric Cyan & Deep Obsidian OSINT cyber-intelligence aesthetic.
- * Features:
- *  - Interactive Claim Stepper (< PREV / NEXT >) with keyboard arrow navigation (← / →)
- *  - Classification Banner & Reference Telemetry (#CLM-XX)
- *  - High-impact Verdict Hero Deck with radar pulse and source tags
- *  - Asserted Claim Card with corner reticles and quick-copy
- *  - Dual Confidence Telemetry & OSINT Search Query badge
- *  - Deep Analytical Assessment & Forensic Rationale breakdown
- *  - Corroborating Primary Evidence cards with domain badges and snippets
- *  - Cross-Modal Grounding Provenance (Visual OCR & Acoustic Speech)
- *  - Export / Copy Full Dossier to Markdown
+ * DetailDrawer.jsx — Eden AI · Claim Verification Dossier
+ * Styled with Electric Cyan & Deep Obsidian cyber-intelligence aesthetic
+ * Aligned with IEEE research paper terminologies:
+ *  - Semantic Analysis and Claim Verification
+ *  - Verification Scoring and Classification
+ *  - Multi-Modal Extraction (Optical Character Recognition / Automatic Speech Recognition)
+ *  - Supporting Evidence & Corroboration
  */
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
-  ShieldCheck,
-  ShieldAlert,
-  AlertTriangle,
-  HelpCircle,
   X,
   ExternalLink,
-  FileText,
-  Eye,
-  Clock,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   Copy,
   Check,
-  Search,
   Share2,
-  Terminal,
-  Cpu,
-  Bookmark,
-  CheckCircle2,
 } from 'lucide-react';
 
 const VERDICT_CONFIG = {
   verified: {
     label: 'VERIFIED TRUE',
-    sublabel: 'Corroborated by Primary OSINT Evidence',
+    sublabel: 'Corroborated by Supporting Evidence',
     color: '#3cb878',
-    bg: 'rgba(60, 184, 120, 0.08)',
-    border: 'rgba(60, 184, 120, 0.38)',
-    glow: 'rgba(60, 184, 120, 0.28)',
-    badgeBg: 'rgba(60, 184, 120, 0.16)',
-    Icon: ShieldCheck,
+    bg: '#0d3860',
+    border: '#4ab8e8',
   },
   plausible: {
     label: 'PLAUSIBLE',
     sublabel: 'Consistent with Domain Precedents',
     color: '#4ab8e8',
-    bg: 'rgba(74, 184, 232, 0.08)',
-    border: 'rgba(74, 184, 232, 0.38)',
-    glow: 'rgba(74, 184, 232, 0.28)',
-    badgeBg: 'rgba(74, 184, 232, 0.16)',
-    Icon: HelpCircle,
+    bg: '#0d3860',
+    border: '#4ab8e8',
   },
   unverified: {
     label: 'UNVERIFIED',
-    sublabel: 'Insufficient Public Primary Registry Grounding',
+    sublabel: 'Insufficient Public Primary Grounding',
     color: '#e8c84a',
-    bg: 'rgba(232, 200, 74, 0.08)',
-    border: 'rgba(232, 200, 74, 0.38)',
-    glow: 'rgba(232, 200, 74, 0.28)',
-    badgeBg: 'rgba(232, 200, 74, 0.16)',
-    Icon: HelpCircle,
+    bg: '#0d3860',
+    border: '#4ab8e8',
   },
   misleading: {
     label: 'MISLEADING',
     sublabel: 'Selective Context or Distorted Evidence',
     color: '#ff8c00',
-    bg: 'rgba(255, 140, 0, 0.08)',
-    border: 'rgba(255, 140, 0, 0.38)',
-    glow: 'rgba(255, 140, 0, 0.28)',
-    badgeBg: 'rgba(255, 140, 0, 0.16)',
-    Icon: AlertTriangle,
+    bg: '#0d3860',
+    border: '#4ab8e8',
   },
   false: {
     label: 'FALSE / DISPUTED',
     sublabel: 'Directly Contradicted by Factual Registries',
     color: '#ff3b5c',
-    bg: 'rgba(255, 59, 92, 0.08)',
-    border: 'rgba(255, 59, 92, 0.38)',
-    glow: 'rgba(255, 59, 92, 0.28)',
-    badgeBg: 'rgba(255, 59, 92, 0.16)',
-    Icon: ShieldAlert,
+    bg: '#0d3860',
+    border: '#4ab8e8',
   },
 };
 
@@ -121,21 +88,18 @@ function ConfidenceMeter({ value = 0.5, color = '#4ab8e8' }) {
       }}
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Cpu size={12} style={{ color: '#4ab8e8' }} />
-          <span
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: '9.5px',
-              fontWeight: 700,
-              color: '#8faec4',
-              letterSpacing: '0.12em',
-              textTransform: 'uppercase',
-            }}
-          >
-            CONFIDENCE TELEMETRY
-          </span>
-        </div>
+        <span
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: '9.5px',
+            fontWeight: 700,
+            color: '#8faec4',
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+          }}
+        >
+          VERIFICATION CONFIDENCE SCORE
+        </span>
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
           <span
             style={{
@@ -247,7 +211,6 @@ export default function DetailDrawer({
   const rawVerdict = claim.classification_label ?? claim.verdict ?? claim.label ?? '';
   const verdictKey = normalizeVerdict(rawVerdict);
   const config = VERDICT_CONFIG[verdictKey] || VERDICT_CONFIG.unverified;
-  const VerdictIcon = config.Icon;
 
   const confidence =
     typeof claim.confidence_score === 'number'
@@ -282,15 +245,15 @@ export default function DetailDrawer({
 
   const handleCopyDossier = () => {
     const markdown = [
-      `### [EDEN OSINT FORENSIC DOSSIER — CLAIM ${claimRefId}]`,
+      `### [EDEN CLAIM VERIFICATION DOSSIER — CLAIM ${claimRefId}]`,
       `**Classification:** ${config.label} (${Math.round(confidence * 100)}% Confidence)`,
       `**Detection Modality:** ${sourceOrigin}`,
       `**Asserted Statement:** "${claimText}"`,
-      searchQuery ? `**Targeted OSINT Query:** \`${searchQuery}\`` : '',
-      rationale ? `\n**Forensic Analysis & Rationale:**\n${rationale}` : '',
-      ocrRef ? `\n**Visual OCR Grounding:**\n> ${typeof ocrRef === 'string' ? ocrRef : JSON.stringify(ocrRef)}` : '',
-      transcriptRef ? `\n**Acoustic Speech Grounding:**\n> ${typeof transcriptRef === 'string' ? transcriptRef : JSON.stringify(transcriptRef)}` : '',
-      sources.length > 0 ? `\n**Corroborating Primary Sources (${sources.length}):**\n` + sources.map((s, idx) => `${idx + 1}. [${s.title || s.url}](${s.url})${s.snippet ? ` — _"${s.snippet}"_` : ''}`).join('\n') : '',
+      searchQuery ? `**Retrieval Query:** \`${searchQuery}\`` : '',
+      rationale ? `\n**Semantic Analysis & Verification Rationale:**\n${rationale}` : '',
+      ocrRef ? `\n**Optical Character Recognition (OCR) Grounding:**\n> ${typeof ocrRef === 'string' ? ocrRef : JSON.stringify(ocrRef)}` : '',
+      transcriptRef ? `\n**Automatic Speech Recognition (ASR) Grounding:**\n> ${typeof transcriptRef === 'string' ? transcriptRef : JSON.stringify(transcriptRef)}` : '',
+      sources.length > 0 ? `\n**Supporting Evidence & Citations (${sources.length}):**\n` + sources.map((s, idx) => `${idx + 1}. [${s.title || s.url}](${s.url})${s.snippet ? ` — _"${s.snippet}"_` : ''}`).join('\n') : '',
     ].filter(Boolean).join('\n');
 
     navigator.clipboard?.writeText(markdown);
@@ -379,30 +342,20 @@ export default function DetailDrawer({
               backdropFilter: 'blur(12px)',
             }}
           >
-            {/* Top row: Security classification tag + Actions */}
+            {/* Top row: Title + Actions (No glowing dot) */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span
                   style={{
-                    display: 'inline-block',
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                    background: config.color,
-                    boxShadow: `0 0 8px ${config.color}`,
-                  }}
-                />
-                <span
-                  style={{
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '9.5px',
+                    fontSize: '10px',
                     fontWeight: 800,
                     letterSpacing: '0.14em',
                     textTransform: 'uppercase',
                     color: '#4ab8e8',
                   }}
                 >
-                  CLAIM INVESTIGATION DOSSIER
+                  CLAIM VERIFICATION DOSSIER
                 </span>
                 <span
                   style={{
@@ -477,17 +430,17 @@ export default function DetailDrawer({
               </div>
             </div>
 
-            {/* Stepper row: Claim X of Y with Prev / Next buttons */}
+            {/* Stepper row: Brightened PREV RECORD 01 / 02 NEXT */}
             {totalClaims > 1 && (
               <div
                 style={{
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
-                  padding: '4px 8px',
-                  background: 'rgba(0, 0, 0, 0.45)',
-                  border: '1px solid rgba(74, 184, 232, 0.12)',
-                  borderRadius: 4,
+                  padding: '6px 10px',
+                  background: '#092138',
+                  border: '1px solid rgba(74, 184, 232, 0.35)',
+                  borderRadius: 6,
                 }}
               >
                 <button
@@ -497,32 +450,46 @@ export default function DetailDrawer({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 4,
-                    background: 'transparent',
-                    border: 'none',
-                    color: hasPrev ? '#4ab8e8' : 'rgba(143, 174, 196, 0.3)',
+                    background: hasPrev ? 'rgba(74, 184, 232, 0.18)' : 'transparent',
+                    border: hasPrev ? '1px solid rgba(74, 184, 232, 0.45)' : '1px solid transparent',
+                    borderRadius: 4,
+                    color: hasPrev ? '#ffffff' : 'rgba(255, 255, 255, 0.25)',
                     cursor: hasPrev ? 'pointer' : 'default',
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '9.5px',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    padding: '2px 6px',
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                    padding: '3px 8px',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (hasPrev) {
+                      e.currentTarget.style.background = '#4ab8e8';
+                      e.currentTarget.style.color = '#000000';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (hasPrev) {
+                      e.currentTarget.style.background = 'rgba(74, 184, 232, 0.18)';
+                      e.currentTarget.style.color = '#ffffff';
+                    }
                   }}
                 >
-                  <ChevronLeft size={12} strokeWidth={2.5} />
+                  <ChevronLeft size={13} strokeWidth={2.8} />
                   <span>PREV</span>
                 </button>
 
                 <div
                   style={{
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    color: '#c4d8e8',
-                    letterSpacing: '0.1em',
+                    fontSize: '11px',
+                    fontWeight: 800,
+                    color: '#ffffff',
+                    letterSpacing: '0.12em',
                   }}
                 >
-                  RECORD <span style={{ color: '#4ab8e8', fontWeight: 800 }}>{claimIndexPadded}</span> /{' '}
-                  <span style={{ color: '#8faec4' }}>{totalClaimsPadded}</span>
+                  RECORD <span style={{ color: '#4ab8e8', fontWeight: 900 }}>{claimIndexPadded}</span> /{' '}
+                  <span style={{ color: '#ffffff', fontWeight: 800 }}>{totalClaimsPadded}</span>
                 </div>
 
                 <button
@@ -532,19 +499,33 @@ export default function DetailDrawer({
                     display: 'flex',
                     alignItems: 'center',
                     gap: 4,
-                    background: 'transparent',
-                    border: 'none',
-                    color: hasNext ? '#4ab8e8' : 'rgba(143, 174, 196, 0.3)',
+                    background: hasNext ? 'rgba(74, 184, 232, 0.18)' : 'transparent',
+                    border: hasNext ? '1px solid rgba(74, 184, 232, 0.45)' : '1px solid transparent',
+                    borderRadius: 4,
+                    color: hasNext ? '#ffffff' : 'rgba(255, 255, 255, 0.25)',
                     cursor: hasNext ? 'pointer' : 'default',
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '9.5px',
-                    fontWeight: 700,
-                    letterSpacing: '0.06em',
-                    padding: '2px 6px',
+                    fontSize: '10px',
+                    fontWeight: 800,
+                    letterSpacing: '0.08em',
+                    padding: '3px 8px',
+                    transition: 'all 0.15s ease',
+                  }}
+                  onMouseEnter={(e) => {
+                    if (hasNext) {
+                      e.currentTarget.style.background = '#4ab8e8';
+                      e.currentTarget.style.color = '#000000';
+                    }
+                  }}
+                  onMouseLeave={(e) => {
+                    if (hasNext) {
+                      e.currentTarget.style.background = 'rgba(74, 184, 232, 0.18)';
+                      e.currentTarget.style.color = '#ffffff';
+                    }
                   }}
                 >
                   <span>NEXT</span>
-                  <ChevronRight size={12} strokeWidth={2.5} />
+                  <ChevronRight size={13} strokeWidth={2.8} />
                 </button>
               </div>
             )}
@@ -552,155 +533,78 @@ export default function DetailDrawer({
 
           {/* ── Drawer Body ── */}
           <div style={{ padding: '18px 20px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* 1. Hero Verdict Deck */}
+            {/* 1. Verdict Deck - Filled with solid blue, no icons */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.05, duration: 0.3 }}
               style={{
                 borderRadius: 8,
-                background: config.bg,
-                border: `1.5px solid ${config.border}`,
-                boxShadow: `0 4px 20px ${config.glow}, inset 0 1px 1px rgba(255, 255, 255, 0.1)`,
+                background: '#0d3860',
+                border: '1.5px solid #4ab8e8',
+                boxShadow: '0 4px 20px rgba(74, 184, 232, 0.25)',
                 padding: '16px 18px',
                 display: 'flex',
-                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
                 gap: 10,
-                position: 'relative',
-                overflow: 'hidden',
               }}
             >
-              {/* Top Row: Icon + Verdict + Detection Mode Tag */}
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <div
-                    style={{
-                      width: 32,
-                      height: 32,
-                      borderRadius: 6,
-                      background: config.badgeBg,
-                      border: `1px solid ${config.border}`,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      boxShadow: `0 0 12px ${config.glow}`,
-                      flexShrink: 0,
-                    }}
-                  >
-                    <VerdictIcon size={18} strokeWidth={2.4} style={{ color: config.color }} />
-                  </div>
-                  <div>
-                    <div
-                      style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '13px',
-                        fontWeight: 900,
-                        letterSpacing: '0.12em',
-                        color: config.color,
-                        textTransform: 'uppercase',
-                        textShadow: `0 0 10px ${config.color}66`,
-                      }}
-                    >
-                      {config.label}
-                    </div>
-                    <div
-                      style={{
-                        fontSize: '10.5px',
-                        color: '#8faec4',
-                        fontWeight: 500,
-                        marginTop: 1,
-                      }}
-                    >
-                      {config.sublabel}
-                    </div>
-                  </div>
-                </div>
-
+              <div>
                 <div
                   style={{
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '9px',
-                    fontWeight: 700,
-                    color: '#c4d8e8',
-                    background: 'rgba(0, 0, 0, 0.55)',
-                    padding: '3px 8px',
-                    borderRadius: 4,
-                    border: '1px solid rgba(74, 184, 232, 0.25)',
-                    letterSpacing: '0.06em',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 5,
+                    fontSize: '14px',
+                    fontWeight: 900,
+                    letterSpacing: '0.12em',
+                    color: '#ffffff',
+                    textTransform: 'uppercase',
                   }}
                 >
-                  <Eye size={10} style={{ color: '#4ab8e8' }} />
-                  <span>ORIGIN: {sourceOrigin.toUpperCase()}</span>
+                  {config.label}
                 </div>
+                <div
+                  style={{
+                    fontSize: '11px',
+                    color: '#b0d6f5',
+                    fontWeight: 500,
+                    marginTop: 3,
+                  }}
+                >
+                  {config.sublabel}
+                </div>
+              </div>
+
+              <div
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: '9.5px',
+                  fontWeight: 800,
+                  color: '#ffffff',
+                  background: 'rgba(0, 0, 0, 0.45)',
+                  padding: '4px 10px',
+                  borderRadius: 4,
+                  border: '1px solid rgba(74, 184, 232, 0.35)',
+                  letterSpacing: '0.06em',
+                }}
+              >
+                ORIGIN: {sourceOrigin.toUpperCase()}
               </div>
             </motion.div>
 
-            {/* 2. Asserted Claim Card with Corner Reticles */}
+            {/* 2. Extracted Claim Statement Card (No corner reticles, no //) */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.1, duration: 0.3 }}
               style={{
-                position: 'relative',
                 background: 'rgba(0, 0, 0, 0.65)',
                 border: '1px solid rgba(74, 184, 232, 0.22)',
                 borderRadius: 8,
                 padding: '16px 18px',
               }}
             >
-              {/* Corner reticles for high-tech OSINT dossier look */}
-              <div
-                style={{
-                  position: 'absolute',
-                  top: -1,
-                  left: -1,
-                  width: 8,
-                  height: 8,
-                  borderTop: `2px solid ${config.color}`,
-                  borderLeft: `2px solid ${config.color}`,
-                  borderRadius: '4px 0 0 0',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  top: -1,
-                  right: -1,
-                  width: 8,
-                  height: 8,
-                  borderTop: `2px solid ${config.color}`,
-                  borderRight: `2px solid ${config.color}`,
-                  borderRadius: '0 4px 0 0',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: -1,
-                  left: -1,
-                  width: 8,
-                  height: 8,
-                  borderBottom: `2px solid ${config.color}`,
-                  borderLeft: `2px solid ${config.color}`,
-                  borderRadius: '0 0 0 4px',
-                }}
-              />
-              <div
-                style={{
-                  position: 'absolute',
-                  bottom: -1,
-                  right: -1,
-                  width: 8,
-                  height: 8,
-                  borderBottom: `2px solid ${config.color}`,
-                  borderRight: `2px solid ${config.color}`,
-                  borderRadius: '0 0 4px 0',
-                }}
-              />
-
               <div
                 style={{
                   display: 'flex',
@@ -712,14 +616,14 @@ export default function DetailDrawer({
                 <span
                   style={{
                     fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '9px',
+                    fontSize: '9.5px',
                     fontWeight: 700,
-                    letterSpacing: '0.14em',
+                    letterSpacing: '0.12em',
                     color: '#8faec4',
                     textTransform: 'uppercase',
                   }}
                 >
-                  // ASSERTED FORENSIC PROPOSITION
+                  EXTRACTED CLAIM STATEMENT
                 </span>
 
                 <button
@@ -772,11 +676,11 @@ export default function DetailDrawer({
               >
                 <span>WORDS: {claimText.split(/\s+/).filter(Boolean).length}</span>
                 <span>•</span>
-                <span>TIER: MULTI-MODAL EXTRACTION</span>
+                <span>MODALITY: MULTI-MODAL EXTRACTION</span>
               </div>
             </motion.div>
 
-            {/* 3. Confidence Telemetry */}
+            {/* 3. Verification Confidence Score (No icon) */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -785,7 +689,7 @@ export default function DetailDrawer({
               <ConfidenceMeter value={confidence} color={config.color} />
             </motion.div>
 
-            {/* 4. Targeted OSINT Query (if present) */}
+            {/* 4. Cross-Reference Retrieval Query (if present) */}
             {searchQuery && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
@@ -795,13 +699,12 @@ export default function DetailDrawer({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 8,
-                  padding: '8px 12px',
-                  background: 'rgba(74, 184, 232, 0.04)',
+                  padding: '9px 14px',
+                  background: 'rgba(74, 184, 232, 0.05)',
                   border: '1px solid rgba(74, 184, 232, 0.2)',
                   borderRadius: 6,
                 }}
               >
-                <Search size={12} strokeWidth={2.4} style={{ color: '#4ab8e8', flexShrink: 0 }} />
                 <div style={{ display: 'flex', alignItems: 'baseline', gap: 6, overflow: 'hidden' }}>
                   <span
                     style={{
@@ -814,7 +717,7 @@ export default function DetailDrawer({
                       flexShrink: 0,
                     }}
                   >
-                    OSINT QUERY:
+                    RETRIEVAL QUERY:
                   </span>
                   <span
                     style={{
@@ -833,7 +736,7 @@ export default function DetailDrawer({
               </motion.div>
             )}
 
-            {/* 5. Forensic Analysis & Rationale */}
+            {/* 5. Semantic Analysis & Verification Rationale (No icon) */}
             {rationale && (
               <motion.div
                 initial={{ opacity: 0, y: 8 }}
@@ -851,9 +754,6 @@ export default function DetailDrawer({
               >
                 <div
                   style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 6,
                     fontFamily: "'IBM Plex Mono', monospace",
                     fontSize: '9.5px',
                     fontWeight: 700,
@@ -862,8 +762,7 @@ export default function DetailDrawer({
                     textTransform: 'uppercase',
                   }}
                 >
-                  <Sparkles size={12} strokeWidth={2.4} style={{ color: '#4ab8e8' }} />
-                  <span>ASSESSMENT & FORENSIC RATIONALE</span>
+                  SEMANTIC ANALYSIS & VERIFICATION RATIONALE
                 </div>
                 <p
                   style={{
@@ -880,44 +779,25 @@ export default function DetailDrawer({
               </motion.div>
             )}
 
-            {/* 6. Corroborating Primary Sources */}
+            {/* 6. Supporting Evidence & Citations (No OSINT verified citations badge) */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.25, duration: 0.3 }}
               style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
             >
-              <div
+              <span
                 style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: '9.5px',
+                  fontWeight: 700,
+                  letterSpacing: '0.12em',
+                  color: '#8faec4',
+                  textTransform: 'uppercase',
                 }}
               >
-                <span
-                  style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '9.5px',
-                    fontWeight: 700,
-                    letterSpacing: '0.12em',
-                    color: '#8faec4',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  CORROBORATING PRIMARY EVIDENCE ({sources.length})
-                </span>
-                {sources.length > 0 && (
-                  <span
-                    style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: '8.5px',
-                      color: '#4ab8e8',
-                    }}
-                  >
-                    OSINT VERIFIED CITATIONS
-                  </span>
-                )}
-              </div>
+                SUPPORTING EVIDENCE & CITATIONS ({sources.length})
+              </span>
 
               {sources.length === 0 ? (
                 <div
@@ -932,7 +812,7 @@ export default function DetailDrawer({
                     lineHeight: 1.6,
                   }}
                 >
-                  No external corroborating evidence registered. The claim assertion cannot be verified from indexed open-source web repositories.
+                  No external supporting evidence registered in public knowledge repositories. The claim requires manual primary source corroboration.
                 </div>
               ) : (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1017,7 +897,7 @@ export default function DetailDrawer({
               )}
             </motion.div>
 
-            {/* 7. Cross-Modal Grounding Provenance */}
+            {/* 7. Multi-Modal Extraction Provenance */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -1040,10 +920,10 @@ export default function DetailDrawer({
                   textTransform: 'uppercase',
                 }}
               >
-                CROSS-MODAL GROUNDING PROVENANCE
+                MULTI-MODAL EXTRACTION PROVENANCE
               </span>
 
-              {/* OCR Visual Grounding */}
+              {/* Optical Character Recognition (OCR) Grounding */}
               <div
                 style={{
                   display: 'flex',
@@ -1055,7 +935,6 @@ export default function DetailDrawer({
                   borderRadius: 6,
                 }}
               >
-                <Eye size={14} style={{ color: '#4ab8e8', marginTop: 2, flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div
                     style={{
@@ -1066,7 +945,7 @@ export default function DetailDrawer({
                       letterSpacing: '0.06em',
                     }}
                   >
-                    VISUAL OCR TYPOGRAPHY GROUNDING
+                    OPTICAL CHARACTER RECOGNITION (OCR) PROVENANCE
                   </div>
                   <div
                     style={{
@@ -1086,7 +965,7 @@ export default function DetailDrawer({
                 </div>
               </div>
 
-              {/* Speech Acoustic Grounding */}
+              {/* Automatic Speech Recognition (ASR) Grounding */}
               <div
                 style={{
                   display: 'flex',
@@ -1098,7 +977,6 @@ export default function DetailDrawer({
                   borderRadius: 6,
                 }}
               >
-                <FileText size={14} style={{ color: '#4ab8e8', marginTop: 2, flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
                   <div
                     style={{
@@ -1109,7 +987,7 @@ export default function DetailDrawer({
                       letterSpacing: '0.06em',
                     }}
                   >
-                    ACOUSTIC SPEECH CORROBORATION
+                    AUTOMATIC SPEECH RECOGNITION (ASR) PROVENANCE
                   </div>
                   <div
                     style={{
