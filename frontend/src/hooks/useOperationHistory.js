@@ -16,10 +16,9 @@ function readStorage() {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        // Automatically purge deleted/stale jobs (such as job 18 and job 20)
-        const DELETED_IDS = new Set([18, '18', 20, '20']);
+        // Only keep verified operations (#19, #21, #22) and purge everything older
         const filtered = Array.isArray(parsed)
-            ? parsed.filter((o) => !DELETED_IDS.has(o.id) && !DELETED_IDS.has(String(o.id)))
+            ? parsed.filter((o) => Number(o.id) >= 19 && o.id !== 20 && String(o.id) !== '20')
             : [];
         if (filtered.length !== parsed.length) {
             writeStorage(filtered);
@@ -60,14 +59,13 @@ export function useOperationHistory() {
             getJobs()
                 .then((backendJobs) => {
                     if (!isMounted || !Array.isArray(backendJobs)) return;
-                    const DELETED_IDS = new Set([18, '18', 20, '20']);
                     
                     setOperations((prev) => {
                         const opsMap = new Map();
 
-                        // 1. Populate from backend completed jobs with accurate calculated risk levels
+                        // 1. Populate from backend completed jobs with accurate calculated risk levels (keep #19, #21, #22 only)
                         backendJobs
-                            .filter((j) => j.status === 'COMPLETED' && !DELETED_IDS.has(j.id) && !DELETED_IDS.has(String(j.id)))
+                            .filter((j) => j.status === 'COMPLETED' && Number(j.id) >= 19 && j.id !== 20 && String(j.id) !== '20')
                             .forEach((j) => {
                                 const claims = j.claims?.length ? j.claims : (j.report?.report_data?.claims || []);
                                 const rawScore = j.report?.report_data?.overall_risk_score ?? null;
@@ -88,7 +86,7 @@ export function useOperationHistory() {
                         // 2. Preserve any local custom metadata, but ensure completed backend status ALWAYS WINS over stale 'pending'
                         prev.forEach((o) => {
                             const idStr = String(o.id);
-                            if (!DELETED_IDS.has(o.id) && !DELETED_IDS.has(idStr)) {
+                            if (Number(o.id) >= 19 && o.id !== 20 && String(o.id) !== '20') {
                                 if (opsMap.has(idStr)) {
                                     const backendOp = opsMap.get(idStr);
                                     opsMap.set(idStr, {
