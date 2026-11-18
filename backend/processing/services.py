@@ -1,7 +1,10 @@
 import os
 import json
+import logging
 from django.conf import settings
 from typing import Optional
+
+logger = logging.getLogger(__name__)
 
 class FrameExtractionException(Exception):
     pass
