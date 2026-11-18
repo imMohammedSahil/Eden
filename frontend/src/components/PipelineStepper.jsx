@@ -602,9 +602,9 @@ export default function PipelineStepper({ processingPhase, jobId, activeStageInd
           </div>
         </div>
 
-        {/* Center: Processing phase badge */}
+        {/* Processing phase badge (positioned rightwards toward the timer) */}
         {processingPhase && (
-          <div style={{ position: "relative", zIndex: 1 }}>
+          <div style={{ position: "relative", zIndex: 1, marginLeft: "auto", marginRight: 28 }}>
             <motion.div
               key={processingPhase}
               initial={{ opacity: 0, scale: 0.95 }}
