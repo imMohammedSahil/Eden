@@ -4,6 +4,7 @@
  */
 import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { calcRiskScore } from "../services/riskScoring";
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 function JsonIcon() {
@@ -88,27 +89,10 @@ function buildMarkdown(jobId, rawJobData) {
     const transcript = data?.transcript_text ?? data?.transcript ?? [];
     const ocrData = data?.ocr_results ?? data?.ocr_text ?? data?.ocr ?? null;
 
-    // Harmonize Risk Score with main dashboard formula
-    let pct = 0;
-    let level = "LOW";
-    if (claims.length > 0) {
-        const total = claims.reduce((acc, c) => {
-            const raw = (c.classification_label ?? c.verdict ?? c.label ?? "unverified").toString().toLowerCase();
-            let weight = 0.4;
-            if (raw.includes("true") || raw.includes("verified")) weight = 0.0;
-            else if (raw.includes("plausible")) weight = 0.1;
-            else if (raw.includes("mislead")) weight = 0.7;
-            else if (raw.includes("false") || raw.includes("risk")) weight = 1.0;
-            return acc + weight;
-        }, 0);
-        pct = Math.round((total / claims.length) * 100);
-        level = pct >= 65 ? "HIGH" : pct >= 35 ? "MEDIUM" : "LOW";
-    } else {
-        const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
-        const res = deriveRiskLevel(rawScore);
-        pct = res.pct;
-        level = res.level;
-    }
+    // Harmonize Risk Score with main dashboard formula exactly
+    const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? null;
+    const { score: pct, level: rawLevel } = calcRiskScore(claims, rawScore);
+    const level = rawLevel.toUpperCase();
 
     // Verified vs Disputed counts
     const verifiedCount = claims.filter((c) => {

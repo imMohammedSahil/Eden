@@ -9,6 +9,7 @@
  *  - Supporting Evidence & Corroboration
  */
 import React from 'react';
+import { calcRiskScore } from '../services/riskScoring';
 
 const VERDICT_STYLES = {
     verified: {
@@ -73,31 +74,10 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         ? new Date(data.created_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
         : new Date().toISOString().split('T')[0];
 
-    // Derive mathematically grounded risk score matching main dashboard
-    let scorePct = 0;
-    let riskLevel = 'LOW';
-    if (claims && claims.length > 0) {
-        const total = claims.reduce((acc, c) => {
-            const raw = (
-                c.classification ??
-                c.classification_label ??
-                c.label ??
-                'unverified'
-            ).toString().toLowerCase();
-            let weight = 0.4; // unverified default
-            if (raw.includes('true') || raw.includes('verified')) weight = 0.0;
-            else if (raw.includes('plausible')) weight = 0.1;
-            else if (raw.includes('mislead')) weight = 0.7;
-            else if (raw.includes('false') || raw.includes('risk')) weight = 1.0;
-            return acc + weight;
-        }, 0);
-        scorePct = Math.round((total / claims.length) * 100);
-        riskLevel = scorePct >= 65 ? 'HIGH' : scorePct >= 35 ? 'MEDIUM' : 'LOW';
-    } else {
-        const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? 0;
-        scorePct = rawScore <= 1 ? Math.round(rawScore * 100) : Math.round(rawScore);
-        riskLevel = scorePct >= 65 ? 'HIGH' : scorePct >= 35 ? 'MEDIUM' : 'LOW';
-    }
+    // Derive mathematically grounded risk score matching main dashboard exactly
+    const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? null;
+    const { score: scorePct, level } = calcRiskScore(claims, rawScore);
+    const riskLevel = level.toUpperCase();
 
     // Corroborated Veracity Percentage
     const verifiedCount = claims.filter((c) => {

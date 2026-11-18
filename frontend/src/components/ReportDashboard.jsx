@@ -27,6 +27,7 @@ import DetailDrawer from './DetailDrawer';
 import ExportMenu from './ExportMenu';
 import ProcessingTimeline from './ProcessingTimeline';
 import PrintReport from './PrintReport';
+import { calcRiskScore } from '../services/riskScoring';
 
 /* ─── Classification & Threat Metadata ────────────────────────── */
 
@@ -149,17 +150,6 @@ function getVerdict(claim = {}) {
     .toLowerCase()
     .replace(/\s+/g, '_');
   return VERDICT[raw] ?? VERDICT.unverifiable;
-}
-
-function calcRiskScore(claims = []) {
-  if (!claims.length) return { score: 0, level: 'low' };
-  const total = claims.reduce((acc, c) => {
-    const v = getVerdict(c);
-    return acc + v.weight;
-  }, 0);
-  const score = Math.round((total / claims.length) * 100);
-  const level = score >= 65 ? 'high' : score >= 35 ? 'medium' : 'low';
-  return { score, level };
 }
 
 const RISK_LEVEL_COLOR = {
