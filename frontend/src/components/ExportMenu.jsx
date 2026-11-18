@@ -9,28 +9,28 @@ import { motion, AnimatePresence } from "framer-motion";
 function JsonIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <path d="M3 2.5C2.5 2.5 2 3 2 3.5V5C2 5.5 1.5 6 1 6.5C1.5 7 2 7.5 2 8V9.5C2 10 2.5 10.5 3 10.5" stroke="rgba(232,230,224,0.35)" strokeWidth="1.1" strokeLinecap="round" />
-            <path d="M10 2.5C10.5 2.5 11 3 11 3.5V5C11 5.5 11.5 6 12 6.5C11.5 7 11 7.5 11 8V9.5C11 10 10.5 10.5 10 10.5" stroke="rgba(232,230,224,0.35)" strokeWidth="1.1" strokeLinecap="round" />
-            <circle cx="6.5" cy="6.5" r="1" fill="rgba(232,230,224,0.35)" />
+            <path d="M3 2.5C2.5 2.5 2 3 2 3.5V5C2 5.5 1.5 6 1 6.5C1.5 7 2 7.5 2 8V9.5C2 10 2.5 10.5 3 10.5" stroke="#4ab8e8" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M10 2.5C10.5 2.5 11 3 11 3.5V5C11 5.5 11.5 6 12 6.5C11.5 7 11 7.5 11 8V9.5C11 10 10.5 10.5 10 10.5" stroke="#4ab8e8" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="6.5" cy="6.5" r="1" fill="#4ab8e8" />
         </svg>
     );
 }
 function MarkdownIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <path d="M1.5 9.5V3.5H3L5 6.5L7 3.5H8.5V9.5H7V6L5 9L3 6V9.5H1.5Z" stroke="rgba(232,230,224,0.35)" strokeWidth="1" strokeLinejoin="round" fill="none" />
-            <path d="M10 7.5L11.5 9L13 7.5" stroke="rgba(232,230,224,0.35)" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M11.5 4V9" stroke="rgba(232,230,224,0.35)" strokeWidth="1" strokeLinecap="round" />
+            <path d="M1.5 9.5V3.5H3L5 6.5L7 3.5H8.5V9.5H7V6L5 9L3 6V9.5H1.5Z" stroke="#4ab8e8" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
+            <path d="M10 7.5L11.5 9L13 7.5" stroke="#4ab8e8" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M11.5 4V9" stroke="#4ab8e8" strokeWidth="1.1" strokeLinecap="round" />
         </svg>
     );
 }
 function PrintIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <rect x="2.5" y="5" width="8" height="5.5" rx="1" stroke="rgba(232,230,224,0.35)" strokeWidth="1.1" />
-            <path d="M4 5V2.5H9V5" stroke="rgba(232,230,224,0.35)" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M4.5 8.5H8.5M4.5 10H7" stroke="rgba(232,230,224,0.35)" strokeWidth="1" strokeLinecap="round" />
-            <circle cx="10" cy="6.5" r="0.6" fill="rgba(232,230,224,0.35)" />
+            <rect x="2.5" y="5" width="8" height="5.5" rx="1" stroke="#4ab8e8" strokeWidth="1.1" />
+            <path d="M4 5V2.5H9V5" stroke="#4ab8e8" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M4.5 8.5H8.5M4.5 10H7" stroke="#4ab8e8" strokeWidth="1" strokeLinecap="round" />
+            <circle cx="10" cy="6.5" r="0.6" fill="#4ab8e8" />
         </svg>
     );
 }
@@ -127,22 +127,24 @@ function MenuItem({ icon, label, onClick, confirmed }) {
                 display: "flex",
                 alignItems: "center",
                 gap: 10,
-                padding: "9px 14px",
+                padding: "8px 12px",
                 cursor: "pointer",
                 borderRadius: 5,
-                transition: "background 0.1s",
+                transition: "all 0.15s ease",
                 userSelect: "none",
+                background: "transparent",
             }}
-            onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.04)"}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(74, 184, 232, 0.12)"}
             onMouseLeave={e => e.currentTarget.style.background = "transparent"}
         >
-            <span style={{ flexShrink: 0, display: "flex", alignItems: "center", width: 13 }}>
+            <span style={{ flexShrink: 0, display: "flex", alignItems: "center", width: 14 }}>
                 {confirmed ? <CheckIcon /> : icon}
             </span>
             <span style={{
-                fontFamily: "var(--font-sans, 'Geist', sans-serif)",
-                fontSize: 12,
-                color: confirmed ? "#22C55E" : "rgba(232,230,224,0.65)",
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11,
+                fontWeight: 600,
+                color: confirmed ? "#3cb878" : "#ffffff",
                 transition: "color 0.15s",
                 flex: 1,
             }}>
@@ -217,26 +219,36 @@ export default function ExportMenu({ jobId, jobData }) {
                 style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 5,
-                    padding: "5px 10px",
-                    border: `1px solid ${isOpen ? "rgba(255,255,255,0.15)" : "rgba(255,255,255,0.08)"}`,
+                    gap: 6,
+                    padding: "6px 14px",
+                    border: `1px solid ${isOpen ? "#4ab8e8" : "rgba(74, 184, 232, 0.45)"}`,
                     borderRadius: 6,
-                    background: "transparent",
+                    background: isOpen ? "rgba(74, 184, 232, 0.12)" : "#000000",
                     cursor: "pointer",
-                    transition: "border-color 0.15s",
+                    transition: "all 0.2s ease",
+                    boxShadow: isOpen ? "0 0 12px rgba(74, 184, 232, 0.3)" : "none",
                 }}
-                onMouseEnter={e => e.currentTarget.style.borderColor = "rgba(255,255,255,0.15)"}
-                onMouseLeave={e => { if (!isOpen) e.currentTarget.style.borderColor = "rgba(255,255,255,0.08)"; }}
+                onMouseEnter={e => {
+                    e.currentTarget.style.borderColor = "#4ab8e8";
+                    e.currentTarget.style.boxShadow = "0 0 12px rgba(74, 184, 232, 0.25)";
+                }}
+                onMouseLeave={e => {
+                    if (!isOpen) {
+                        e.currentTarget.style.borderColor = "rgba(74, 184, 232, 0.45)";
+                        e.currentTarget.style.boxShadow = "none";
+                    }
+                }}
             >
                 <span style={{
-                    fontFamily: "var(--font-mono, 'Geist Mono', monospace)",
-                    fontSize: 9,
-                    letterSpacing: "0.10em",
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 10.5,
+                    fontWeight: 800,
+                    letterSpacing: "0.14em",
                     textTransform: "uppercase",
-                    color: isOpen ? "rgba(232,230,224,0.7)" : "rgba(232,230,224,0.4)",
+                    color: "#4ab8e8",
                     transition: "color 0.15s",
                 }}>
-                    Export
+                    EXPORT
                 </span>
                 <motion.span
                     animate={{ rotate: isOpen ? 180 : 0 }}
@@ -244,8 +256,9 @@ export default function ExportMenu({ jobId, jobData }) {
                     style={{
                         display: "flex",
                         alignItems: "center",
-                        color: "rgba(232,230,224,0.3)",
-                        fontSize: 9,
+                        color: "#4ab8e8",
+                        fontSize: 11,
+                        fontWeight: 800,
                         lineHeight: 1,
                     }}
                 >
@@ -266,14 +279,14 @@ export default function ExportMenu({ jobId, jobData }) {
                             position: "absolute",
                             top: "calc(100% + 6px)",
                             right: 0,
-                            minWidth: 180,
-                            background: "#111111",
-                            border: "1px solid rgba(255,255,255,0.08)",
-                            borderRadius: 8,
-                            boxShadow: "0 16px 40px rgba(0,0,0,0.5)",
+                            minWidth: 190,
+                            background: "#000000",
+                            border: "1px solid rgba(74, 184, 232, 0.35)",
+                            borderRadius: 6,
+                            boxShadow: "0 16px 40px rgba(0,0,0,0.8), 0 0 16px rgba(74,184,232,0.15)",
                             zIndex: 300,
                             overflow: "hidden",
-                            padding: "4px",
+                            padding: "5px",
                         }}
                     >
                         <MenuItem
