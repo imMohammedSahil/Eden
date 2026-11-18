@@ -533,7 +533,7 @@ export default function DetailDrawer({
 
           {/* ── Drawer Body ── */}
           <div style={{ padding: '18px 20px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-            {/* 1. Verdict Deck - Filled with solid blue, no icons */}
+            {/* 1. Verdict Deck - Filled with solid blue, borderless */}
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
@@ -541,8 +541,8 @@ export default function DetailDrawer({
               style={{
                 borderRadius: 8,
                 background: '#0d3860',
-                border: '1.5px solid #4ab8e8',
-                boxShadow: '0 4px 20px rgba(74, 184, 232, 0.25)',
+                border: 'none',
+                boxShadow: '0 4px 16px rgba(0, 0, 0, 0.4)',
                 padding: '16px 18px',
                 display: 'flex',
                 alignItems: 'center',
@@ -585,7 +585,7 @@ export default function DetailDrawer({
                   background: 'rgba(0, 0, 0, 0.45)',
                   padding: '4px 10px',
                   borderRadius: 4,
-                  border: '1px solid rgba(74, 184, 232, 0.35)',
+                  border: 'none',
                   letterSpacing: '0.06em',
                 }}
               >
