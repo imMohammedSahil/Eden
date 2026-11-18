@@ -15,6 +15,7 @@ node_modules/
 # Media
 media/
 storage/
+demo_samples/*.mp4
 
 # Logs
 *.log
