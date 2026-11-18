@@ -1318,7 +1318,8 @@ export default function ReportDashboard({ onReset }) {
   return (
     <div
       style={{
-        minHeight: '100vh',
+        minHeight: '100%',
+        width: '100%',
         background: '#000000',
         color: '#c4d8e8',
         display: 'flex',
@@ -1406,7 +1407,7 @@ export default function ReportDashboard({ onReset }) {
           gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
           gridAutoRows: 'auto',
           gap: isMobile ? '12px' : '14px',
-          padding: isMobile ? '12px 16px 28px' : '14px 24px 32px',
+          padding: isMobile ? '12px 16px 20px' : '14px 24px 20px',
           width: '100%',
           boxSizing: 'border-box',
         }}

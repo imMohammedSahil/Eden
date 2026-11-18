@@ -137,10 +137,7 @@ body {
 }
 
 .print-only-report {
-  position: absolute;
-  left: -9999px;
-  top: 0;
-  visibility: hidden;
+  display: none !important;
 }
 
 @media print {
