@@ -250,9 +250,9 @@ function StageNode({ stage, index, status, stageTime }) {
   const isPending = status === "pending";
 
   const nodeBorder = isDone ? "#3cb878" : isActive ? "#4ab8e8" : "rgba(74,184,232,0.25)";
-  const nodeBg = isDone ? "rgba(60,184,120,0.12)" : isActive ? "rgba(74,184,232,0.12)" : "#000000";
-  const textColor = isDone ? "#3cb878" : isActive ? "#ffffff" : "rgba(255,255,255,0.45)";
-  const sublabelColor = isDone ? "rgba(60,184,120,0.7)" : isActive ? "#4ab8e8" : "rgba(255,255,255,0.35)";
+  const nodeBg = isDone ? "rgba(60,184,120,0.14)" : isActive ? "rgba(74,184,232,0.12)" : "#000000";
+  const titleColor = isDone ? "#3cb878" : isActive ? "#ffffff" : "rgba(255,255,255,0.45)";
+  const sublabelColor = isDone ? "rgba(60,184,120,0.75)" : isActive ? "#4ab8e8" : "rgba(255,255,255,0.3)";
 
   return (
     <div
@@ -260,20 +260,20 @@ function StageNode({ stage, index, status, stageTime }) {
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 10,
-        minWidth: 90,
+        gap: 12,
+        minWidth: 105,
         position: "relative",
       }}
     >
       {/* Node circle */}
-      <div style={{ position: "relative", width: 48, height: 48, display: "flex", alignItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "relative", width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center" }}>
         {isActive && (
           <div
             style={{
               position: "absolute",
-              inset: -3,
+              inset: -4,
               borderRadius: "50%",
-              border: "1.5px solid rgba(74,184,232,0.5)",
+              border: "1.5px solid rgba(74,184,232,0.6)",
               animation: "eden-pulse-ring 1.8s ease-out infinite",
             }}
           />
@@ -281,8 +281,8 @@ function StageNode({ stage, index, status, stageTime }) {
 
         <div
           style={{
-            width: 44,
-            height: 44,
+            width: 40,
+            height: 40,
             borderRadius: "50%",
             border: `1.5px solid ${nodeBorder}`,
             background: nodeBg,
@@ -290,9 +290,9 @@ function StageNode({ stage, index, status, stageTime }) {
             alignItems: "center",
             justifyContent: "center",
             boxShadow: isDone
-              ? "0 0 16px rgba(60,184,120,0.25)"
+              ? "0 0 16px rgba(60,184,120,0.3)"
               : isActive
-              ? "0 0 20px rgba(74,184,232,0.35)"
+              ? "0 0 20px rgba(74,184,232,0.4)"
               : "none",
             transition: "all 0.3s ease",
             position: "relative",
@@ -301,19 +301,19 @@ function StageNode({ stage, index, status, stageTime }) {
         >
           {isDone ? (
             <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}>
-              <CheckCircle2 size={18} color="#3cb878" style={{ filter: "drop-shadow(0 0 5px rgba(60,184,120,0.8))" }} />
+              <CheckCircle2 size={17} color="#3cb878" style={{ filter: "drop-shadow(0 0 5px rgba(60,184,120,0.8))" }} />
             </motion.div>
           ) : isActive ? (
             <div style={{ animation: "eden-spin 1.2s linear infinite" }}>
-              <Loader2 size={18} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 6px rgba(74,184,232,0.9))" }} />
+              <Loader2 size={17} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 6px rgba(74,184,232,0.9))" }} />
             </div>
           ) : (
             <span
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 12,
+                fontSize: 11,
                 fontWeight: 600,
-                color: "rgba(255,255,255,0.4)",
+                color: "rgba(255,255,255,0.35)",
                 letterSpacing: "0.05em",
               }}
             >
@@ -323,17 +323,31 @@ function StageNode({ stage, index, status, stageTime }) {
         </div>
       </div>
 
-      {/* Label */}
-      <div style={{ textAlign: "center" }}>
+      {/* Structured Label Card */}
+      <div
+        style={{
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          textAlign: "center",
+          padding: "6px 8px 8px",
+          borderRadius: 6,
+          background: isActive ? "rgba(74,184,232,0.06)" : "transparent",
+          border: isActive ? "1px solid rgba(74,184,232,0.25)" : "1px solid transparent",
+          width: "100%",
+          boxSizing: "border-box",
+          transition: "all 0.25s",
+        }}
+      >
         <div
           style={{
             fontFamily: "'Barlow Condensed', sans-serif",
-            fontSize: 14,
+            fontSize: 14.5,
             fontWeight: 700,
             letterSpacing: "0.14em",
-            color: textColor,
-            transition: "color 0.3s",
-            textShadow: isActive ? "0 0 10px rgba(74,184,232,0.4)" : "none",
+            color: titleColor,
+            lineHeight: 1.1,
+            textShadow: isActive ? "0 0 10px rgba(74,184,232,0.5)" : "none",
           }}
         >
           {stage.label}
@@ -342,29 +356,67 @@ function StageNode({ stage, index, status, stageTime }) {
           style={{
             fontFamily: "'IBM Plex Mono', monospace",
             fontSize: 8.5,
-            letterSpacing: "0.1em",
+            letterSpacing: "0.08em",
             color: sublabelColor,
-            marginTop: 2,
-            transition: "color 0.3s",
+            marginTop: 3,
+            lineHeight: 1.2,
           }}
         >
           {stage.sublabel}
         </div>
-        {(isActive || isDone) && stageTime != null && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 9,
-              color: isDone ? "#3cb878" : "#4ab8e8",
-              marginTop: 4,
-              letterSpacing: "0.08em",
-            }}
-          >
-            {formatTime(stageTime)}
-          </motion.div>
-        )}
+
+        {/* Unified Status Pill — fixed height to prevent layout jumps */}
+        <div style={{ marginTop: 6, minHeight: 18, display: "flex", alignItems: "center" }}>
+          {isDone ? (
+            <div
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 8.5,
+                fontWeight: 600,
+                color: "#3cb878",
+                background: "rgba(60,184,120,0.1)",
+                border: "1px solid rgba(60,184,120,0.3)",
+                borderRadius: 4,
+                padding: "1px 6px",
+                letterSpacing: "0.08em",
+              }}
+            >
+              {stageTime != null ? formatTime(stageTime) : "DONE"}
+            </div>
+          ) : isActive ? (
+            <div
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 8.5,
+                fontWeight: 600,
+                color: "#4ab8e8",
+                background: "rgba(74,184,232,0.12)",
+                border: "1px solid rgba(74,184,232,0.4)",
+                borderRadius: 4,
+                padding: "1px 6px",
+                letterSpacing: "0.08em",
+                boxShadow: "0 0 8px rgba(74,184,232,0.25)",
+              }}
+            >
+              {stageTime != null ? formatTime(stageTime) : "ACTIVE"}
+            </div>
+          ) : (
+            <div
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 8,
+                color: "rgba(255,255,255,0.25)",
+                background: "rgba(255,255,255,0.03)",
+                border: "1px solid rgba(255,255,255,0.08)",
+                borderRadius: 4,
+                padding: "1px 6px",
+                letterSpacing: "0.08em",
+              }}
+            >
+              WAITING
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -377,7 +429,7 @@ function Connector({ done }) {
         flex: 1,
         height: 1,
         position: "relative",
-        marginTop: 24,
+        marginTop: 22,
         overflow: "hidden",
       }}
     >
