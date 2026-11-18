@@ -157,6 +157,7 @@ function MenuItem({ icon, label, onClick, confirmed }) {
 // ─── Main Component ───────────────────────────────────────────────────────────
 export default function ExportMenu({ jobId, jobData }) {
     const [isOpen, setIsOpen] = useState(false);
+    const [isHovered, setIsHovered] = useState(false);
     const [confirmed, setConfirmed] = useState(null); // "json" | "md" | "pdf"
     const containerRef = useRef(null);
 
@@ -211,32 +212,26 @@ export default function ExportMenu({ jobId, jobData }) {
         flash("pdf");
     }, [jobId, flash]);
 
+    const isActive = isOpen || isHovered;
+
     return (
         <div ref={containerRef} style={{ position: "relative", display: "inline-block" }}>
             {/* ── Trigger Button ── */}
             <button
                 onClick={() => setIsOpen(v => !v)}
+                onMouseEnter={() => setIsHovered(true)}
+                onMouseLeave={() => setIsHovered(false)}
                 style={{
                     display: "flex",
                     alignItems: "center",
                     gap: 6,
                     padding: "6px 14px",
-                    border: `1px solid ${isOpen ? "#4ab8e8" : "rgba(74, 184, 232, 0.45)"}`,
+                    border: isActive ? "1px solid transparent" : "1px solid rgba(74, 184, 232, 0.45)",
                     borderRadius: 6,
-                    background: isOpen ? "rgba(74, 184, 232, 0.12)" : "#000000",
+                    background: isActive ? "#4ab8e8" : "#000000",
                     cursor: "pointer",
-                    transition: "all 0.2s ease",
-                    boxShadow: isOpen ? "0 0 12px rgba(74, 184, 232, 0.3)" : "none",
-                }}
-                onMouseEnter={e => {
-                    e.currentTarget.style.borderColor = "#4ab8e8";
-                    e.currentTarget.style.boxShadow = "0 0 12px rgba(74, 184, 232, 0.25)";
-                }}
-                onMouseLeave={e => {
-                    if (!isOpen) {
-                        e.currentTarget.style.borderColor = "rgba(74, 184, 232, 0.45)";
-                        e.currentTarget.style.boxShadow = "none";
-                    }
+                    transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
+                    boxShadow: isActive ? "0 0 16px rgba(74, 184, 232, 0.45)" : "none",
                 }}
             >
                 <span style={{
@@ -245,7 +240,7 @@ export default function ExportMenu({ jobId, jobData }) {
                     fontWeight: 800,
                     letterSpacing: "0.14em",
                     textTransform: "uppercase",
-                    color: "#4ab8e8",
+                    color: isActive ? "#000000" : "#4ab8e8",
                     transition: "color 0.15s",
                 }}>
                     EXPORT
@@ -256,10 +251,11 @@ export default function ExportMenu({ jobId, jobData }) {
                     style={{
                         display: "flex",
                         alignItems: "center",
-                        color: "#4ab8e8",
+                        color: isActive ? "#000000" : "#4ab8e8",
                         fontSize: 11,
                         fontWeight: 800,
                         lineHeight: 1,
+                        transition: "color 0.15s",
                     }}
                 >
                     ↓
