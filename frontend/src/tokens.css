@@ -76,20 +76,29 @@ body::before {
   opacity: 0.015;
 }
 
-/* Premium Scrollbar */
+/* Premium Cyber-Intelligence Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.4);
+}
+
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
 }
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.1);
-  border-radius: 999px;
+  background: rgba(74, 184, 232, 0.35);
+  border-radius: 4px;
+  border: 1px solid rgba(74, 184, 232, 0.15);
+  transition: background 0.2s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(255, 255, 255, 0.2);
+  background: #4ab8e8;
+  box-shadow: 0 0 8px rgba(74, 184, 232, 0.6);
 }
 
 /* Glassmorphism helpers */

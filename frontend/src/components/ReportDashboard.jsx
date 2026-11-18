@@ -756,12 +756,14 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
       </div>
 
       <div
+        className="custom-scrollbar"
         style={{
           display: 'flex',
           gap: 10,
           padding: '14px 16px',
           overflowX: 'auto',
           scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.35)',
         }}
       >
         {claims.length === 0 && (
@@ -906,6 +908,7 @@ function TranscriptPanel({
       />
       <div
         ref={containerRef}
+        className="custom-scrollbar"
         style={{
           flex: 1,
           overflowY: 'auto',
@@ -916,6 +919,7 @@ function TranscriptPanel({
           gap: 8,
           maxHeight: '260px',
           scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.35)',
         }}
       >
         {lines.length === 0 && (
@@ -1165,6 +1169,7 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
         }
       />
       <div
+        className="custom-scrollbar"
         style={{
           flex: 1,
           overflowY: 'auto',
@@ -1175,6 +1180,7 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
           gap: 8,
           maxHeight: '260px',
           scrollbarWidth: 'thin',
+          scrollbarColor: 'rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.35)',
         }}
       >
         {displayItems.length === 0 && (
