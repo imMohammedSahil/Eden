@@ -25,42 +25,50 @@ html, body {
     transition: background 0.22s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
-.bento-inversion-cell:hover {
+.bento-inversion-cell:not(.no-invert):hover {
     background: #4ab8e8 !important;
     border-color: #4ab8e8 !important;
     box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8), 0 0 32px rgba(74, 184, 232, 0.5) !important;
 }
 
-.bento-inversion-cell:hover .bento-header {
+.bento-inversion-cell:not(.no-invert):hover .bento-header {
     background: rgba(0, 0, 0, 0.12) !important;
     border-bottom-color: rgba(0, 0, 0, 0.22) !important;
 }
 
-.bento-inversion-cell:hover p,
-.bento-inversion-cell:hover span:not(.keep-badge),
-.bento-inversion-cell:hover a,
-.bento-inversion-cell:hover div:not(.keep-badge):not(.invert-box) {
+.bento-inversion-cell:not(.no-invert):hover p,
+.bento-inversion-cell:not(.no-invert):hover span:not(.keep-badge):not(.claim-text),
+.bento-inversion-cell:not(.no-invert):hover a,
+.bento-inversion-cell:not(.no-invert):hover div:not(.keep-badge):not(.invert-box):not(.claim-btn) {
     color: #000000 !important;
 }
 
-.bento-inversion-cell:hover svg:not(.keep-badge) {
+.bento-inversion-cell:not(.no-invert):hover svg:not(.keep-badge):not(.claim-icon) {
     color: #000000 !important;
     stroke: #000000 !important;
 }
 
-.bento-inversion-cell:hover text {
+.bento-inversion-cell:not(.no-invert):hover text {
     fill: #000000 !important;
 }
 
-.bento-inversion-cell:hover .invert-box {
+.bento-inversion-cell:not(.no-invert):hover .invert-box {
     background: rgba(0, 0, 0, 0.12) !important;
     border-color: rgba(0, 0, 0, 0.25) !important;
 }
 
-.bento-inversion-cell:hover .invert-pill {
+.bento-inversion-cell:not(.no-invert):hover .invert-pill {
     background: rgba(0, 0, 0, 0.15) !important;
     border-color: rgba(0, 0, 0, 0.35) !important;
     color: #000000 !important;
+}
+
+/* Explicit claim styles — always crisp white / vibrant */
+.claim-btn {
+    background: #000000 !important;
+}
+.claim-text {
+    color: #ffffff !important;
 }
 
 .glow-blue {

@@ -182,7 +182,7 @@ const staggerItem = {
 
 /* ─── Bento Cell Wrappers ─────────────────────────────────────── */
 
-function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
+function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet, noInvert = false }) {
   const spanStyle = isMobile
     ? {}
     : colSpan
@@ -194,7 +194,7 @@ function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet }) {
   return (
     <motion.div
       variants={variants ?? staggerItem}
-      className="bento-inversion-cell"
+      className={`bento-inversion-cell ${noInvert ? 'no-invert' : ''}`}
       style={{
         borderRadius: 8,
         overflow: 'hidden',
@@ -713,7 +713,7 @@ function IntelligenceSummary({ jobData, claims }) {
 
 function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
   return (
-    <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
+    <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet} noInvert>
       <div
         style={{
           display: 'flex',
@@ -783,6 +783,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
               onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
               whileHover={{ borderColor: cfg.color }}
               whileTap={{ scale: 0.99 }}
+              className="claim-btn"
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -808,13 +809,14 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                   flexShrink: 0,
                 }}
               />
-              <Icon size={12} strokeWidth={2.4} style={{ color: cfg.color, flexShrink: 0 }} />
+              <Icon size={12} strokeWidth={2.4} className="claim-icon" style={{ color: cfg.color, flexShrink: 0 }} />
               <span
+                className="claim-text"
                 style={{
                   fontFamily: "'IBM Plex Mono', monospace",
                   fontSize: '11px',
                   fontWeight: 600,
-                  color: isSelected ? '#ffffff' : '#c4d8e8',
+                  color: isSelected ? '#ffffff' : '#e2edf8',
                   overflow: 'hidden',
                   textOverflow: 'ellipsis',
                   whiteSpace: 'nowrap',
