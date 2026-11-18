@@ -1,10 +1,46 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ExternalLink, ArrowRight, ShieldAlert, ShieldCheck, Clock, ArrowLeft, Terminal, FolderArchive } from 'lucide-react';
+import { getJobs } from '../services/api';
+import { calcRiskScore } from '../services/riskScoring';
 
 export default function OperationsDirectory({ operations = [] }) {
   const navigate = useNavigate();
+  const [liveJobs, setLiveJobs] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    getJobs()
+      .then((jobs) => {
+        if (!mounted || !Array.isArray(jobs)) return;
+        const DELETED_IDS = new Set([18, '18', 20, '20']);
+        const valid = jobs
+          .filter((j) => j.status === 'COMPLETED' && !DELETED_IDS.has(j.id) && !DELETED_IDS.has(String(j.id)))
+          .map((j) => {
+            const claims = j.claims?.length ? j.claims : (j.report?.report_data?.claims || []);
+            const rawScore = j.report?.report_data?.overall_risk_score ?? null;
+            const { score, level } = calcRiskScore(claims, rawScore);
+            return {
+              id: j.id,
+              url: j.instagram_url || null,
+              label: j.instagram_url
+                ? j.instagram_url.replace(/^https?:\/\//, '').slice(0, 40)
+                : (j.original_filename || 'Local Upload'),
+              riskLevel: level,
+              riskScore: score,
+              timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
+            };
+          });
+        setLiveJobs(valid);
+      })
+      .catch(() => {});
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const displayList = liveJobs.length > 0 ? liveJobs : operations;
 
   return (
     <div style={{ padding: '40px 32px', maxWidth: 1100, margin: '0 auto', color: '#e2edf8', fontFamily: "'IBM Plex Mono', monospace" }}>
@@ -76,13 +112,13 @@ export default function OperationsDirectory({ operations = [] }) {
               borderLeft: '1px solid rgba(74, 184, 232, 0.3)',
             }}
           >
-            {operations.length}
+            {displayList.length}
           </span>
         </div>
       </div>
 
       {/* Directory Table / Grid */}
-      {operations.length === 0 ? (
+      {displayList.length === 0 ? (
         <div style={{ background: 'rgba(12,16,22,0.85)', border: '1px dashed rgba(255,255,255,0.12)', borderRadius: 10, padding: 60, textAlign: 'center' }}>
           <FolderArchive size={34} color="#3a5266" strokeWidth={1.5} style={{ marginBottom: 14 }} />
           <div style={{ fontSize: 14, fontWeight: 600, color: '#d4e6f4', marginBottom: 6 }}>NO ACTIVE MISSIONS IN LOCAL MEMORY</div>
@@ -122,11 +158,18 @@ export default function OperationsDirectory({ operations = [] }) {
             <span>THREAT LEVEL</span>
             <span style={{ textAlign: 'right' }}>ACTION</span>
           </div>
-          {operations.map((op, i) => {
-            const isHigh = op.riskLevel === 'high';
-            const isLow = op.riskLevel === 'low';
-            const isMedium = op.riskLevel === 'medium';
-            const isPending = op.riskLevel === 'pending';
+          {displayList.map((op, i) => {
+            const raw = (op.riskLevel || '').toLowerCase();
+            let effectiveLevel = raw;
+            if ((!effectiveLevel || effectiveLevel === 'pending') && op.riskScore != null) {
+              const num = Number(op.riskScore);
+              const scoreVal = num <= 1 ? num * 100 : num;
+              effectiveLevel = scoreVal >= 65 ? 'high' : scoreVal >= 35 ? 'medium' : 'low';
+            }
+            const isHigh = effectiveLevel === 'high';
+            const isLow = effectiveLevel === 'low';
+            const isMedium = effectiveLevel === 'medium';
+            const isPending = effectiveLevel === 'pending';
             const riskColor = isHigh ? '#ff3b5c' : isMedium ? '#e8c84a' : isLow ? '#3cb878' : '#4ab8e8';
 
             return (
@@ -152,8 +195,8 @@ export default function OperationsDirectory({ operations = [] }) {
                 </span>
                 <div>
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '2px 8px', borderRadius: 4, fontSize: 9, fontWeight: 700, background: `${riskColor}15`, border: `1px solid ${riskColor}40`, color: riskColor }}>
-                    {isHigh ? <ShieldAlert size={10} /> : <ShieldCheck size={10} />}
-                    {op.riskLevel ? op.riskLevel.toUpperCase() : 'AUDITED'}
+                    {isHigh ? <ShieldAlert size={10} /> : isPending ? <Clock size={10} /> : <ShieldCheck size={10} />}
+                    {effectiveLevel ? effectiveLevel.toUpperCase() : 'AUDITED'}
                   </span>
                 </div>
                 <div style={{ textAlign: 'right' }}>
