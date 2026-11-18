@@ -125,7 +125,9 @@ export default function OperationsDirectory({ operations = [] }) {
           {operations.map((op, i) => {
             const isHigh = op.riskLevel === 'high';
             const isLow = op.riskLevel === 'low';
-            const riskColor = isHigh ? '#ff3b5c' : isLow ? '#3cb878' : '#e8c84a';
+            const isMedium = op.riskLevel === 'medium';
+            const isPending = op.riskLevel === 'pending';
+            const riskColor = isHigh ? '#ff3b5c' : isMedium ? '#e8c84a' : isLow ? '#3cb878' : '#4ab8e8';
 
             return (
               <motion.div

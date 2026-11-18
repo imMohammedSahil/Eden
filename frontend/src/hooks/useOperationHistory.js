@@ -5,6 +5,7 @@
  * Automatically synchronizes with backend jobs database to purge deleted records.
  */
 import { useState, useEffect, useCallback } from 'react';
+import { calcRiskScore } from '../services/riskScoring';
 
 const STORAGE_KEY = 'eden:operations';
 const MAX_ENTRIES = 50;
@@ -64,14 +65,13 @@ export function useOperationHistory() {
                     setOperations((prev) => {
                         const opsMap = new Map();
 
-                        // 1. Populate from backend completed jobs
+                        // 1. Populate from backend completed jobs with accurate calculated risk levels
                         backendJobs
                             .filter((j) => j.status === 'COMPLETED' && !DELETED_IDS.has(j.id) && !DELETED_IDS.has(String(j.id)))
                             .forEach((j) => {
-                                const score = j.report?.report_data?.overall_risk_score ?? null;
-                                const riskLevel = score == null
-                                    ? 'low'
-                                    : score >= 0.66 ? 'high' : score >= 0.33 ? 'medium' : 'low';
+                                const claims = j.claims?.length ? j.claims : (j.report?.report_data?.claims || []);
+                                const rawScore = j.report?.report_data?.overall_risk_score ?? null;
+                                const { score, level } = calcRiskScore(claims, rawScore);
                                 const label = j.instagram_url
                                     ? j.instagram_url.replace(/^https?:\/\//, '').slice(0, 40)
                                     : (j.original_filename || 'Local Upload');
@@ -79,20 +79,26 @@ export function useOperationHistory() {
                                     id: j.id,
                                     url: j.instagram_url || null,
                                     label,
-                                    riskLevel,
+                                    riskLevel: level,
                                     riskScore: score,
                                     timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
                                 });
                             });
 
-                        // 2. Preserve any local pending operations and custom metadata
+                        // 2. Preserve any local custom metadata, but ensure completed backend status ALWAYS WINS over stale 'pending'
                         prev.forEach((o) => {
                             const idStr = String(o.id);
                             if (!DELETED_IDS.has(o.id) && !DELETED_IDS.has(idStr)) {
                                 if (opsMap.has(idStr)) {
-                                    opsMap.set(idStr, { ...opsMap.get(idStr), ...o });
+                                    const backendOp = opsMap.get(idStr);
+                                    opsMap.set(idStr, {
+                                        ...o,
+                                        ...backendOp,
+                                        riskLevel: backendOp.riskLevel,
+                                        riskScore: backendOp.riskScore,
+                                    });
                                 } else {
-                                    // Preserve pending operations currently processing
+                                    // In-flight active jobs currently processing
                                     opsMap.set(idStr, o);
                                 }
                             }
