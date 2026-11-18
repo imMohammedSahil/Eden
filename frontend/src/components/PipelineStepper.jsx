@@ -6,7 +6,7 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle2, Loader2, Circle, Radio, Terminal } from "lucide-react";
+import { Check, CheckCircle2, Loader2, Circle, Radio, Terminal } from "lucide-react";
 
 /* ─── Font injection ──────────────────────────────────────────── */
 (function injectFonts() {
@@ -300,8 +300,20 @@ function StageNode({ stage, index, status, stageTime }) {
           }}
         >
           {isDone ? (
-            <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}>
-              <CheckCircle2 size={17} color="#3cb878" style={{ filter: "drop-shadow(0 0 5px rgba(60,184,120,0.8))" }} />
+            <motion.div
+              initial={{ scale: 0 }}
+              animate={{ scale: 1 }}
+              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+              style={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                width: "100%",
+                height: "100%",
+                lineHeight: 0,
+              }}
+            >
+              <Check size={18} strokeWidth={2.8} color="#3cb878" style={{ display: "block", filter: "drop-shadow(0 0 6px rgba(60,184,120,0.8))" }} />
             </motion.div>
           ) : isActive ? (
             <div style={{ animation: "eden-spin 1.2s linear infinite" }}>
