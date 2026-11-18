@@ -43,8 +43,12 @@ const ACCEPTED_TYPES = [
   "video/x-msvideo",
   "video/x-matroska",
   "video/webm",
+  "image/jpeg",
+  "image/jpg",
+  "image/png",
+  "image/webp",
 ];
-const ACCEPTED_EXTS = [".mp4", ".mov", ".avi", ".mkv", ".webm"];
+const ACCEPTED_EXTS = [".mp4", ".mov", ".avi", ".mkv", ".webm", ".jpg", ".jpeg", ".png", ".webp"];
 const MAX_BYTES = 500 * 1024 * 1024; // 500MB
 
 const FEATURE_CARDS = [
@@ -896,7 +900,7 @@ function UploadZone({ onUpload, selectedMode, isSubmitting: parentIsSubmitting }
   const validateFile = (f) => {
     const ext = f.name.slice(f.name.lastIndexOf(".")).toLowerCase();
     if (!ACCEPTED_TYPES.includes(f.type) && !ACCEPTED_EXTS.includes(ext)) {
-      setError("Unsupported format. Accepted: MP4, MOV, AVI, MKV, WEBM");
+      setError("Unsupported format. Accepted: MP4, MOV, AVI, WEBM, JPG, PNG");
       return false;
     }
     if (f.size > MAX_BYTES) {
@@ -1127,7 +1131,7 @@ function UploadZone({ onUpload, selectedMode, isSubmitting: parentIsSubmitting }
               </motion.div>
 
               <div style={{ fontFamily: "'Barlow Condensed', sans-serif", fontSize: 18, fontWeight: 700, letterSpacing: "0.1em", color: dragging ? "#4ab8e8" : "#ffffff", marginBottom: 6, transition: "color 0.25s" }}>
-                {dragging ? "RELEASE TO LOAD" : "DRAG & DROP VIDEO FILE"}
+                {dragging ? "RELEASE TO LOAD" : "DRAG & DROP VIDEO OR IMAGE"}
               </div>
               <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9.5, color: "rgba(255,255,255,0.7)", letterSpacing: "0.1em", marginBottom: 12 }}>or click to browse</div>
               <div style={{ display: "flex", justifyContent: "center", gap: 6, flexWrap: "wrap" }}>

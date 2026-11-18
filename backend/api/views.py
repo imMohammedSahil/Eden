@@ -151,7 +151,7 @@ class AnalysisJobViewSet(viewsets.ModelViewSet):
 
 # ── Local Upload Endpoint ──────────────────────────────────────────────────────
 
-ALLOWED_EXTENSIONS = {'.mp4', '.mov', '.avi', '.mkv', '.webm'}
+ALLOWED_EXTENSIONS = {'.mp4', '.mov', '.avi', '.mkv', '.webm', '.jpg', '.jpeg', '.png', '.webp'}
 
 
 class UploadView(APIView):
@@ -217,9 +217,12 @@ class UploadView(APIView):
                 for chunk in uploaded.chunks():
                     f.write(chunk)
 
+            is_image = ext in ('.jpg', '.jpeg', '.png', '.webp')
+            asset_type = MediaAssetType.IMAGE if is_image else MediaAssetType.VIDEO
+
             MediaAsset.objects.create(
                 job=job,
-                asset_type=MediaAssetType.VIDEO,
+                asset_type=asset_type,
                 file_path=str(file_path),
                 file_size=file_path.stat().st_size,
                 metadata={'page_title': uploaded.name, 'source_url': 'local_upload'},
