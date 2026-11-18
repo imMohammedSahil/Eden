@@ -791,8 +791,8 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
             <motion.button
               key={claim.id ?? i}
               onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
-              whileHover={{ scale: 1.02, borderColor: cfg.color }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ borderColor: cfg.color }}
+              whileTap={{ scale: 0.99 }}
               style={{
                 display: 'flex',
                 alignItems: 'center',
@@ -805,7 +805,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                 flexShrink: 0,
                 maxWidth: '280px',
                 transition: 'all 0.18s ease',
-                boxShadow: isSelected ? `0 0 14px ${cfg.color}33` : 'none',
+                boxShadow: 'none',
               }}
             >
               {/* Left verdict strip */}
@@ -815,7 +815,6 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                   height: 22,
                   borderRadius: 2,
                   background: cfg.color,
-                  boxShadow: `0 0 6px ${cfg.color}`,
                   flexShrink: 0,
                 }}
               />
