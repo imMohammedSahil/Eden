@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValue, useMotionValueEvent } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -258,6 +258,48 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     ["circle(0% at 50% 100%)", "circle(100% at 50% 100%)"]
   );
 
+  // Hero 3D gyroscope tilt & depth parallax
+  const gyroX = useMotionValue(0);
+  const gyroY = useMotionValue(0);
+  const smoothGyroX = useSpring(gyroX, { stiffness: 130, damping: 18, mass: 0.55 });
+  const smoothGyroY = useSpring(gyroY, { stiffness: 130, damping: 18, mass: 0.55 });
+  const gyroRotateX = useTransform(smoothGyroY, [-0.5, 0.5], [15, -15]);
+  const gyroRotateY = useTransform(smoothGyroX, [-0.5, 0.5], [-18, 18]);
+  const topLayerX = useTransform(smoothGyroX, [-0.5, 0.5], [-10, 10]);
+  const topLayerY = useTransform(smoothGyroY, [-0.5, 0.5], [-6, 6]);
+  const bottomLayerX = useTransform(smoothGyroX, [-0.5, 0.5], [-18, 18]);
+  const bottomLayerY = useTransform(smoothGyroY, [-0.5, 0.5], [-11, 11]);
+  const starRotate = useTransform(smoothGyroX, [-0.5, 0.5], [-24, 24]);
+
+  const handleHeroMouseMove = useCallback(
+    (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+      gyroX.set(nx);
+      gyroY.set(ny);
+    },
+    [gyroX, gyroY]
+  );
+
+  const handleHeroMouseLeave = useCallback(() => {
+    gyroX.set(0);
+    gyroY.set(0);
+  }, [gyroX, gyroY]);
+
+  useEffect(() => {
+    const onOrientation = (e) => {
+      if (typeof e.gamma !== "number" || typeof e.beta !== "number") return;
+      const nx = Math.max(-0.5, Math.min(0.5, e.gamma / 45));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.beta - 35) / 45));
+      gyroX.set(nx);
+      gyroY.set(ny);
+    };
+    window.addEventListener("deviceorientation", onOrientation);
+    return () => window.removeEventListener("deviceorientation", onOrientation);
+  }, [gyroX, gyroY]);
+
   const scrollToTerminal = useCallback(() => {
     inputSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => urlInputRef.current?.focus(), 450);
@@ -434,16 +476,35 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
       {/* ── SECTION 1: Pinned Hero Fill Sequence ─────────────────── */}
       <div ref={heroPinRef} className="relative z-10 h-[165dvh] w-full mix-blend-difference">
-        <section className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
-        <div className="w-full flex flex-col items-center justify-center text-center">
-          {/* Giant Editorial Headline */}
+        <section
+          onMouseMove={handleHeroMouseMove}
+          onMouseLeave={handleHeroMouseLeave}
+          className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12"
+        >
+        <div
+          className="w-full flex flex-col items-center justify-center text-center"
+          style={{ perspective: "1100px" }}
+        >
+          {/* Giant Editorial Headline (3D Gyroscope) */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.08 }}
-            className="relative flex flex-col items-center select-none"
+            style={{
+              rotateX: gyroRotateX,
+              rotateY: gyroRotateY,
+              transformStyle: "preserve-3d",
+            }}
+            className="relative flex flex-col items-center select-none will-change-transform"
           >
-            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-10">
+            <motion.div
+              style={{
+                x: topLayerX,
+                y: topLayerY,
+                transform: "translateZ(24px)",
+              }}
+              className="flex flex-wrap items-center justify-center gap-4 md:gap-10"
+            >
               <span
                 className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
                 style={{ fontFamily: "'Unbounded', sans-serif" }}
@@ -457,17 +518,29 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
               >
                 MEETS
               </span>
-            </div>
+            </motion.div>
 
-            <div className="flex items-center justify-center gap-4 mt-2">
+            <motion.div
+              style={{
+                x: bottomLayerX,
+                y: bottomLayerY,
+                transform: "translateZ(52px)",
+              }}
+              className="flex items-center justify-center gap-4 mt-2"
+            >
               <span
                 className="text-[clamp(3.8rem,11.5vw,10rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
                 style={{ fontFamily: "'Spicy Rice', 'Fraunces', serif" }}
               >
                 CLARITY
               </span>
-              <Starburst size={36} color="#FF551A" className="mt-4 md:mt-8" />
-            </div>
+              <motion.span
+                style={{ rotate: starRotate, transform: "translateZ(20px)" }}
+                className="inline-flex mt-4 md:mt-8"
+              >
+                <Starburst size={36} color="#FF551A" />
+              </motion.span>
+            </motion.div>
           </motion.div>
 
           {/* Subtle Scroll Cue */}
