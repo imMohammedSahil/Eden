@@ -1,10 +1,15 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import Matter from "matter-js";
 import { Link2, Upload } from "lucide-react";
 
 const DROPLET_COUNT = 18; // 9 columns x 2 rows = smooth capsule
 const DROPLET_RADIUS = 11.5;
 const DROP_FLOOR_OFFSET = 32; // px below the pill track where liquid drops & splashes
+
+const DEFAULT_OPTIONS = [
+  { id: "url", label: "Link Analysis", icon: Link2 },
+  { id: "upload", label: "Media Upload", icon: Upload },
+];
 
 function computePillTargets(rect, containerWidth, containerHeight) {
   if (!rect || rect.width === 0) {
@@ -32,10 +37,17 @@ function computePillTargets(rect, containerWidth, containerHeight) {
   return targets;
 }
 
-export default function LiquidTabSwitch({ activeTab, onChange }) {
+export default function LiquidTabSwitch({
+  options = DEFAULT_OPTIONS,
+  activeTab,
+  onChange,
+  size = "md",
+}) {
+  const rawId = useId();
+  const filterId = `eden-liquid-goo-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+
   const containerRef = useRef(null);
-  const urlBtnRef = useRef(null);
-  const uploadBtnRef = useRef(null);
+  const btnRefs = useRef({});
   const circleRefs = useRef([]);
 
   const engineRef = useRef(null);
@@ -43,11 +55,10 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
   const targetsRef = useRef([]);
   const modeRef = useRef("gather"); // "drop" | "gather"
   const activeTabRef = useRef(activeTab);
-  const wallsRef = useRef([]);
 
-  const getTabRect = (tab) => {
+  const getTabRect = (tabId) => {
     const container = containerRef.current;
-    const btn = tab === "url" ? urlBtnRef.current : uploadBtnRef.current;
+    const btn = btnRefs.current[tabId];
     if (!container || !btn) return null;
     return {
       left: btn.offsetLeft,
@@ -73,17 +84,14 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
     const initialTargets = computePillTargets(initialRect, width, height);
     targetsRef.current = initialTargets;
 
-    // Static boundaries: floor below the pill track so liquid can drop down & splash
     const floorY = height + DROP_FLOOR_OFFSET + 20;
     const walls = [
       Bodies.rectangle(width / 2, floorY, width + 120, 40, { isStatic: true, restitution: 0.35 }),
       Bodies.rectangle(-24, height / 2, 48, height + 160, { isStatic: true }),
       Bodies.rectangle(width + 24, height / 2, 48, height + 160, { isStatic: true }),
     ];
-    wallsRef.current = walls;
     World.add(engine.world, walls);
 
-    // Spawn liquid droplets at initial pill targets
     const droplets = initialTargets.map((t) =>
       Bodies.circle(t.x, t.y, DROPLET_RADIUS, {
         restitution: 0.35,
@@ -96,7 +104,6 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
     dropletsRef.current = droplets;
     World.add(engine.world, droplets);
 
-    // Physics force step: either free-fall drop or spring gather into target pill
     Events.on(engine, "beforeUpdate", () => {
       if (modeRef.current !== "gather") return;
       const targets = targetsRef.current;
@@ -108,7 +115,6 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
         const dx = target.x - body.position.x;
         const dy = target.y - body.position.y;
 
-        // Counteract gravity + apply spring pull toward target pill slot
         const fx = dx * 0.00042 - body.velocity.x * 0.014;
         const fy = dy * 0.00052 - body.velocity.y * 0.014 - engine.gravity.y * engine.gravity.scale * body.mass;
         Body.applyForce(body, body.position, { x: fx, y: fy });
@@ -152,10 +158,10 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
     };
   }, []);
 
-  // Trigger drop -> splash beside -> rearrange into pill on tab switch
   useEffect(() => {
     if (activeTabRef.current === activeTab) return;
-    const prevTab = activeTabRef.current;
+    const prevIdx = options.findIndex((o) => o.id === activeTabRef.current);
+    const nextIdx = options.findIndex((o) => o.id === activeTab);
     activeTabRef.current = activeTab;
 
     const container = containerRef.current;
@@ -167,10 +173,8 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
     const nextRect = getTabRect(activeTab);
     targetsRef.current = computePillTargets(nextRect, width, height);
 
-    // Direction toward the newly selected tab
-    const dir = activeTab === "upload" && prevTab === "url" ? 1 : -1;
+    const dir = nextIdx >= prevIdx ? 1 : -1;
 
-    // Phase 1: Drop down under gravity and splash sideways
     modeRef.current = "drop";
     droplets.forEach((body, idx) => {
       Matter.Body.setVelocity(body, {
@@ -179,26 +183,27 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
       });
     });
 
-    // Phase 2: Rearrange droplets up into the new tab pill
     const gatherTimer = setTimeout(() => {
       modeRef.current = "gather";
     }, 300);
 
     return () => clearTimeout(gatherTimer);
-  }, [activeTab]);
+  }, [activeTab, options]);
+
+  const btnPadding = size === "sm" ? "px-3 py-1.5" : "px-4 py-1.5";
+  const iconSize = size === "sm" ? 12 : 13;
 
   return (
     <div
       ref={containerRef}
       className="relative inline-flex items-center bg-[#F4F4F1] p-1 rounded-full border border-black/10 isolate select-none"
     >
-      {/* Liquid Metaball Physics Layer */}
       <svg
         aria-hidden="true"
         className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-0"
       >
         <defs>
-          <filter id="eden-liquid-goo" x="-20%" y="-40%" width="140%" height="260%">
+          <filter id={filterId} x="-20%" y="-40%" width="140%" height="260%">
             <feGaussianBlur in="SourceGraphic" stdDeviation="4.8" result="blur" />
             <feColorMatrix
               in="blur"
@@ -208,7 +213,7 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
             />
           </filter>
         </defs>
-        <g filter="url(#eden-liquid-goo)">
+        <g filter={`url(#${filterId})`}>
           {Array.from({ length: DROPLET_COUNT }).map((_, idx) => (
             <circle
               key={idx}
@@ -224,26 +229,23 @@ export default function LiquidTabSwitch({ activeTab, onChange }) {
         </g>
       </svg>
 
-      {/* Interactive Tab Buttons with mix-blend-difference over the liquid */}
-      <button
-        ref={urlBtnRef}
-        type="button"
-        onClick={() => onChange("url")}
-        className="relative z-10 flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer border-0 bg-transparent text-white mix-blend-difference"
-      >
-        <Link2 size={13} />
-        <span>Link Analysis</span>
-      </button>
-
-      <button
-        ref={uploadBtnRef}
-        type="button"
-        onClick={() => onChange("upload")}
-        className="relative z-10 flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold cursor-pointer border-0 bg-transparent text-white mix-blend-difference"
-      >
-        <Upload size={13} />
-        <span>Media Upload</span>
-      </button>
+      {options.map((opt) => {
+        const Icon = opt.icon;
+        return (
+          <button
+            key={opt.id}
+            ref={(el) => {
+              btnRefs.current[opt.id] = el;
+            }}
+            type="button"
+            onClick={() => onChange(opt.id)}
+            className={`relative z-10 flex items-center gap-1.5 ${btnPadding} rounded-full text-xs font-semibold cursor-pointer border-0 bg-transparent text-white mix-blend-difference whitespace-nowrap`}
+          >
+            {Icon && <Icon size={iconSize} />}
+            <span>{opt.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }

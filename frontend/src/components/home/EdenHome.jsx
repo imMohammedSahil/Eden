@@ -24,6 +24,11 @@ import { calcRiskScore } from "../../services/riskScoring";
 import JobStatus from "../JobStatus";
 import LiquidTabSwitch from "./LiquidTabSwitch";
 
+const MODE_OPTIONS = [
+  { id: "text", label: "Visual OCR", icon: ScanLine },
+  { id: "audio", label: "Audio & Speech", icon: FileAudio },
+];
+
 /* ─── Constants ─────────────────────────────────────────────────── */
 
 const ACCEPTED_EXTS = [".mp4", ".mov", ".avi", ".mkv", ".webm", ".jpg", ".jpeg", ".png", ".webp"];
@@ -524,30 +529,12 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                 <span className="text-[11px] font-mono uppercase tracking-wider text-black/40 hidden sm:inline">
                   Mode:
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode("text")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                    selectedMode === "text"
-                      ? "border-[#FF551A] bg-[#FF551A]/10 text-[#111111]"
-                      : "border-black/12 bg-transparent text-black/60 hover:text-[#111111]"
-                  }`}
-                >
-                  <ScanLine size={12} className={selectedMode === "text" ? "text-[#FF551A]" : ""} />
-                  <span>Visual OCR</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedMode("audio")}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                    selectedMode === "audio"
-                      ? "border-[#FF551A] bg-[#FF551A]/10 text-[#111111]"
-                      : "border-black/12 bg-transparent text-black/60 hover:text-[#111111]"
-                  }`}
-                >
-                  <FileAudio size={12} className={selectedMode === "audio" ? "text-[#FF551A]" : ""} />
-                  <span>Audio & Speech</span>
-                </button>
+                <LiquidTabSwitch
+                  options={MODE_OPTIONS}
+                  activeTab={selectedMode}
+                  onChange={setSelectedMode}
+                  size="sm"
+                />
               </div>
             </div>
 
