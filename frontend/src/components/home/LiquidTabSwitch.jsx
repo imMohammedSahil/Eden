@@ -3,10 +3,10 @@ import Matter from "matter-js";
 import { Link2, Upload } from "lucide-react";
 
 const DROPLET_COUNT = 16;
-const DROPLET_RADIUS = 10;
-const PAD_X = 16;
-const PAD_TOP = 8;
-const DROP_SPACE_BOTTOM = 44; // extra px below pill for liquid to drop & splash
+const DROPLET_RADIUS = 8.5;
+const PAD_X = 0;
+const PAD_TOP = 0;
+const DROP_SPACE_BOTTOM = 0; // keep liquid strictly inside the pill track
 
 const DEFAULT_OPTIONS = [
   { id: "url", label: "Link Analysis", icon: Link2 },
@@ -99,16 +99,16 @@ export default function LiquidTabSwitch({
     const initialTargets = computePillTargets(initialRect);
     targetsRef.current = initialTargets;
 
-    // Static floor below the pill track so droplets drop down & splash across
-    const floorY = PAD_TOP + h + DROP_SPACE_BOTTOM - 12 + 20;
+    // Static floor & walls strictly inside the pill track
+    const floorY = h + 16;
     const walls = [
-      Bodies.rectangle(canvasW / 2, floorY, canvasW + 80, 40, {
+      Bodies.rectangle(canvasW / 2, floorY, canvasW + 40, 36, {
         isStatic: true,
-        restitution: 0.42,
-        friction: 0.05,
+        restitution: 0.45,
+        friction: 0.03,
       }),
-      Bodies.rectangle(-16, canvasH / 2, 32, canvasH + 80, { isStatic: true }),
-      Bodies.rectangle(canvasW + 16, canvasH / 2, 32, canvasH + 80, { isStatic: true }),
+      Bodies.rectangle(-16, canvasH / 2, 32, canvasH + 40, { isStatic: true }),
+      Bodies.rectangle(canvasW + 16, canvasH / 2, 32, canvasH + 40, { isStatic: true }),
     ];
     World.add(engine.world, walls);
 
@@ -215,7 +215,7 @@ export default function LiquidTabSwitch({
     // Phase 2: Pull droplets up & rearrange into the new tab pill
     const gatherTimer = setTimeout(() => {
       modeRef.current = "gather";
-    }, 320);
+    }, 220);
 
     return () => clearTimeout(gatherTimer);
   }, [activeTab, options]);
@@ -228,7 +228,7 @@ export default function LiquidTabSwitch({
   return (
     <div
       ref={containerRef}
-      className="relative inline-flex items-center bg-[#F4F4F1] p-1 rounded-full border border-black/10 isolate select-none"
+      className="relative inline-flex items-center bg-[#F4F4F1] p-1 rounded-full border border-black/10 isolate select-none overflow-hidden"
     >
       {/* Hidden SVG Gooey Metaball Filter */}
       <svg aria-hidden="true" className="absolute w-0 h-0 pointer-events-none">
