@@ -22,6 +22,7 @@ import {
 import { createJob, uploadMedia } from "../../services/api";
 import { calcRiskScore } from "../../services/riskScoring";
 import JobStatus from "../JobStatus";
+import LiquidTabSwitch from "./LiquidTabSwitch";
 
 /* ─── Constants ─────────────────────────────────────────────────── */
 
@@ -510,34 +511,13 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             {/* Top Bar: Source Tabs + Mode Pills */}
             <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-black/10">
               {/* Input Type Switcher */}
-              <div className="flex items-center gap-1.5 bg-[#F4F4F0] p-1 rounded-full border border-black/8">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInputTab("url");
-                    setErrorMsg(null);
-                  }}
-                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 ${
-                    inputTab === "url" ? "bg-[#111111] text-white" : "bg-transparent text-black/55 hover:text-[#111111]"
-                  }`}
-                >
-                  <Link2 size={13} />
-                  <span>Link Analysis</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setInputTab("upload");
-                    setErrorMsg(null);
-                  }}
-                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 ${
-                    inputTab === "upload" ? "bg-[#111111] text-white" : "bg-transparent text-black/55 hover:text-[#111111]"
-                  }`}
-                >
-                  <Upload size={13} />
-                  <span>Media Upload</span>
-                </button>
-              </div>
+              <LiquidTabSwitch
+                activeTab={inputTab}
+                onChange={(nextTab) => {
+                  setInputTab(nextTab);
+                  setErrorMsg(null);
+                }}
+              />
 
               {/* Modality Selector */}
               <div className="flex items-center gap-2">
