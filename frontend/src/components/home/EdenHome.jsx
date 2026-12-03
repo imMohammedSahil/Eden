@@ -534,6 +534,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   activeTab={selectedMode}
                   onChange={setSelectedMode}
                   size="sm"
+                  accent="orange"
                 />
               </div>
             </div>
