@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -240,11 +240,16 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
 
   const { scrollY } = useScroll({ container: scrollContainerRef });
-  const pageBg = useTransform(scrollY, [120, 480], ["#111111", "#FFFFFF"]);
+  const smoothScrollY = useSpring(scrollY, { stiffness: 55, damping: 22, restDelta: 0.5 });
+  const whiteFloodClip = useTransform(
+    smoothScrollY,
+    [40, 620],
+    ["circle(0% at 50% 100%)", "circle(155% at 50% 100%)"]
+  );
   const [isLightPhase, setIsLightPhase] = useState(false);
 
-  useMotionValueEvent(scrollY, "change", (latest) => {
-    setIsLightPhase(latest > 300);
+  useMotionValueEvent(smoothScrollY, "change", (latest) => {
+    setIsLightPhase(latest > 340);
   });
 
   const scrollToTerminal = useCallback(() => {
@@ -365,12 +370,18 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         height: "100dvh",
         overflowY: "auto",
         overflowX: "hidden",
-        backgroundColor: pageBg,
+        background: "#111111",
         color: isLightPhase ? "#111111" : "#F4F4F0",
         fontFamily: "'Plus Jakarta Sans', 'Geist', sans-serif",
         scrollBehavior: "smooth",
       }}
     >
+      {/* ── Radial White Flood Overlay (Center -> Outward) ───────── */}
+      <motion.div
+        aria-hidden="true"
+        className="fixed inset-0 bg-white pointer-events-none z-0"
+        style={{ clipPath: whiteFloodClip }}
+      />
       {/* ── Top Navigation Bar ────────────────────────────────────── */}
       <header
         className={`sticky top-0 z-40 w-full transition-colors duration-500 ${
@@ -437,7 +448,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </header>
 
       {/* ── SECTION 1: Pure Centered Cinematic Hero (Dark) ──────── */}
-      <section className="relative min-h-[calc(100dvh-72px)] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
+      <section className="relative z-10 min-h-[calc(100dvh-72px)] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
         <div className="w-full flex flex-col items-center justify-center text-center">
           {/* Giant Editorial Headline */}
           <motion.div
@@ -491,7 +502,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
       <section
         ref={inputSectionRef}
-        className="relative min-h-[85dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12"
+        className="relative z-10 min-h-[85dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12"
       >
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -717,7 +728,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </section>
 
       {/* ── SECTION 3: Recent Operations / Showcase (White Phase) ── */}
-      <section className="py-20 md:py-28 px-6 md:px-12 border-t border-black/8">
+      <section className="relative z-10 py-20 md:py-28 px-6 md:px-12 border-t border-black/8">
         <div className="w-full">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div>
@@ -812,7 +823,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </section>
 
       {/* ── SECTION 7: Compact Wordmark Footer ───────────────────── */}
-      <footer className="pt-14 pb-10 px-6 md:px-12 bg-[#111111] border-t border-white/10">
+      <footer className="relative z-10 pt-14 pb-10 px-6 md:px-12 bg-[#111111] border-t border-white/10">
         <div className="w-full">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-10 pb-12">
             <div>
