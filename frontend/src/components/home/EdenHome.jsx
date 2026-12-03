@@ -383,18 +383,12 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         style={{ clipPath: whiteFloodClip }}
       />
       {/* ── Top Navigation Bar ────────────────────────────────────── */}
-      <header
-        className={`sticky top-0 z-40 w-full transition-colors duration-500 ${
-          isLightPhase ? "bg-white/80 backdrop-blur-md" : "bg-transparent"
-        }`}
-      >
+      <header className="sticky top-0 z-40 w-full mix-blend-difference text-white">
         <div className="w-full px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
           {/* Top-Left Brand Wordmark (Bitwip style) */}
           <button
             onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-            className={`inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase transition-colors duration-500 ${
-              isLightPhase ? "text-[#111111]" : "text-white"
-            }`}
+            className="inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase text-white"
             style={{ fontFamily: "'Unbounded', sans-serif" }}
           >
             <span>EDEN</span>
@@ -402,43 +396,29 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
           </button>
 
           {/* Right Nav Links */}
-          <nav
-            className={`flex items-center gap-5 md:gap-8 text-[13px] font-medium transition-colors duration-500 ${
-              isLightPhase ? "text-black/70" : "text-white/75"
-            }`}
-          >
+          <nav className="flex items-center gap-5 md:gap-8 text-[13px] font-medium text-white/85">
             <button
               onClick={scrollToTerminal}
-              className={`transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0 ${
-                isLightPhase ? "hover:text-[#111111]" : "hover:text-white"
-              }`}
+              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
             >
               Terminal
             </button>
             <button
               onClick={() => navigate("/operations")}
-              className={`transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0 ${
-                isLightPhase ? "hover:text-[#111111]" : "hover:text-white"
-              }`}
+              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
             >
               Archive
             </button>
             <button
               onClick={() => navigate("/library")}
-              className={`transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0 ${
-                isLightPhase ? "hover:text-[#111111]" : "hover:text-white"
-              }`}
+              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
             >
               Research
             </button>
             <button
               onClick={onOpenPalette}
               title="Command Palette (Ctrl+K)"
-              className={`flex items-center gap-1 transition-colors rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer border ${
-                isLightPhase
-                  ? "text-black/60 hover:text-[#111111] bg-black/5 hover:bg-black/10 border-black/10"
-                  : "text-white/50 hover:text-white bg-white/5 hover:bg-white/10 border-white/10"
-              }`}
+              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer border border-white/20 bg-transparent"
             >
               <Command size={11} />
               <span>K</span>
@@ -448,7 +428,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </header>
 
       {/* ── SECTION 1: Pure Centered Cinematic Hero (Dark) ──────── */}
-      <section className="relative z-10 min-h-[calc(100dvh-72px)] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
+      <section className="relative z-10 min-h-[calc(100dvh-72px)] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12 mix-blend-difference">
         <div className="w-full flex flex-col items-center justify-center text-center">
           {/* Giant Editorial Headline */}
           <motion.div
