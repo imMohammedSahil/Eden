@@ -377,7 +377,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
           isLightPhase ? "bg-white/80 backdrop-blur-md" : "bg-transparent"
         }`}
       >
-        <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
+        <div className="w-full px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
           {/* Top-Left Brand Wordmark (Bitwip style) */}
           <button
             onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
@@ -437,8 +437,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </header>
 
       {/* ── SECTION 1: Pure Centered Cinematic Hero (Dark) ──────── */}
-      <section className="relative min-h-[calc(100dvh-72px)] flex flex-col justify-between pt-4 pb-8 px-6 md:px-12 max-w-[1400px] mx-auto">
-        <div className="flex-1 flex flex-col items-center justify-center text-center">
+      <section className="relative min-h-[calc(100dvh-72px)] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
+        <div className="w-full flex flex-col items-center justify-center text-center">
           {/* Giant Editorial Headline */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -446,16 +446,16 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             transition={{ duration: 0.7, delay: 0.08 }}
             className="relative flex flex-col items-center select-none"
           >
-            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
+            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-10">
               <span
-                className="text-[clamp(3rem,8.5vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
                 style={{ fontFamily: "'Unbounded', sans-serif" }}
               >
                 TRUTH
               </span>
 
               <span
-                className="text-[clamp(3rem,8.5vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
                 style={{ fontFamily: "'Unbounded', sans-serif" }}
               >
                 MEETS
@@ -464,12 +464,12 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
             <div className="flex items-center justify-center gap-4 mt-2">
               <span
-                className="text-[clamp(3.6rem,10.5vw,8.6rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
+                className="text-[clamp(3.8rem,11.5vw,10rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
                 style={{ fontFamily: "'Spicy Rice', 'Fraunces', serif" }}
               >
                 CLARITY
               </span>
-              <Starburst size={34} color="#FF551A" className="mt-4 md:mt-8" />
+              <Starburst size={36} color="#FF551A" className="mt-4 md:mt-8" />
             </div>
           </motion.div>
 
@@ -486,43 +486,19 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             <ArrowRight size={13} className="rotate-90 text-[#FF551A]" />
           </motion.button>
         </div>
-
-        {/* Hero Bottom Telemetry Strip */}
-        <div className="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono tracking-wider uppercase text-white/70">
-          <div className="flex items-center gap-2">
-            <span>VISION OCR</span>
-            <span className="text-[#FF551A] font-semibold">ACTIVE</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>SPEECH DIARIZATION</span>
-            <span className="text-[#FF551A] font-semibold">READY</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>CLAIM XREF</span>
-            <span className="text-[#FF551A] font-semibold">12.4K SRC</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>FRAME SAMPLING</span>
-            <span className="text-[#FF551A] font-semibold">29.97 FPS</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <span>PIPELINE LATENCY</span>
-            <span className="text-[#FF551A] font-semibold">&lt;210MS</span>
-          </div>
-        </div>
       </section>
 
       {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
       <section
         ref={inputSectionRef}
-        className="relative min-h-[85dvh] flex flex-col items-center justify-center py-24 px-6 md:px-12 max-w-[1400px] mx-auto"
+        className="relative min-h-[85dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12"
       >
         <motion.div
           initial={{ opacity: 0, y: 28 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.65 }}
-          className="w-full max-w-3xl mx-auto"
+          className="w-full max-w-4xl mx-auto"
         >
           <div className="text-center mb-10">
             <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#FF551A] mb-3">
@@ -742,7 +718,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
       {/* ── SECTION 3: Recent Operations / Showcase (White Phase) ── */}
       <section className="py-20 md:py-28 px-6 md:px-12 border-t border-black/8">
-        <div className="max-w-[1320px] mx-auto">
+        <div className="w-full">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-[#FF551A] mb-2">
@@ -837,7 +813,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
       {/* ── SECTION 7: Compact Wordmark Footer ───────────────────── */}
       <footer className="pt-14 pb-10 px-6 md:px-12 bg-[#111111] border-t border-white/10">
-        <div className="max-w-[1320px] mx-auto">
+        <div className="w-full">
           <div className="grid grid-cols-2 md:grid-cols-3 gap-10 pb-12">
             <div>
               <p className="text-[11px] font-mono uppercase tracking-widest text-white/40 mb-4">PLATFORM</p>
