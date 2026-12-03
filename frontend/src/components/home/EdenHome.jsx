@@ -363,80 +363,52 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         scrollBehavior: "smooth",
       }}
     >
-      {/* ── Floating Pill Navbar ─────────────────────────────────── */}
-      <header className="fixed top-5 left-0 right-0 z-50 flex justify-center px-4 pointer-events-none">
-        <nav
-          className="pointer-events-auto flex items-center justify-between gap-4 md:gap-8 px-5 py-2.5 rounded-full border border-white/10 shadow-2xl"
-          style={{
-            background: "rgba(22, 22, 24, 0.82)",
-            backdropFilter: "blur(16px)",
-            WebkitBackdropFilter: "blur(16px)",
-          }}
+      {/* ── Top Navigation Bar ────────────────────────────────────── */}
+      <header className="w-full max-w-[1400px] mx-auto px-6 md:px-12 pt-7 pb-4 flex items-center justify-between">
+        {/* Top-Left Brand Wordmark (Bitwip style) */}
+        <button
+          onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+          className="inline-flex items-baseline gap-0.5 text-white font-black tracking-[-0.05em] text-2xl md:text-[28px] leading-none cursor-pointer bg-transparent border-0 p-0 uppercase"
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         >
-          {/* Brand */}
-          <button
-            onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-            className="flex items-center gap-1.5 text-white font-extrabold tracking-tight text-lg cursor-pointer bg-transparent border-0 p-0"
-          >
-            <span>EDEN</span>
-            <Starburst size={12} color="#FF551A" className="translate-y-0.5" />
-          </button>
+          <span>EDEN</span>
+          <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
+        </button>
 
-          {/* Center Nav Links */}
-          <div className="hidden md:flex items-center gap-7 text-[13px] font-medium text-white/75">
-            <button
-              onClick={scrollToTerminal}
-              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-            >
-              Terminal
-            </button>
-            <button
-              onClick={() => navigate("/operations")}
-              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-            >
-              Archive
-            </button>
-            <button
-              onClick={() => navigate("/library")}
-              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-            >
-              Research
-            </button>
-            <button
-              onClick={onOpenPalette}
-              title="Command Palette (Ctrl+K)"
-              className="flex items-center gap-1 text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 border border-white/10 rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer"
-            >
-              <Command size={11} />
-              <span>K</span>
-            </button>
-          </div>
-
-          {/* Right CTA Pill */}
+        {/* Right Nav Links */}
+        <nav className="flex items-center gap-5 md:gap-8 text-[13px] font-medium text-white/75">
           <button
             onClick={scrollToTerminal}
-            className="group flex items-center gap-3 pl-4 pr-1.5 py-1.5 rounded-full text-[13px] font-semibold text-white cursor-pointer border-0 transition-transform active:scale-95"
-            style={{ background: "#FF551A" }}
+            className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
           >
-            <span>Analyze</span>
-            <span className="w-7 h-7 rounded-full bg-[#111111] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
-              <ArrowRight size={14} className="text-white" />
-            </span>
+            Terminal
+          </button>
+          <button
+            onClick={() => navigate("/operations")}
+            className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
+          >
+            Archive
+          </button>
+          <button
+            onClick={() => navigate("/library")}
+            className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
+          >
+            Research
+          </button>
+          <button
+            onClick={onOpenPalette}
+            title="Command Palette (Ctrl+K)"
+            className="flex items-center gap-1 text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 border border-white/10 rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer"
+          >
+            <Command size={11} />
+            <span>K</span>
           </button>
         </nav>
       </header>
 
       {/* ── SECTION 1: Cinematic Hero + Input Terminal ───────────── */}
-      <section className="relative min-h-screen flex flex-col justify-between pt-32 pb-8 px-6 md:px-12 max-w-[1400px] mx-auto">
+      <section className="relative min-h-[calc(100vh-80px)] flex flex-col justify-between pt-8 pb-8 px-6 md:px-12 max-w-[1400px] mx-auto">
         <div className="flex-1 flex flex-col items-center justify-center text-center">
-          <motion.p
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-            className="text-base md:text-xl text-white/80 font-medium tracking-tight mb-6"
-          >
-            The multimodal intelligence engine where
-          </motion.p>
 
           {/* Giant Editorial Headline + Layered Visual Card */}
           <motion.div
