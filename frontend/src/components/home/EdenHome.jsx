@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -239,6 +239,14 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const placeholder = useTypingPlaceholder(PLACEHOLDERS);
   const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
 
+  const { scrollY } = useScroll({ container: scrollContainerRef });
+  const pageBg = useTransform(scrollY, [120, 480], ["#111111", "#FFFFFF"]);
+  const [isLightPhase, setIsLightPhase] = useState(false);
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setIsLightPhase(latest > 300);
+  });
+
   const scrollToTerminal = useCallback(() => {
     inputSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
     setTimeout(() => urlInputRef.current?.focus(), 450);
@@ -351,71 +359,92 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const recentOps = operations.filter((o) => o.riskLevel !== "pending").slice(0, 3);
 
   return (
-    <div
+    <motion.div
       ref={scrollContainerRef}
       style={{
         height: "100dvh",
         overflowY: "auto",
         overflowX: "hidden",
-        background: "#111111",
-        color: "#F4F4F0",
+        backgroundColor: pageBg,
+        color: isLightPhase ? "#111111" : "#F4F4F0",
         fontFamily: "'Plus Jakarta Sans', 'Geist', sans-serif",
         scrollBehavior: "smooth",
       }}
     >
       {/* ── Top Navigation Bar ────────────────────────────────────── */}
-      <header className="w-full max-w-[1400px] mx-auto px-6 md:px-12 pt-7 pb-4 flex items-center justify-between">
-        {/* Top-Left Brand Wordmark (Bitwip style) */}
-        <button
-          onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-          className="inline-flex items-baseline gap-0.5 text-white font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase"
-          style={{ fontFamily: "'Unbounded', sans-serif" }}
-        >
-          <span>EDEN</span>
-          <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
-        </button>
+      <header
+        className={`sticky top-0 z-40 w-full transition-colors duration-500 ${
+          isLightPhase ? "bg-white/80 backdrop-blur-md" : "bg-transparent"
+        }`}
+      >
+        <div className="max-w-[1400px] mx-auto px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
+          {/* Top-Left Brand Wordmark (Bitwip style) */}
+          <button
+            onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+            className={`inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase transition-colors duration-500 ${
+              isLightPhase ? "text-[#111111]" : "text-white"
+            }`}
+            style={{ fontFamily: "'Unbounded', sans-serif" }}
+          >
+            <span>EDEN</span>
+            <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
+          </button>
 
-        {/* Right Nav Links */}
-        <nav className="flex items-center gap-5 md:gap-8 text-[13px] font-medium text-white/75">
-          <button
-            onClick={scrollToTerminal}
-            className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
+          {/* Right Nav Links */}
+          <nav
+            className={`flex items-center gap-5 md:gap-8 text-[13px] font-medium transition-colors duration-500 ${
+              isLightPhase ? "text-black/70" : "text-white/75"
+            }`}
           >
-            Terminal
-          </button>
-          <button
-            onClick={() => navigate("/operations")}
-            className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-          >
-            Archive
-          </button>
-          <button
-            onClick={() => navigate("/library")}
-            className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-          >
-            Research
-          </button>
-          <button
-            onClick={onOpenPalette}
-            title="Command Palette (Ctrl+K)"
-            className="flex items-center gap-1 text-white/50 hover:text-white transition-colors bg-white/5 hover:bg-white/10 border border-white/10 rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer"
-          >
-            <Command size={11} />
-            <span>K</span>
-          </button>
-        </nav>
+            <button
+              onClick={scrollToTerminal}
+              className={`transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0 ${
+                isLightPhase ? "hover:text-[#111111]" : "hover:text-white"
+              }`}
+            >
+              Terminal
+            </button>
+            <button
+              onClick={() => navigate("/operations")}
+              className={`transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0 ${
+                isLightPhase ? "hover:text-[#111111]" : "hover:text-white"
+              }`}
+            >
+              Archive
+            </button>
+            <button
+              onClick={() => navigate("/library")}
+              className={`transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0 ${
+                isLightPhase ? "hover:text-[#111111]" : "hover:text-white"
+              }`}
+            >
+              Research
+            </button>
+            <button
+              onClick={onOpenPalette}
+              title="Command Palette (Ctrl+K)"
+              className={`flex items-center gap-1 transition-colors rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer border ${
+                isLightPhase
+                  ? "text-black/60 hover:text-[#111111] bg-black/5 hover:bg-black/10 border-black/10"
+                  : "text-white/50 hover:text-white bg-white/5 hover:bg-white/10 border-white/10"
+              }`}
+            >
+              <Command size={11} />
+              <span>K</span>
+            </button>
+          </nav>
+        </div>
       </header>
 
-      {/* ── SECTION 1: Cinematic Hero + Input Terminal ───────────── */}
-      <section className="relative min-h-[calc(100vh-80px)] flex flex-col justify-between pt-8 pb-8 px-6 md:px-12 max-w-[1400px] mx-auto">
+      {/* ── SECTION 1: Pure Centered Cinematic Hero (Dark) ──────── */}
+      <section className="relative min-h-[calc(100dvh-72px)] flex flex-col justify-between pt-4 pb-8 px-6 md:px-12 max-w-[1400px] mx-auto">
         <div className="flex-1 flex flex-col items-center justify-center text-center">
-
-          {/* Giant Editorial Headline + Layered Visual Card */}
+          {/* Giant Editorial Headline */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.08 }}
-            className="relative flex flex-col items-center select-none mb-10"
+            className="relative flex flex-col items-center select-none"
           >
             <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
               <span
@@ -444,225 +473,22 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             </div>
           </motion.div>
 
-          {/* ── Primary Input Console ─────────────────────────────── */}
-          <motion.div
-            ref={inputSectionRef}
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.16 }}
-            className="w-full max-w-3xl mx-auto"
+          {/* Subtle Scroll Cue */}
+          <motion.button
+            type="button"
+            onClick={scrollToTerminal}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="mt-14 inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.2em] text-white/45 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
           >
-            <div
-              className="rounded-3xl p-4 md:p-6 border border-white/12 shadow-2xl text-left transition-all"
-              style={{
-                background: "rgba(22, 22, 25, 0.9)",
-                backdropFilter: "blur(20px)",
-                boxShadow: "0 24px 80px rgba(0,0,0,0.65)",
-              }}
-            >
-              {/* Top Bar: Source Tabs + Mode Pills */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-white/10">
-                {/* Input Type Switcher */}
-                <div className="flex items-center gap-1.5 bg-black/40 p-1 rounded-full border border-white/10">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInputTab("url");
-                      setErrorMsg(null);
-                    }}
-                    className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 ${
-                      inputTab === "url" ? "bg-white text-[#111111]" : "bg-transparent text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <Link2 size={13} />
-                    <span>Link Analysis</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setInputTab("upload");
-                      setErrorMsg(null);
-                    }}
-                    className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 ${
-                      inputTab === "upload" ? "bg-white text-[#111111]" : "bg-transparent text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <Upload size={13} />
-                    <span>Media Upload</span>
-                  </button>
-                </div>
-
-                {/* Modality Selector */}
-                <div className="flex items-center gap-2">
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-white/40 hidden sm:inline">
-                    Mode:
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMode("text")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                      selectedMode === "text"
-                        ? "border-[#FF551A] bg-[#FF551A]/15 text-white"
-                        : "border-white/10 bg-transparent text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <ScanLine size={12} className={selectedMode === "text" ? "text-[#FF551A]" : ""} />
-                    <span>Visual OCR</span>
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedMode("audio")}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
-                      selectedMode === "audio"
-                        ? "border-[#FF551A] bg-[#FF551A]/15 text-white"
-                        : "border-white/10 bg-transparent text-white/60 hover:text-white"
-                    }`}
-                  >
-                    <FileAudio size={12} className={selectedMode === "audio" ? "text-[#FF551A]" : ""} />
-                    <span>Audio & Speech</span>
-                  </button>
-                </div>
-              </div>
-
-              {/* Input Area */}
-              {inputTab === "url" ? (
-                <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                  <div className="relative flex-1">
-                    <input
-                      ref={urlInputRef}
-                      type="url"
-                      value={url}
-                      onChange={(e) => setUrl(e.target.value)}
-                      placeholder={placeholder || "https://instagram.com/reel/..."}
-                      disabled={isSubmitting || !!activeJobId}
-                      className="w-full bg-black/50 text-white placeholder:text-white/35 text-sm md:text-base px-5 py-4 rounded-2xl border border-white/10 focus:border-[#FF551A] focus:outline-none transition-colors font-mono"
-                    />
-                    {url && !activeJobId && (
-                      <button
-                        type="button"
-                        onClick={() => setUrl("")}
-                        aria-label="Clear URL"
-                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/40 hover:text-white bg-transparent border-0 cursor-pointer p-1"
-                      >
-                        <X size={15} />
-                      </button>
-                    )}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={!url.trim() || isSubmitting || !!activeJobId}
-                    className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                    style={{ background: "#FF551A" }}
-                  >
-                    <span>{isSubmitting ? "Dispatching..." : "Run Analysis"}</span>
-                    <span className="w-9 h-9 rounded-full bg-[#111111] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
-                      {isSubmitting ? (
-                        <Loader2 size={15} className="animate-spin text-white" />
-                      ) : (
-                        <ArrowRight size={15} className="text-white" />
-                      )}
-                    </span>
-                  </button>
-                </form>
-              ) : (
-                <div
-                  onDragOver={(e) => {
-                    e.preventDefault();
-                    setIsDragging(true);
-                  }}
-                  onDragLeave={() => setIsDragging(false)}
-                  onDrop={(e) => {
-                    e.preventDefault();
-                    setIsDragging(false);
-                    const file = e.dataTransfer?.files?.[0];
-                    if (file) handleFileProcess(file);
-                  }}
-                  onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
-                  className={`relative rounded-2xl border border-dashed p-7 text-center transition-all cursor-pointer ${
-                    isDragging
-                      ? "border-[#FF551A] bg-[#FF551A]/10"
-                      : "border-white/15 bg-black/40 hover:border-white/30"
-                  }`}
-                >
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept={ACCEPTED_EXTS.join(",")}
-                    className="hidden"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file) handleFileProcess(file);
-                      e.target.value = "";
-                    }}
-                  />
-
-                  {uploadProgress !== null ? (
-                    <div className="space-y-3 max-w-md mx-auto">
-                      <div className="flex items-center justify-between text-xs font-mono text-white/80">
-                        <span className="truncate max-w-[220px]">{selectedFile?.name}</span>
-                        <span className="text-[#FF551A]">{uploadProgress}%</span>
-                      </div>
-                      <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
-                        <div
-                          className="h-full rounded-full transition-all duration-200"
-                          style={{ width: `${uploadProgress}%`, background: "#FF551A" }}
-                        />
-                      </div>
-                      <p className="text-[11px] font-mono text-white/45">
-                        Uploading {selectedFile ? formatBytes(selectedFile.size) : ""} to forensic pipeline...
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="w-11 h-11 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mb-1">
-                        <Film size={18} className="text-[#FF551A]" />
-                      </div>
-                      <p className="text-sm font-medium text-white">
-                        Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
-                      </p>
-                      <p className="text-xs font-mono text-white/40">
-                        MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Error Banner */}
-              <AnimatePresence>
-                {errorMsg && (
-                  <motion.div
-                    initial={{ opacity: 0, height: 0 }}
-                    animate={{ opacity: 1, height: "auto" }}
-                    exit={{ opacity: 0, height: 0 }}
-                    className="mt-4 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-400 text-xs font-mono"
-                  >
-                    <AlertCircle size={15} className="shrink-0" />
-                    <span>{errorMsg}</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Live JobStatus Panel when active */}
-            <AnimatePresence>
-              {activeJobId && (
-                <motion.div
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  className="mt-6 rounded-3xl overflow-hidden border border-white/10 bg-[#0A0A0C] p-4 md:p-6 text-left shadow-2xl"
-                >
-                  <JobStatus jobId={activeJobId} onComplete={handleJobComplete} onReset={handleReset} />
-                </motion.div>
-              )}
-            </AnimatePresence>
-          </motion.div>
+            <span>Scroll to analyze</span>
+            <ArrowRight size={13} className="rotate-90 text-[#FF551A]" />
+          </motion.button>
         </div>
 
-        {/* Hero Bottom Telemetry Strip (Bitwip city-time bar equivalent) */}
-        <div className="mt-12 pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono tracking-wider uppercase text-white/70">
+        {/* Hero Bottom Telemetry Strip */}
+        <div className="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-[11px] font-mono tracking-wider uppercase text-white/70">
           <div className="flex items-center gap-2">
             <span>VISION OCR</span>
             <span className="text-[#FF551A] font-semibold">ACTIVE</span>
@@ -686,22 +512,250 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         </div>
       </section>
 
-      {/* ── SECTION 6: Recent Operations / Showcase ──────────────── */}
-      <section className="py-20 md:py-28 px-6 md:px-12 bg-[#111111]">
+      {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
+      <section
+        ref={inputSectionRef}
+        className="relative min-h-[85dvh] flex flex-col items-center justify-center py-24 px-6 md:px-12 max-w-[1400px] mx-auto"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65 }}
+          className="w-full max-w-3xl mx-auto"
+        >
+          <div className="text-center mb-10">
+            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#FF551A] mb-3">
+              ANALYSIS TERMINAL
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+              Drop a link or media file to verify.
+            </h2>
+          </div>
+
+          <div
+            className="rounded-3xl p-4 md:p-6 border border-black/10 text-left transition-all bg-white"
+            style={{
+              boxShadow: "0 24px 80px rgba(0, 0, 0, 0.08)",
+            }}
+          >
+            {/* Top Bar: Source Tabs + Mode Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-black/10">
+              {/* Input Type Switcher */}
+              <div className="flex items-center gap-1.5 bg-[#F4F4F0] p-1 rounded-full border border-black/8">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputTab("url");
+                    setErrorMsg(null);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 ${
+                    inputTab === "url" ? "bg-[#111111] text-white" : "bg-transparent text-black/55 hover:text-[#111111]"
+                  }`}
+                >
+                  <Link2 size={13} />
+                  <span>Link Analysis</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setInputTab("upload");
+                    setErrorMsg(null);
+                  }}
+                  className={`flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer border-0 ${
+                    inputTab === "upload" ? "bg-[#111111] text-white" : "bg-transparent text-black/55 hover:text-[#111111]"
+                  }`}
+                >
+                  <Upload size={13} />
+                  <span>Media Upload</span>
+                </button>
+              </div>
+
+              {/* Modality Selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-black/40 hidden sm:inline">
+                  Mode:
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedMode("text")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+                    selectedMode === "text"
+                      ? "border-[#FF551A] bg-[#FF551A]/10 text-[#111111]"
+                      : "border-black/12 bg-transparent text-black/60 hover:text-[#111111]"
+                  }`}
+                >
+                  <ScanLine size={12} className={selectedMode === "text" ? "text-[#FF551A]" : ""} />
+                  <span>Visual OCR</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedMode("audio")}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
+                    selectedMode === "audio"
+                      ? "border-[#FF551A] bg-[#FF551A]/10 text-[#111111]"
+                      : "border-black/12 bg-transparent text-black/60 hover:text-[#111111]"
+                  }`}
+                >
+                  <FileAudio size={12} className={selectedMode === "audio" ? "text-[#FF551A]" : ""} />
+                  <span>Audio & Speech</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Input Area */}
+            {inputTab === "url" ? (
+              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                <div className="relative flex-1">
+                  <input
+                    ref={urlInputRef}
+                    type="url"
+                    value={url}
+                    onChange={(e) => setUrl(e.target.value)}
+                    placeholder={placeholder || "https://instagram.com/reel/..."}
+                    disabled={isSubmitting || !!activeJobId}
+                    className="w-full bg-[#F7F7F5] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-2xl border border-black/10 focus:border-[#FF551A] focus:bg-white focus:outline-none transition-colors font-mono"
+                  />
+                  {url && !activeJobId && (
+                    <button
+                      type="button"
+                      onClick={() => setUrl("")}
+                      aria-label="Clear URL"
+                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black/40 hover:text-[#111111] bg-transparent border-0 cursor-pointer p-1"
+                    >
+                      <X size={15} />
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={!url.trim() || isSubmitting || !!activeJobId}
+                  className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
+                  style={{ background: "#FF551A" }}
+                >
+                  <span>{isSubmitting ? "Dispatching..." : "Run Analysis"}</span>
+                  <span className="w-9 h-9 rounded-full bg-[#111111] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                    {isSubmitting ? (
+                      <Loader2 size={15} className="animate-spin text-white" />
+                    ) : (
+                      <ArrowRight size={15} className="text-white" />
+                    )}
+                  </span>
+                </button>
+              </form>
+            ) : (
+              <div
+                onDragOver={(e) => {
+                  e.preventDefault();
+                  setIsDragging(true);
+                }}
+                onDragLeave={() => setIsDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setIsDragging(false);
+                  const file = e.dataTransfer?.files?.[0];
+                  if (file) handleFileProcess(file);
+                }}
+                onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
+                className={`relative rounded-2xl border border-dashed p-7 text-center transition-all cursor-pointer ${
+                  isDragging
+                    ? "border-[#FF551A] bg-[#FF551A]/10"
+                    : "border-black/15 bg-[#F7F7F5] hover:border-black/35"
+                }`}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept={ACCEPTED_EXTS.join(",")}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) handleFileProcess(file);
+                    e.target.value = "";
+                  }}
+                />
+
+                {uploadProgress !== null ? (
+                  <div className="space-y-3 max-w-md mx-auto">
+                    <div className="flex items-center justify-between text-xs font-mono text-black/80">
+                      <span className="truncate max-w-[220px]">{selectedFile?.name}</span>
+                      <span className="text-[#FF551A]">{uploadProgress}%</span>
+                    </div>
+                    <div className="w-full h-1.5 rounded-full bg-black/10 overflow-hidden">
+                      <div
+                        className="h-full rounded-full transition-all duration-200"
+                        style={{ width: `${uploadProgress}%`, background: "#FF551A" }}
+                      />
+                    </div>
+                    <p className="text-[11px] font-mono text-black/50">
+                      Uploading {selectedFile ? formatBytes(selectedFile.size) : ""} to forensic pipeline...
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-2">
+                    <div className="w-11 h-11 rounded-full bg-black/5 border border-black/10 flex items-center justify-center mb-1">
+                      <Film size={18} className="text-[#FF551A]" />
+                    </div>
+                    <p className="text-sm font-medium text-[#111111]">
+                      Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
+                    </p>
+                    <p className="text-xs font-mono text-black/45">
+                      MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
+                    </p>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Error Banner */}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-4 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 text-xs font-mono"
+                >
+                  <AlertCircle size={15} className="shrink-0" />
+                  <span>{errorMsg}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+
+          {/* Live JobStatus Panel when active */}
+          <AnimatePresence>
+            {activeJobId && (
+              <motion.div
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -12 }}
+                className="mt-6 rounded-3xl overflow-hidden border border-black/10 bg-[#111111] p-4 md:p-6 text-left shadow-2xl"
+              >
+                <JobStatus jobId={activeJobId} onComplete={handleJobComplete} onReset={handleReset} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </section>
+
+      {/* ── SECTION 3: Recent Operations / Showcase (White Phase) ── */}
+      <section className="py-20 md:py-28 px-6 md:px-12 border-t border-black/8">
         <div className="max-w-[1320px] mx-auto">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-[#FF551A] mb-2">
                 {recentOps.length > 0 ? "RECENT ANALYSES" : "ENGINE HIGHLIGHTS"}
               </p>
-              <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-white">
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-[#111111]">
                 {recentOps.length > 0 ? "Latest verified dossiers." : "Engineered for signal clarity."}
               </h2>
             </div>
             <button
               type="button"
               onClick={() => navigate("/operations")}
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70 hover:text-white border border-white/15 rounded-full px-4 py-2 bg-transparent cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-black/70 hover:text-[#111111] border border-black/15 rounded-full px-4 py-2 bg-transparent cursor-pointer transition-colors"
             >
               <span>Open Archive</span>
               <ArrowRight size={13} />
@@ -714,10 +768,10 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   <div
                     key={op.id}
                     onClick={() => navigate(`/operation/${op.id}`)}
-                    className="group rounded-2xl p-6 border border-white/10 bg-[#18181B] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
+                    className="group rounded-2xl p-6 border border-black/10 bg-[#F7F7F5] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/5 text-white/70">
+                      <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/5 text-black/70">
                         {op.riskLevel || "COMPLETED"}
                       </span>
                       {op.riskScore !== null && op.riskScore !== undefined && (
@@ -725,12 +779,12 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                       )}
                     </div>
                     <div className="my-6">
-                      <h3 className="text-lg font-semibold text-white truncate">{op.label}</h3>
-                      <p className="text-xs font-mono text-white/40 mt-1">
+                      <h3 className="text-lg font-semibold text-[#111111] truncate">{op.label}</h3>
+                      <p className="text-xs font-mono text-black/45 mt-1">
                         {new Date(op.timestamp).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-white/75 group-hover:text-white">
+                    <div className="flex items-center justify-between text-xs font-semibold text-black/70 group-hover:text-[#111111]">
                       <span>View report</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -759,19 +813,19 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   <div
                     key={card.title}
                     onClick={scrollToTerminal}
-                    className="group rounded-2xl p-7 border border-white/10 bg-[#18181B] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between min-h-[240px]"
+                    className="group rounded-2xl p-7 border border-black/10 bg-[#F7F7F5] hover:border-black/25 transition-all cursor-pointer flex flex-col justify-between min-h-[240px]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-white/50">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-black/50">
                         {card.tag}
                       </span>
                       <card.icon size={18} className="text-[#FF551A]" />
                     </div>
                     <div className="my-6">
-                      <h3 className="text-xl font-semibold text-white mb-2">{card.title}</h3>
-                      <p className="text-sm text-white/60 leading-relaxed">{card.desc}</p>
+                      <h3 className="text-xl font-semibold text-[#111111] mb-2">{card.title}</h3>
+                      <p className="text-sm text-black/60 leading-relaxed">{card.desc}</p>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-white/75 group-hover:text-[#FF551A] transition-colors">
+                    <div className="flex items-center justify-between text-xs font-semibold text-black/75 group-hover:text-[#FF551A] transition-colors">
                       <span>Test in terminal</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -854,6 +908,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
           </div>
         </div>
       </footer>
-    </div>
+    </motion.div>
   );
 }
