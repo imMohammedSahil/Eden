@@ -572,7 +572,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             </div>
 
             {/* Input Area (Fixed height across tabs) */}
-            <div className="min-h-[164px] flex flex-col justify-center">
+            <div className="min-h-[76px] flex flex-col justify-center">
             {inputTab === "url" ? (
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <div className="relative flex-1">
@@ -627,7 +627,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   if (file) handleFileProcess(file);
                 }}
                 onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
-                className={`relative rounded-2xl border border-dashed p-6 min-h-[164px] flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
+                className={`relative rounded-2xl border border-dashed px-5 py-3.5 min-h-[76px] flex items-center justify-center transition-all cursor-pointer ${
                   isDragging
                     ? "border-[#FF551A] bg-[#FF551A]/10"
                     : "border-black/15 bg-[#F7F7F5] hover:border-black/35"
@@ -646,7 +646,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                 />
 
                 {uploadProgress !== null ? (
-                  <div className="space-y-3 max-w-md mx-auto">
+                  <div className="space-y-2 w-full max-w-md mx-auto">
                     <div className="flex items-center justify-between text-xs font-mono text-black/80">
                       <span className="truncate max-w-[220px]">{selectedFile?.name}</span>
                       <span className="text-[#FF551A]">{uploadProgress}%</span>
@@ -657,21 +657,23 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                         style={{ width: `${uploadProgress}%`, background: "#FF551A" }}
                       />
                     </div>
-                    <p className="text-[11px] font-mono text-black/50">
+                    <p className="text-[11px] font-mono text-black/50 text-center">
                       Uploading {selectedFile ? formatBytes(selectedFile.size) : ""} to forensic pipeline...
                     </p>
                   </div>
                 ) : (
-                  <div className="flex flex-col items-center gap-2">
-                    <div className="w-11 h-11 rounded-full bg-black/5 border border-black/10 flex items-center justify-center mb-1">
-                      <Film size={18} className="text-[#FF551A]" />
+                  <div className="flex items-center gap-3.5 text-left">
+                    <div className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center shrink-0">
+                      <Film size={17} className="text-[#FF551A]" />
                     </div>
-                    <p className="text-sm font-medium text-[#111111]">
-                      Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
-                    </p>
-                    <p className="text-xs font-mono text-black/45">
-                      MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
-                    </p>
+                    <div>
+                      <p className="text-sm font-medium text-[#111111]">
+                        Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
+                      </p>
+                      <p className="text-xs font-mono text-black/45">
+                        MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
+                      </p>
+                    </div>
                   </div>
                 )}
               </div>
