@@ -368,8 +368,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         {/* Top-Left Brand Wordmark (Bitwip style) */}
         <button
           onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-          className="inline-flex items-baseline gap-0.5 text-white font-black tracking-[-0.05em] text-2xl md:text-[28px] leading-none cursor-pointer bg-transparent border-0 p-0 uppercase"
-          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          className="inline-flex items-baseline gap-0.5 text-white font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase"
+          style={{ fontFamily: "'Unbounded', sans-serif" }}
         >
           <span>EDEN</span>
           <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
@@ -417,20 +417,26 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             transition={{ duration: 0.7, delay: 0.08 }}
             className="relative flex flex-col items-center select-none mb-10"
           >
-            <div className="flex flex-wrap items-center justify-center gap-3 md:gap-6">
-              <span className="text-[clamp(3.2rem,9vw,7.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-white">
+            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-8">
+              <span
+                className="text-[clamp(3rem,8.5vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                style={{ fontFamily: "'Unbounded', sans-serif" }}
+              >
                 TRUTH
               </span>
 
-              <span className="text-[clamp(3.2rem,9vw,7.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-white">
+              <span
+                className="text-[clamp(3rem,8.5vw,7rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                style={{ fontFamily: "'Unbounded', sans-serif" }}
+              >
                 MEETS
               </span>
             </div>
 
             <div className="flex items-center justify-center gap-4 mt-2">
               <span
-                className="text-[clamp(3.5rem,10vw,8.2rem)] font-black leading-[0.92] tracking-[-0.03em] text-white"
-                style={{ fontFamily: "'Fraunces', serif" }}
+                className="text-[clamp(3.6rem,10.5vw,8.6rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
+                style={{ fontFamily: "'Spicy Rice', 'Fraunces', serif" }}
               >
                 CLARITY
               </span>
