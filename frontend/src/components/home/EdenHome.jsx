@@ -214,6 +214,7 @@ function formatBytes(bytes) {
 export default function EdenHome({ addOperation, operations = [], onOpenPalette }) {
   const navigate = useNavigate();
   const scrollContainerRef = useRef(null);
+  const heroPinRef = useRef(null);
   const inputSectionRef = useRef(null);
   const urlInputRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -239,18 +240,17 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const placeholder = useTypingPlaceholder(PLACEHOLDERS);
   const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
 
-  const { scrollY } = useScroll({ container: scrollContainerRef });
-  const smoothScrollY = useSpring(scrollY, { stiffness: 55, damping: 22, restDelta: 0.5 });
-  const whiteFloodClip = useTransform(
-    smoothScrollY,
-    [40, 620],
-    ["circle(0% at 50% 100%)", "circle(155% at 50% 100%)"]
-  );
-  const [isLightPhase, setIsLightPhase] = useState(false);
-
-  useMotionValueEvent(smoothScrollY, "change", (latest) => {
-    setIsLightPhase(latest > 340);
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroPinRef,
+    container: scrollContainerRef,
+    offset: ["start start", "end end"],
   });
+  const smoothProgress = useSpring(heroProgress, { stiffness: 70, damping: 24, restDelta: 0.001 });
+  const whiteFloodClip = useTransform(
+    smoothProgress,
+    [0.02, 0.85],
+    ["circle(0% at 50% 100%)", "circle(160% at 50% 100%)"]
+  );
 
   const scrollToTerminal = useCallback(() => {
     inputSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -364,26 +364,26 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const recentOps = operations.filter((o) => o.riskLevel !== "pending").slice(0, 3);
 
   return (
-    <motion.div
+    <div
       ref={scrollContainerRef}
       style={{
         height: "100dvh",
         overflowY: "auto",
         overflowX: "hidden",
         background: "#111111",
-        color: isLightPhase ? "#111111" : "#F4F4F0",
+        color: "#F4F4F0",
         fontFamily: "'Plus Jakarta Sans', 'Geist', sans-serif",
         scrollBehavior: "smooth",
       }}
     >
-      {/* ── Radial White Flood Overlay (Center -> Outward) ───────── */}
+      {/* ── Radial White Flood Overlay (Bottom Center -> Outward) ── */}
       <motion.div
         aria-hidden="true"
         className="fixed inset-0 bg-white pointer-events-none z-0"
         style={{ clipPath: whiteFloodClip }}
       />
       {/* ── Top Navigation Bar ────────────────────────────────────── */}
-      <header className="sticky top-0 z-40 w-full mix-blend-difference text-white">
+      <header className="fixed top-0 left-0 right-0 z-40 w-full mix-blend-difference text-white">
         <div className="w-full px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
           {/* Top-Left Brand Wordmark (Bitwip style) */}
           <button
@@ -427,8 +427,9 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         </div>
       </header>
 
-      {/* ── SECTION 1: Pure Centered Cinematic Hero (Dark) ──────── */}
-      <section className="relative z-10 min-h-[calc(100dvh-72px)] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12 mix-blend-difference">
+      {/* ── SECTION 1: Pinned Hero Fill Sequence ─────────────────── */}
+      <div ref={heroPinRef} className="relative z-10 h-[210dvh] w-full mix-blend-difference">
+        <section className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
         <div className="w-full flex flex-col items-center justify-center text-center">
           {/* Giant Editorial Headline */}
           <motion.div
@@ -477,7 +478,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             <ArrowRight size={13} className="rotate-90 text-[#FF551A]" />
           </motion.button>
         </div>
-      </section>
+        </section>
+      </div>
 
       {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
       <section
@@ -875,6 +877,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
           </div>
         </div>
       </footer>
-    </motion.div>
+    </div>
   );
 }
