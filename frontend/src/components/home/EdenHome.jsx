@@ -25,8 +25,8 @@ import JobStatus from "../JobStatus";
 import LiquidTabSwitch from "./LiquidTabSwitch";
 
 const MODE_OPTIONS = [
-  { id: "text", label: "Visual OCR", icon: ScanLine },
-  { id: "audio", label: "Audio & Speech", icon: FileAudio },
+  { id: "text", label: "Visual OCR" },
+  { id: "audio", label: "Audio & Speech" },
 ];
 
 /* ─── Constants ─────────────────────────────────────────────────── */
