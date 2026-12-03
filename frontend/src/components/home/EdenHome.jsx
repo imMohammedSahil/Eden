@@ -508,9 +508,10 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
           </div>
 
           <div
-            className="rounded-3xl p-4 md:p-6 border border-black/10 text-left transition-all bg-white"
+            className="rounded-[32px] p-5 md:p-6 border border-white/80 text-left transition-all bg-gradient-to-b from-[#FFFFFF] to-[#F3F3EE]"
             style={{
-              boxShadow: "0 24px 80px rgba(0, 0, 0, 0.08)",
+              boxShadow:
+                "0 28px 60px -14px rgba(0, 0, 0, 0.16), 0 10px 24px -8px rgba(0, 0, 0, 0.08), inset 0 4px 10px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(0, 0, 0, 0.06)",
             }}
           >
             {/* Top Bar: Source Tabs + Mode Pills */}
@@ -551,7 +552,11 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                     onChange={(e) => setUrl(e.target.value)}
                     placeholder={placeholder || "https://instagram.com/reel/..."}
                     disabled={isSubmitting || !!activeJobId}
-                    className="w-full bg-[#F7F7F5] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-2xl border border-black/10 focus:border-[#FF551A] focus:bg-white focus:outline-none transition-colors font-mono"
+                    className="w-full bg-[#ECECE7] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-[22px] border border-black/[0.06] focus:border-[#FF551A]/60 focus:bg-[#F6F6F2] focus:ring-2 focus:ring-[#FF551A]/15 focus:outline-none transition-all font-mono"
+                    style={{
+                      boxShadow:
+                        "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                    }}
                   />
                   {url && !activeJobId && (
                     <button
@@ -568,11 +573,20 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                 <button
                   type="submit"
                   disabled={!url.trim() || isSubmitting || !!activeJobId}
-                  className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all disabled:opacity-40 disabled:cursor-not-allowed shrink-0"
-                  style={{ background: "#FF551A" }}
+                  className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all active:translate-y-[1px] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 bg-gradient-to-b from-[#FF6E3B] to-[#EE4409]"
+                  style={{
+                    boxShadow:
+                      "0 10px 22px -4px rgba(255, 85, 26, 0.45), 0 4px 8px rgba(0, 0, 0, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.42), inset 0 -4px 7px rgba(155, 35, 0, 0.38)",
+                  }}
                 >
                   <span>{isSubmitting ? "Dispatching..." : "Run Analysis"}</span>
-                  <span className="w-9 h-9 rounded-full bg-[#111111] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                  <span
+                    className="w-9 h-9 rounded-full bg-gradient-to-b from-[#2A2A2E] to-[#0D0D0F] flex items-center justify-center transition-transform group-hover:translate-x-0.5"
+                    style={{
+                      boxShadow:
+                        "inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 4px rgba(0, 0, 0, 0.35)",
+                    }}
+                  >
                     {isSubmitting ? (
                       <Loader2 size={15} className="animate-spin text-white" />
                     ) : (
@@ -595,11 +609,15 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   if (file) handleFileProcess(file);
                 }}
                 onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
-                className={`relative rounded-2xl border border-dashed px-5 py-3.5 min-h-[76px] flex items-center justify-center transition-all cursor-pointer ${
+                className={`relative rounded-[22px] border border-dashed px-5 py-3.5 min-h-[76px] flex items-center justify-center transition-all cursor-pointer ${
                   isDragging
                     ? "border-[#FF551A] bg-[#FF551A]/10"
-                    : "border-black/15 bg-[#F7F7F5] hover:border-black/35"
+                    : "border-black/15 bg-[#ECECE7] hover:border-black/35"
                 }`}
+                style={{
+                  boxShadow:
+                    "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                }}
               >
                 <input
                   ref={fileInputRef}
