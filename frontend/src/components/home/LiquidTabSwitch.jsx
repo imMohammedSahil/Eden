@@ -136,11 +136,12 @@ export default function LiquidTabSwitch({
         const dx = target.x - body.position.x;
         const dy = target.y - body.position.y;
 
-        const fx = dx * 0.00055 - body.velocity.x * 0.016;
+        const fx = (dx * 0.00012 - body.velocity.x * 0.0045) * body.mass;
         const fy =
-          dy * 0.00062 -
-          body.velocity.y * 0.016 -
-          engine.gravity.y * engine.gravity.scale * body.mass;
+          (dy * 0.00015 -
+            body.velocity.y * 0.0045 -
+            engine.gravity.y * engine.gravity.scale) *
+          body.mass;
         Body.applyForce(body, body.position, { x: fx, y: fy });
       }
     });
@@ -149,9 +150,9 @@ export default function LiquidTabSwitch({
     let lastTime = performance.now();
 
     const tick = (now) => {
-      const dt = Math.min(32, now - lastTime);
+      const dt = Math.min(16.667, Math.max(4, now - lastTime));
       lastTime = now;
-      Engine.update(engine, dt || 16.67);
+      Engine.update(engine, dt);
 
       ctx.save();
       ctx.scale(dpr, dpr);
