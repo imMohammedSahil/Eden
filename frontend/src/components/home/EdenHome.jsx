@@ -571,7 +571,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
               </div>
             </div>
 
-            {/* Input Area */}
+            {/* Input Area (Fixed height across tabs) */}
+            <div className="min-h-[164px] flex flex-col justify-center">
             {inputTab === "url" ? (
               <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <div className="relative flex-1">
@@ -626,7 +627,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   if (file) handleFileProcess(file);
                 }}
                 onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
-                className={`relative rounded-2xl border border-dashed p-7 text-center transition-all cursor-pointer ${
+                className={`relative rounded-2xl border border-dashed p-6 min-h-[164px] flex flex-col items-center justify-center text-center transition-all cursor-pointer ${
                   isDragging
                     ? "border-[#FF551A] bg-[#FF551A]/10"
                     : "border-black/15 bg-[#F7F7F5] hover:border-black/35"
@@ -675,6 +676,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                 )}
               </div>
             )}
+            </div>
 
             {/* Error Banner */}
             <AnimatePresence>
