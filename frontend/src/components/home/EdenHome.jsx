@@ -489,7 +489,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
       <section
         ref={inputSectionRef}
-        className="relative z-10 min-h-[85dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12"
+        className="relative z-20 min-h-[85dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12 bg-white rounded-b-[36px] md:rounded-b-[56px]"
       >
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -679,22 +679,22 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         </motion.div>
       </section>
 
-      {/* ── SECTION 3: Recent Operations / Showcase (White Phase) ── */}
-      <section className="relative z-10 py-20 md:py-28 px-6 md:px-12 border-t border-black/8">
+      {/* ── SECTION 3: Recent Operations / Showcase (Dark Transition) ── */}
+      <section className="relative z-10 -mt-14 pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 bg-[#111111] text-white">
         <div className="w-full">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div>
               <p className="text-xs font-mono uppercase tracking-widest text-[#FF551A] mb-2">
                 {recentOps.length > 0 ? "RECENT ANALYSES" : "ENGINE HIGHLIGHTS"}
               </p>
-              <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-[#111111]">
+              <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-white">
                 {recentOps.length > 0 ? "Latest verified dossiers." : "Engineered for signal clarity."}
               </h2>
             </div>
             <button
               type="button"
               onClick={() => navigate("/operations")}
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-black/70 hover:text-[#111111] border border-black/15 rounded-full px-4 py-2 bg-transparent cursor-pointer transition-colors"
+              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70 hover:text-white border border-white/15 rounded-full px-4 py-2 bg-transparent cursor-pointer transition-colors"
             >
               <span>Open Archive</span>
               <ArrowRight size={13} />
@@ -707,10 +707,10 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   <div
                     key={op.id}
                     onClick={() => navigate(`/operation/${op.id}`)}
-                    className="group rounded-2xl p-6 border border-black/10 bg-[#F7F7F5] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
+                    className="group rounded-2xl p-6 border border-white/10 bg-white/[0.04] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-black/5 text-black/70">
+                      <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-white/75">
                         {op.riskLevel || "COMPLETED"}
                       </span>
                       {op.riskScore !== null && op.riskScore !== undefined && (
@@ -718,12 +718,12 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                       )}
                     </div>
                     <div className="my-6">
-                      <h3 className="text-lg font-semibold text-[#111111] truncate">{op.label}</h3>
-                      <p className="text-xs font-mono text-black/45 mt-1">
+                      <h3 className="text-lg font-semibold text-white truncate">{op.label}</h3>
+                      <p className="text-xs font-mono text-white/45 mt-1">
                         {new Date(op.timestamp).toLocaleDateString()}
                       </p>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-black/70 group-hover:text-[#111111]">
+                    <div className="flex items-center justify-between text-xs font-semibold text-white/70 group-hover:text-white">
                       <span>View report</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </div>
@@ -752,19 +752,19 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   <div
                     key={card.title}
                     onClick={scrollToTerminal}
-                    className="group rounded-2xl p-7 border border-black/10 bg-[#F7F7F5] hover:border-black/25 transition-all cursor-pointer flex flex-col justify-between min-h-[240px]"
+                    className="group rounded-2xl p-7 border border-white/10 bg-white/[0.04] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between min-h-[240px]"
                   >
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono uppercase tracking-wider text-black/50">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-white/50">
                         {card.tag}
                       </span>
                       <card.icon size={18} className="text-[#FF551A]" />
                     </div>
                     <div className="my-6">
-                      <h3 className="text-xl font-semibold text-[#111111] mb-2">{card.title}</h3>
-                      <p className="text-sm text-black/60 leading-relaxed">{card.desc}</p>
+                      <h3 className="text-xl font-semibold text-white mb-2">{card.title}</h3>
+                      <p className="text-sm text-white/60 leading-relaxed">{card.desc}</p>
                     </div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-black/75 group-hover:text-[#FF551A] transition-colors">
+                    <div className="flex items-center justify-between text-xs font-semibold text-white/75 group-hover:text-[#FF551A] transition-colors">
                       <span>Verify now</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </div>
