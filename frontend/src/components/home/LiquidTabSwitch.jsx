@@ -1,37 +1,40 @@
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Matter from "matter-js";
 import { Link2, Upload } from "lucide-react";
 
-const DROPLET_COUNT = 18; // 9 columns x 2 rows = smooth capsule
-const DROPLET_RADIUS = 11.5;
-const DROP_FLOOR_OFFSET = 32; // px below the pill track where liquid drops & splashes
+const DROPLET_COUNT = 16;
+const DROPLET_RADIUS = 10;
+const PAD_X = 16;
+const PAD_TOP = 8;
+const DROP_SPACE_BOTTOM = 44; // extra px below pill for liquid to drop & splash
 
 const DEFAULT_OPTIONS = [
   { id: "url", label: "Link Analysis", icon: Link2 },
   { id: "upload", label: "Media Upload", icon: Upload },
 ];
 
-function computePillTargets(rect, containerWidth, containerHeight) {
+function computePillTargets(rect) {
   if (!rect || rect.width === 0) {
     return Array.from({ length: DROPLET_COUNT }, (_, i) => ({
-      x: containerWidth * 0.25 + (i % 9) * 10,
-      y: containerHeight * 0.5,
+      x: PAD_X + 20 + (i % 8) * 10,
+      y: PAD_TOP + 18,
     }));
   }
 
-  const cols = 9;
+  const cols = 8;
   const rows = 2;
-  const padX = Math.min(14, rect.width * 0.12);
-  const usableW = Math.max(20, rect.width - padX * 2);
-  const rowTop = rect.top + rect.height * 0.36;
-  const rowBot = rect.top + rect.height * 0.64;
+  const insetX = Math.min(13, rect.width * 0.14);
+  const usableW = Math.max(16, rect.width - insetX * 2);
+  const rowTop = PAD_TOP + rect.top + rect.height * 0.34;
+  const rowBot = PAD_TOP + rect.top + rect.height * 0.66;
 
   const targets = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const tx = rect.left + padX + (usableW * c) / (cols - 1);
-      const ty = r === 0 ? rowTop : rowBot;
-      targets.push({ x: tx, y: ty });
+      targets.push({
+        x: PAD_X + rect.left + insetX + (usableW * c) / (cols - 1),
+        y: r === 0 ? rowTop : rowBot,
+      });
     }
   }
   return targets;
@@ -47,8 +50,8 @@ export default function LiquidTabSwitch({
   const filterId = `eden-liquid-goo-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
   const containerRef = useRef(null);
+  const canvasRef = useRef(null);
   const btnRefs = useRef({});
-  const circleRefs = useRef([]);
 
   const engineRef = useRef(null);
   const dropletsRef = useRef([]);
@@ -56,10 +59,11 @@ export default function LiquidTabSwitch({
   const modeRef = useRef("gather"); // "drop" | "gather"
   const activeTabRef = useRef(activeTab);
 
+  const [dims, setDims] = useState({ width: 260, height: 40 });
+
   const getTabRect = (tabId) => {
-    const container = containerRef.current;
     const btn = btnRefs.current[tabId];
-    if (!container || !btn) return null;
+    if (!btn) return null;
     return {
       left: btn.offsetLeft,
       top: btn.offsetTop,
@@ -70,35 +74,52 @@ export default function LiquidTabSwitch({
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    const w = container.offsetWidth || 260;
+    const h = container.offsetHeight || 40;
+    setDims({ width: w, height: h });
+
+    const canvasW = w + PAD_X * 2;
+    const canvasH = h + PAD_TOP + DROP_SPACE_BOTTOM;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = canvasW * dpr;
+    canvas.height = canvasH * dpr;
+
+    const ctx = canvas.getContext("2d");
 
     const { Engine, World, Bodies, Body, Events } = Matter;
     const engine = Engine.create({
-      gravity: { x: 0, y: 1.75, scale: 0.001 },
+      gravity: { x: 0, y: 1.85, scale: 0.001 },
     });
     engineRef.current = engine;
 
-    const width = container.offsetWidth || 280;
-    const height = container.offsetHeight || 40;
     const initialRect = getTabRect(activeTabRef.current);
-    const initialTargets = computePillTargets(initialRect, width, height);
+    const initialTargets = computePillTargets(initialRect);
     targetsRef.current = initialTargets;
 
-    const floorY = height + DROP_FLOOR_OFFSET + 20;
+    // Static floor below the pill track so droplets drop down & splash across
+    const floorY = PAD_TOP + h + DROP_SPACE_BOTTOM - 12 + 20;
     const walls = [
-      Bodies.rectangle(width / 2, floorY, width + 120, 40, { isStatic: true, restitution: 0.35 }),
-      Bodies.rectangle(-24, height / 2, 48, height + 160, { isStatic: true }),
-      Bodies.rectangle(width + 24, height / 2, 48, height + 160, { isStatic: true }),
+      Bodies.rectangle(canvasW / 2, floorY, canvasW + 80, 40, {
+        isStatic: true,
+        restitution: 0.42,
+        friction: 0.05,
+      }),
+      Bodies.rectangle(-16, canvasH / 2, 32, canvasH + 80, { isStatic: true }),
+      Bodies.rectangle(canvasW + 16, canvasH / 2, 32, canvasH + 80, { isStatic: true }),
     ];
     World.add(engine.world, walls);
 
+    // Non-overlapping collision group (-1) so droplets fuse cleanly into a smooth pill
     const droplets = initialTargets.map((t) =>
       Bodies.circle(t.x, t.y, DROPLET_RADIUS, {
-        restitution: 0.35,
+        restitution: 0.4,
         friction: 0.02,
         frictionAir: 0.045,
         density: 0.002,
-        collisionFilter: { group: 0 },
+        collisionFilter: { group: -1 },
       })
     );
     dropletsRef.current = droplets;
@@ -115,8 +136,11 @@ export default function LiquidTabSwitch({
         const dx = target.x - body.position.x;
         const dy = target.y - body.position.y;
 
-        const fx = dx * 0.00042 - body.velocity.x * 0.014;
-        const fy = dy * 0.00052 - body.velocity.y * 0.014 - engine.gravity.y * engine.gravity.scale * body.mass;
+        const fx = dx * 0.00055 - body.velocity.x * 0.016;
+        const fy =
+          dy * 0.00062 -
+          body.velocity.y * 0.016 -
+          engine.gravity.y * engine.gravity.scale * body.mass;
         Body.applyForce(body, body.position, { x: fx, y: fy });
       }
     });
@@ -129,24 +153,30 @@ export default function LiquidTabSwitch({
       lastTime = now;
       Engine.update(engine, dt || 16.67);
 
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, canvasW, canvasH);
+      ctx.fillStyle = "#111111";
+
       for (let i = 0; i < droplets.length; i++) {
-        const el = circleRefs.current[i];
-        const body = droplets[i];
-        if (el && body) {
-          el.setAttribute("cx", body.position.x.toFixed(2));
-          el.setAttribute("cy", body.position.y.toFixed(2));
-        }
+        const { x, y } = droplets[i].position;
+        ctx.beginPath();
+        ctx.arc(x, y, DROPLET_RADIUS, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
+
       rafId = requestAnimationFrame(tick);
     };
 
     rafId = requestAnimationFrame(tick);
 
     const handleResize = () => {
-      const w = container.offsetWidth || 280;
-      const h = container.offsetHeight || 40;
+      const nw = container.offsetWidth || 260;
+      const nh = container.offsetHeight || 40;
+      setDims({ width: nw, height: nh });
       const rect = getTabRect(activeTabRef.current);
-      targetsRef.current = computePillTargets(rect, w, h);
+      targetsRef.current = computePillTargets(rect);
     };
     window.addEventListener("resize", handleResize);
 
@@ -164,70 +194,76 @@ export default function LiquidTabSwitch({
     const nextIdx = options.findIndex((o) => o.id === activeTab);
     activeTabRef.current = activeTab;
 
-    const container = containerRef.current;
     const droplets = dropletsRef.current;
-    if (!container || !droplets.length) return;
+    if (!droplets.length) return;
 
-    const width = container.offsetWidth || 280;
-    const height = container.offsetHeight || 40;
     const nextRect = getTabRect(activeTab);
-    targetsRef.current = computePillTargets(nextRect, width, height);
+    targetsRef.current = computePillTargets(nextRect);
 
     const dir = nextIdx >= prevIdx ? 1 : -1;
 
+    // Phase 1: Drop down under gravity & splash sideways
     modeRef.current = "drop";
     droplets.forEach((body, idx) => {
       Matter.Body.setVelocity(body, {
-        x: dir * (1.8 + Math.random() * 2.6) + (idx % 3 - 1) * 0.4,
-        y: 1.2 + Math.random() * 2.4,
+        x: dir * (2.2 + Math.random() * 2.8) + ((idx % 4) - 1.5) * 0.55,
+        y: 1.4 + Math.random() * 2.6,
       });
     });
 
+    // Phase 2: Pull droplets up & rearrange into the new tab pill
     const gatherTimer = setTimeout(() => {
       modeRef.current = "gather";
-    }, 300);
+    }, 320);
 
     return () => clearTimeout(gatherTimer);
   }, [activeTab, options]);
 
   const btnPadding = size === "sm" ? "px-3 py-1.5" : "px-4 py-1.5";
   const iconSize = size === "sm" ? 12 : 13;
+  const canvasW = dims.width + PAD_X * 2;
+  const canvasH = dims.height + PAD_TOP + DROP_SPACE_BOTTOM;
 
   return (
     <div
       ref={containerRef}
       className="relative inline-flex items-center bg-[#F4F4F1] p-1 rounded-full border border-black/10 isolate select-none"
     >
-      <svg
-        aria-hidden="true"
-        className="absolute inset-0 w-full h-full pointer-events-none overflow-visible z-0"
-      >
+      {/* Hidden SVG Gooey Metaball Filter */}
+      <svg aria-hidden="true" className="absolute w-0 h-0 pointer-events-none">
         <defs>
-          <filter id={filterId} x="-20%" y="-40%" width="140%" height="260%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="4.8" result="blur" />
+          <filter
+            id={filterId}
+            filterUnits="userSpaceOnUse"
+            x="0"
+            y="0"
+            width={canvasW}
+            height={canvasH}
+          >
+            <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="blur" />
             <feColorMatrix
               in="blur"
               mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9"
               result="goo"
             />
           </filter>
         </defs>
-        <g filter={`url(#${filterId})`}>
-          {Array.from({ length: DROPLET_COUNT }).map((_, idx) => (
-            <circle
-              key={idx}
-              ref={(el) => {
-                circleRefs.current[idx] = el;
-              }}
-              cx={0}
-              cy={0}
-              r={DROPLET_RADIUS}
-              fill="#111111"
-            />
-          ))}
-        </g>
       </svg>
+
+      {/* Real-time Matter.js Liquid Canvas */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="absolute pointer-events-none z-0"
+        style={{
+          left: -PAD_X,
+          top: -PAD_TOP,
+          width: canvasW,
+          height: canvasH,
+          filter: `url(#${filterId})`,
+        }}
+      />
 
       {options.map((opt) => {
         const Icon = opt.icon;
