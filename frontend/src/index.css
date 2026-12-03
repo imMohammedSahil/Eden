@@ -1,7 +1,5 @@
-@import './tokens.css';
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+@import "./tokens.css";
 
 html,
 body {
