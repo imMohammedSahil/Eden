@@ -1,159 +1,15 @@
 import { useState, useCallback, useEffect } from 'react';
 import { Routes, Route, useNavigate, useMatch } from 'react-router-dom';
 import AppShell from './components/layout/AppShell';
-import CommandBar from './components/CommandBar';
-import { createJob, pingBackend } from './services/api';
-import { calcRiskScore } from './services/riskScoring';
-import JobStatus from './components/JobStatus';
+import EdenHome from './components/home/EdenHome';
+import { pingBackend } from './services/api';
 import ReportDashboard from './components/ReportDashboard';
 import { useOperationHistory } from './hooks/useOperationHistory';
 import CommandPalette from './components/CommandPalette';
-import TubesBackground from './components/TubesBackground';
 import OperationsDirectory from './components/OperationsDirectory';
 import ResearchLibrary from './components/ResearchLibrary';
 import PipelinePreview from './components/PipelinePreview';
 import './index.css';
-
-// ── Home page: command bar + live pipeline status ─────────────────────────────
-function HomePage({ addOperation }) {
-  const navigate = useNavigate();
-  const [url, setUrl] = useState('');
-  const [selectedMode, setSelectedMode] = useState('text');
-  const [activeJobId, setActiveJobId] = useState(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMsg, setErrorMsg] = useState(null);
-
-  const handleSubmit = async (e) => {
-    if (e && e.preventDefault) {
-      e.preventDefault();
-    }
-    if (!url || !selectedMode) return;
-    setErrorMsg(null);
-    setIsSubmitting(true);
-    try {
-      const job = await createJob(url, selectedMode);
-      if (job.error) {
-        setErrorMsg(job.error);
-      } else {
-        const label = url ? url.replace(/^https?:\/\//, '').slice(0, 40) : 'Pending Target';
-        addOperation({
-          id: job.id,
-          url: url || null,
-          label,
-          riskLevel: 'pending',
-          riskScore: null,
-          timestamp: Date.now(),
-        });
-        setActiveJobId(job.id);
-      }
-    } catch (error) {
-      console.error(error);
-      setErrorMsg('Failed to submit URL for analysis. Please check your connection or try a different URL.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleJobComplete = useCallback((jobId, jobData) => {
-    const claims = jobData?.claims?.length ? jobData.claims : (jobData?.report?.report_data?.claims || []);
-    const rawScore = jobData?.report?.report_data?.overall_risk_score ?? jobData?.risk_score ?? jobData?.riskScore ?? null;
-    const { score, level } = calcRiskScore(claims, rawScore);
-    const targetUrl = jobData?.instagram_url || url || null;
-    const label = targetUrl
-      ? targetUrl.replace(/^https?:\/\//, '').slice(0, 40)
-      : (jobData?.original_filename || 'Local Upload');
-
-    addOperation({
-      id: jobId,
-      url: targetUrl,
-      label,
-      riskLevel: level,
-      riskScore: score,
-      timestamp: Date.now(),
-    });
-    navigate(`/operation/${jobId}`);
-  }, [navigate, url, addOperation]);
-
-  // Called by CommandBar's Upload tab after a successful file upload
-  const handleUpload = useCallback((job) => {
-    const label = job?.original_filename || 'Local Upload';
-    addOperation({
-      id: job.id,
-      url: null,
-      label,
-      riskLevel: 'pending',
-      riskScore: null,
-      timestamp: Date.now(),
-    });
-    setActiveJobId(job.id);
-  }, [addOperation]);
-
-  const handleReset = useCallback(() => {
-    setUrl('');
-    setSelectedMode(null);
-    setActiveJobId(null);
-    setErrorMsg(null);
-  }, []);
-
-  return (
-    <TubesBackground
-      style={{
-        minHeight: '100%',
-        background: '#000000',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'stretch',
-      }}
-    >
-      <CommandBar
-        isSubmitted={!!activeJobId}
-        isProcessing={!!activeJobId}
-        isSubmitting={isSubmitting}
-        url={url}
-        selectedMode={selectedMode}
-        onUrlChange={setUrl}
-        onModeChange={setSelectedMode}
-        onSubmit={handleSubmit}
-        onReset={handleReset}
-        onUpload={handleUpload}
-      />
-      {errorMsg && (
-        <div style={{
-          width: '100%',
-          maxWidth: '640px',
-          margin: '16px auto 0',
-          padding: '12px 16px',
-          background: 'rgba(232,69,60,0.08)',
-          border: '1px solid rgba(232,69,60,0.20)',
-          borderRadius: '8px',
-          color: '#E8453C',
-          fontFamily: 'var(--font-mono)',
-          fontSize: '12px',
-          textAlign: 'center',
-        }}>
-          {errorMsg}
-        </div>
-      )}
-      {activeJobId && (
-        <div style={{
-          width: '100%',
-          maxWidth: '900px',
-          margin: '0 auto',
-          padding: '0 32px 60px',
-          boxSizing: 'border-box',
-        }}>
-          {/* Seamless divider between CommandBar and pipeline panel */}
-          <div style={{
-            height: '1px',
-            background: 'linear-gradient(90deg, transparent, rgba(74,184,232,0.15), transparent)',
-            marginBottom: '32px',
-          }} />
-          <JobStatus jobId={activeJobId} onComplete={handleJobComplete} onReset={handleReset} />
-        </div>
-      )}
-    </TubesBackground>
-  );
-}
 
 // ── Operation page: report bento dashboard ────────────────────────────────────
 function OperationPage() {
@@ -186,29 +42,56 @@ function App() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
+  const isHomeRoute = !!useMatch('/') || !!useMatch('/app');
+
   return (
-    <AppShell
-      operations={operations}
-      activeId={activeId}
-      onClearHistory={clearHistory}
-      onOpenPalette={() => setIsPaletteOpen(true)}
-    >
-      <Routes>
-        <Route path="/" element={<HomePage addOperation={addOperation} />} />
-        <Route path="/app" element={<HomePage addOperation={addOperation} />} />
-        <Route path="/operations" element={<OperationsDirectory operations={operations} />} />
-        <Route path="/library" element={<ResearchLibrary />} />
-        <Route path="/preview" element={<PipelinePreview />} />
-        <Route path="/preview-pipeline" element={<PipelinePreview />} />
-        <Route path="/operation/:id" element={<OperationPage />} />
-      </Routes>
+    <>
+      {isHomeRoute ? (
+        <Routes>
+          <Route
+            path="/"
+            element={
+              <EdenHome
+                addOperation={addOperation}
+                operations={operations}
+                onOpenPalette={() => setIsPaletteOpen(true)}
+              />
+            }
+          />
+          <Route
+            path="/app"
+            element={
+              <EdenHome
+                addOperation={addOperation}
+                operations={operations}
+                onOpenPalette={() => setIsPaletteOpen(true)}
+              />
+            }
+          />
+        </Routes>
+      ) : (
+        <AppShell
+          operations={operations}
+          activeId={activeId}
+          onClearHistory={clearHistory}
+          onOpenPalette={() => setIsPaletteOpen(true)}
+        >
+          <Routes>
+            <Route path="/operations" element={<OperationsDirectory operations={operations} />} />
+            <Route path="/library" element={<ResearchLibrary />} />
+            <Route path="/preview" element={<PipelinePreview />} />
+            <Route path="/preview-pipeline" element={<PipelinePreview />} />
+            <Route path="/operation/:id" element={<OperationPage />} />
+          </Routes>
+        </AppShell>
+      )}
       <CommandPalette
         isOpen={isPaletteOpen}
         onClose={() => setIsPaletteOpen(false)}
         operations={operations}
         onClearHistory={clearHistory}
       />
-    </AppShell>
+    </>
   );
 }
 
