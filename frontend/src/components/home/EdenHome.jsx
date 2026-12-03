@@ -400,7 +400,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
               onClick={scrollToTerminal}
               className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
             >
-              Terminal
+              Truth Desk
             </button>
             <button
               onClick={() => navigate("/operations")}
@@ -494,7 +494,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         >
           <div className="text-center mb-10">
             <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#FF551A] mb-3">
-              ANALYSIS TERMINAL
+              TRUTH DESK
             </p>
             <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#111111]">
               Drop a link or media file to verify.
@@ -794,7 +794,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                       <p className="text-sm text-black/60 leading-relaxed">{card.desc}</p>
                     </div>
                     <div className="flex items-center justify-between text-xs font-semibold text-black/75 group-hover:text-[#FF551A] transition-colors">
-                      <span>Test in terminal</span>
+                      <span>Verify now</span>
                       <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                     </div>
                   </div>
@@ -812,7 +812,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
               <ul className="space-y-2.5 text-sm text-white/80 list-none p-0 m-0">
                 <li>
                   <button onClick={scrollToTerminal} className="bg-transparent border-0 p-0 text-inherit hover:text-white cursor-pointer">
-                    Analysis Terminal
+                    Truth Desk
                   </button>
                 </li>
                 <li>
