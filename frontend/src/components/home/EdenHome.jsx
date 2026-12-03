@@ -456,28 +456,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                 TRUTH
               </span>
 
-              {/* Layered Stacked Card (Bitwip signature) */}
-              <motion.button
-                type="button"
-                onClick={() => setHeroExpanded((v) => !v)}
-                whileHover={{ scale: 1.06, rotate: -2 }}
-                whileTap={{ scale: 0.98 }}
-                title="Click to inspect engine"
-                className="relative w-20 h-20 md:w-28 md:h-28 rounded-2xl cursor-pointer border-0 p-0 focus:outline-none"
-                style={{
-                  background: "linear-gradient(135deg, #3B82F6 0%, #0E3B43 100%)",
-                  boxShadow:
-                    "4px 4px 0 #C8E636, 8px 8px 0 #F5B7C6, 12px 12px 0 #FF551A, 0 20px 40px rgba(0,0,0,0.6)",
-                }}
-              >
-                <div className="w-full h-full rounded-2xl overflow-hidden flex flex-col items-center justify-center p-2 border border-white/20">
-                  <ScanLine size={28} className="text-white mb-1" />
-                  <span className="font-mono text-[9px] tracking-widest uppercase text-white/90">
-                    {heroExpanded ? "ACTIVE" : "EDEN V2"}
-                  </span>
-                </div>
-              </motion.button>
-
               <span className="text-[clamp(3.2rem,9vw,7.5rem)] font-extrabold leading-[0.9] tracking-[-0.04em] text-white">
                 MEETS
               </span>
