@@ -236,8 +236,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const [activeCapId, setActiveCapId] = useState("ocr");
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [heroExpanded, setHeroExpanded] = useState(false);
-  const [isPageWhite, setIsPageWhite] = useState(false);
-  const [glitchFrame, setGlitchFrame] = useState(0);
 
   const placeholder = useTypingPlaceholder(PLACEHOLDERS);
   const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
@@ -253,51 +251,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     [0, 0.92],
     ["circle(0% at 50% 100%)", "circle(100% at 50% 100%)"]
   );
-
-  useMotionValueEvent(smoothProgress, "change", (latest) => {
-    setIsPageWhite(latest >= 0.92);
-  });
-
-  useEffect(() => {
-    if (!isPageWhite) {
-      setGlitchFrame(0);
-      return;
-    }
-
-    let cancelled = false;
-    const timers = [];
-
-    const scheduleGlitch = () => {
-      const delay = 4000 + Math.random() * 3000;
-      const holdMs = 2500 + Math.random() * 1000;
-      const mainTimer = setTimeout(() => {
-        if (cancelled) return;
-        // Glitch-in stutter, hold black inverted for ~2.5-3.5s, then glitch back to white
-        setGlitchFrame(2);
-        timers.push(setTimeout(() => !cancelled && setGlitchFrame(0), 65));
-        timers.push(setTimeout(() => !cancelled && setGlitchFrame(2), 115));
-        timers.push(setTimeout(() => !cancelled && setGlitchFrame(1), 175));
-        timers.push(setTimeout(() => !cancelled && setGlitchFrame(2), 175 + holdMs));
-        timers.push(setTimeout(() => !cancelled && setGlitchFrame(0), 235 + holdMs));
-        timers.push(setTimeout(() => !cancelled && setGlitchFrame(2), 280 + holdMs));
-        timers.push(
-          setTimeout(() => {
-            if (cancelled) return;
-            setGlitchFrame(0);
-            scheduleGlitch();
-          }, 340 + holdMs)
-        );
-      }, delay);
-      timers.push(mainTimer);
-    };
-
-    scheduleGlitch();
-
-    return () => {
-      cancelled = true;
-      timers.forEach(clearTimeout);
-    };
-  }, [isPageWhite]);
 
   const scrollToTerminal = useCallback(() => {
     inputSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -428,20 +381,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         className="fixed inset-0 bg-white pointer-events-none z-0"
         style={{ clipPath: whiteFloodClip }}
       />
-      {glitchFrame > 0 && (
-        <div
-          aria-hidden="true"
-          className="fixed inset-0 pointer-events-none z-50 bg-white mix-blend-difference"
-          style={
-            glitchFrame === 2
-              ? {
-                  clipPath:
-                    "polygon(0% 8%, 100% 8%, 100% 24%, 0% 24%, 0% 42%, 100% 42%, 100% 63%, 0% 63%, 0% 78%, 100% 78%, 100% 94%, 0% 94%)",
-                }
-              : undefined
-          }
-        />
-      )}
       {/* ── Top Navigation Bar ────────────────────────────────────── */}
       <header className="fixed top-0 left-0 right-0 z-40 w-full mix-blend-difference text-white">
         <div className="w-full px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
