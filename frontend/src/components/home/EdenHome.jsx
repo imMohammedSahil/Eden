@@ -245,11 +245,11 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     container: scrollContainerRef,
     offset: ["start start", "end end"],
   });
-  const smoothProgress = useSpring(heroProgress, { stiffness: 70, damping: 24, restDelta: 0.001 });
+  const smoothProgress = useSpring(heroProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
   const whiteFloodClip = useTransform(
     smoothProgress,
-    [0.02, 0.85],
-    ["circle(0% at 50% 100%)", "circle(160% at 50% 100%)"]
+    [0, 0.92],
+    ["circle(0% at 50% 100%)", "circle(100% at 50% 100%)"]
   );
 
   const scrollToTerminal = useCallback(() => {
@@ -373,7 +373,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         background: "#111111",
         color: "#F4F4F0",
         fontFamily: "'Plus Jakarta Sans', 'Geist', sans-serif",
-        scrollBehavior: "smooth",
       }}
     >
       {/* ── Radial White Flood Overlay (Bottom Center -> Outward) ── */}
@@ -428,7 +427,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </header>
 
       {/* ── SECTION 1: Pinned Hero Fill Sequence ─────────────────── */}
-      <div ref={heroPinRef} className="relative z-10 h-[210dvh] w-full mix-blend-difference">
+      <div ref={heroPinRef} className="relative z-10 h-[165dvh] w-full mix-blend-difference">
         <section className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12">
         <div className="w-full flex flex-col items-center justify-center text-center">
           {/* Giant Editorial Headline */}
