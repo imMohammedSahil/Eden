@@ -10,28 +10,28 @@ import { calcRiskScore } from "../services/riskScoring";
 function JsonIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <path d="M3 2.5C2.5 2.5 2 3 2 3.5V5C2 5.5 1.5 6 1 6.5C1.5 7 2 7.5 2 8V9.5C2 10 2.5 10.5 3 10.5" stroke="#4ab8e8" strokeWidth="1.2" strokeLinecap="round" />
-            <path d="M10 2.5C10.5 2.5 11 3 11 3.5V5C11 5.5 11.5 6 12 6.5C11.5 7 11 7.5 11 8V9.5C11 10 10.5 10.5 10 10.5" stroke="#4ab8e8" strokeWidth="1.2" strokeLinecap="round" />
-            <circle cx="6.5" cy="6.5" r="1" fill="#4ab8e8" />
+            <path d="M3 2.5C2.5 2.5 2 3 2 3.5V5C2 5.5 1.5 6 1 6.5C1.5 7 2 7.5 2 8V9.5C2 10 2.5 10.5 3 10.5" stroke="#FF551A" strokeWidth="1.2" strokeLinecap="round" />
+            <path d="M10 2.5C10.5 2.5 11 3 11 3.5V5C11 5.5 11.5 6 12 6.5C11.5 7 11 7.5 11 8V9.5C11 10 10.5 10.5 10 10.5" stroke="#FF551A" strokeWidth="1.2" strokeLinecap="round" />
+            <circle cx="6.5" cy="6.5" r="1" fill="#FF551A" />
         </svg>
     );
 }
 function MarkdownIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <path d="M1.5 9.5V3.5H3L5 6.5L7 3.5H8.5V9.5H7V6L5 9L3 6V9.5H1.5Z" stroke="#4ab8e8" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
-            <path d="M10 7.5L11.5 9L13 7.5" stroke="#4ab8e8" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M11.5 4V9" stroke="#4ab8e8" strokeWidth="1.1" strokeLinecap="round" />
+            <path d="M1.5 9.5V3.5H3L5 6.5L7 3.5H8.5V9.5H7V6L5 9L3 6V9.5H1.5Z" stroke="#FF551A" strokeWidth="1.1" strokeLinejoin="round" fill="none" />
+            <path d="M10 7.5L11.5 9L13 7.5" stroke="#FF551A" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M11.5 4V9" stroke="#FF551A" strokeWidth="1.1" strokeLinecap="round" />
         </svg>
     );
 }
 function PrintIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <rect x="2.5" y="5" width="8" height="5.5" rx="1" stroke="#4ab8e8" strokeWidth="1.1" />
-            <path d="M4 5V2.5H9V5" stroke="#4ab8e8" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="M4.5 8.5H8.5M4.5 10H7" stroke="#4ab8e8" strokeWidth="1" strokeLinecap="round" />
-            <circle cx="10" cy="6.5" r="0.6" fill="#4ab8e8" />
+            <rect x="2.5" y="5" width="8" height="5.5" rx="1" stroke="#FF551A" strokeWidth="1.1" />
+            <path d="M4 5V2.5H9V5" stroke="#FF551A" strokeWidth="1.1" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M4.5 8.5H8.5M4.5 10H7" stroke="#FF551A" strokeWidth="1" strokeLinecap="round" />
+            <circle cx="10" cy="6.5" r="0.6" fill="#FF551A" />
         </svg>
     );
 }
@@ -222,7 +222,7 @@ function MenuItem({ icon, label, onClick, confirmed }) {
                 userSelect: "none",
                 background: "transparent",
             }}
-            onMouseEnter={e => e.currentTarget.style.background = "rgba(74, 184, 232, 0.12)"}
+            onMouseEnter={e => e.currentTarget.style.background = "rgba(255, 85, 26, 0.12)"}
             onMouseLeave={e => e.currentTarget.style.background = "transparent"}
         >
             <span style={{ flexShrink: 0, display: "flex", alignItems: "center", width: 14 }}>
@@ -303,7 +303,12 @@ export default function ExportMenu({ jobId, jobData }) {
     const isActive = isOpen || isHovered;
 
     return (
-        <div ref={containerRef} style={{ position: "relative", display: "inline-block" }}>
+        <div
+            ref={containerRef}
+            onMouseEnter={() => setIsOpen(true)}
+            onMouseLeave={() => setIsOpen(false)}
+            style={{ position: "relative", display: "inline-block" }}
+        >
             {/* ── Trigger Button ── */}
             <button
                 onClick={() => setIsOpen(v => !v)}
@@ -312,23 +317,23 @@ export default function ExportMenu({ jobId, jobData }) {
                 style={{
                     display: "flex",
                     alignItems: "center",
-                    gap: 6,
-                    padding: "6px 14px",
-                    border: isActive ? "1px solid transparent" : "1px solid rgba(74, 184, 232, 0.45)",
-                    borderRadius: 6,
-                    background: isActive ? "#4ab8e8" : "#000000",
+                    gap: 8,
+                    padding: "8px 16px",
+                    border: isActive ? "1px solid #FF551A" : "1px solid #2A2A2A",
+                    borderRadius: 999,
+                    background: isActive ? "#FF551A" : "#111111",
                     cursor: "pointer",
                     transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                    boxShadow: isActive ? "0 0 16px rgba(74, 184, 232, 0.45)" : "none",
+                    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.25)",
                 }}
             >
                 <span style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: 10.5,
-                    fontWeight: 800,
-                    letterSpacing: "0.14em",
+                    fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                    fontSize: 11,
+                    fontWeight: 700,
+                    letterSpacing: "0.08em",
                     textTransform: "uppercase",
-                    color: isActive ? "#000000" : "#4ab8e8",
+                    color: isActive ? "#111111" : "#FFFFFF",
                     transition: "color 0.15s",
                 }}>
                     EXPORT
@@ -339,9 +344,9 @@ export default function ExportMenu({ jobId, jobData }) {
                     style={{
                         display: "flex",
                         alignItems: "center",
-                        color: isActive ? "#000000" : "#4ab8e8",
-                        fontSize: 11,
-                        fontWeight: 800,
+                        color: isActive ? "#111111" : "#FF551A",
+                        fontSize: 12,
+                        fontWeight: 700,
                         lineHeight: 1,
                         transition: "color 0.15s",
                     }}
@@ -361,16 +366,16 @@ export default function ExportMenu({ jobId, jobData }) {
                         transition={{ duration: 0.15, ease: "easeOut" }}
                         style={{
                             position: "absolute",
-                            top: "calc(100% + 6px)",
+                            top: "calc(100% + 8px)",
                             right: 0,
-                            minWidth: 190,
-                            background: "#000000",
-                            border: "1px solid rgba(74, 184, 232, 0.35)",
-                            borderRadius: 6,
-                            boxShadow: "0 16px 40px rgba(0,0,0,0.8), 0 0 16px rgba(74,184,232,0.15)",
+                            minWidth: 210,
+                            background: "#0D0D0D",
+                            border: "1px solid #222222",
+                            borderRadius: 16,
+                            boxShadow: "0 24px 60px rgba(0, 0, 0, 0.48)",
                             zIndex: 300,
                             overflow: "hidden",
-                            padding: "5px",
+                            padding: "10px",
                         }}
                     >
                         <MenuItem
