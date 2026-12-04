@@ -42,7 +42,9 @@ function App() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  const isHomeRoute = !!useMatch('/') || !!useMatch('/app');
+  const homeRootMatch = useMatch('/');
+  const homeAppMatch = useMatch('/app');
+  const isHomeRoute = !!homeRootMatch || !!homeAppMatch;
   const isFullBleedRoute = isHomeRoute || !!operationMatch;
 
   return (
