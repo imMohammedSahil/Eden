@@ -221,6 +221,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const navigate = useNavigate();
   const scrollContainerRef = useRef(null);
   const heroPinRef = useRef(null);
+  const recentSectionRef = useRef(null);
   const inputSectionRef = useRef(null);
   const urlInputRef = useRef(null);
   const fileInputRef = useRef(null);
@@ -245,6 +246,14 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
   const placeholder = useTypingPlaceholder(PLACEHOLDERS);
   const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
+
+  const { scrollYProgress: recentProgress } = useScroll({
+    target: recentSectionRef,
+    container: scrollContainerRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothRecentProgress = useSpring(recentProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const recentTrackX = useTransform(smoothRecentProgress, [0.08, 0.72], ["-320px", "0px"]);
 
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroPinRef,
@@ -409,7 +418,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     setErrorMsg(null);
   }, []);
 
-  const recentOps = operations.filter((o) => o.riskLevel !== "pending").slice(0, 3);
+  const recentOps = operations.filter((o) => o.riskLevel !== "pending");
 
   return (
     <div
@@ -772,7 +781,10 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </section>
 
       {/* ── SECTION 3: Recent Operations / Showcase (Dark Transition) ── */}
-      <section className="relative z-10 -mt-14 pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 bg-[#111111] text-white">
+      <section
+        ref={recentSectionRef}
+        className="relative z-10 -mt-14 pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 bg-[#111111] text-white overflow-hidden"
+      >
         <div className="w-full">
           <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
             <div>
@@ -793,35 +805,41 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             </button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {recentOps.length > 0
-              ? recentOps.map((op) => (
-                  <div
-                    key={op.id}
-                    onClick={() => navigate(`/operation/${op.id}`)}
-                    className="group rounded-2xl p-6 border border-white/10 bg-white/[0.04] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-white/75">
-                        {op.riskLevel || "COMPLETED"}
-                      </span>
-                      {op.riskScore !== null && op.riskScore !== undefined && (
-                        <span className="text-lg font-mono font-bold text-[#FF551A]">{op.riskScore}%</span>
-                      )}
-                    </div>
-                    <div className="my-6">
-                      <h3 className="text-lg font-semibold text-white truncate">{op.label}</h3>
-                      <p className="text-xs font-mono text-white/45 mt-1">
-                        {new Date(op.timestamp).toLocaleDateString()}
-                      </p>
-                    </div>
-                    <div className="flex items-center justify-between text-xs font-semibold text-white/70 group-hover:text-white">
-                      <span>View report</span>
-                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                    </div>
+          {recentOps.length > 0 ? (
+            <motion.div
+              style={{ x: recentTrackX }}
+              className="flex flex-nowrap gap-6 overflow-x-auto pb-4 no-scrollbar"
+            >
+              {recentOps.map((op) => (
+                <div
+                  key={op.id}
+                  onClick={() => navigate(`/operation/${op.id}`)}
+                  className="group shrink-0 w-[300px] sm:w-[340px] rounded-2xl p-6 border border-white/10 bg-white/[0.04] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-white/75">
+                      {op.riskLevel || "COMPLETED"}
+                    </span>
+                    {op.riskScore !== null && op.riskScore !== undefined && (
+                      <span className="text-lg font-mono font-bold text-[#FF551A]">{op.riskScore}%</span>
+                    )}
                   </div>
-                ))
-              : [
+                  <div className="my-6">
+                    <h3 className="text-lg font-semibold text-white truncate">{op.label}</h3>
+                    <p className="text-xs font-mono text-white/45 mt-1">
+                      {new Date(op.timestamp).toLocaleDateString()}
+                    </p>
+                  </div>
+                  <div className="flex items-center justify-between text-xs font-semibold text-white/70 group-hover:text-white">
+                    <span>View report</span>
+                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                  </div>
+                </div>
+              ))}
+            </motion.div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {[
                   {
                     tag: "VISUAL FORENSICS",
                     title: "Frame & Overlay OCR",
@@ -862,7 +880,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                     </div>
                   </div>
                 ))}
-          </div>
+            </div>
+          )}
         </div>
       </section>
 
