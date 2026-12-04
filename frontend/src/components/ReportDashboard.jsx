@@ -1749,6 +1749,8 @@ function EditorialSectionBand({
                               textTransform: 'uppercase',
                               color: labelColor,
                               padding: '4px 8px',
+                              width: 78,
+                              textAlign: 'center',
                               borderRadius: 6,
                               background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(17, 17, 17, 0.05)',
                               flexShrink: 0,
@@ -2432,18 +2434,18 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
             anchorRows: [
               {
                 label: 'VERDICT',
-                value: `${level} Risk · ${score}/100`,
+                value: `${level ? level.charAt(0).toUpperCase() + level.slice(1).toLowerCase() : 'Low'} Risk · ${score}/100`,
                 targetId: 'section-risk',
                 accentColor: RISK_LEVEL_COLOR[level?.toUpperCase()] ?? '#FF551A',
               },
               {
                 label: 'SUMMARY',
-                value: `${trustRate}% supported · Jump to Summary`,
+                value: `${trustRate}% Supported · Jump to Summary`,
                 targetId: 'section-summary',
               },
               {
                 label: 'CLAIMS',
-                value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'} checked · Jump to Claims`,
+                value: `${claims.length} ${claims.length === 1 ? 'Claim' : 'Claims'} Checked · Jump to Claims`,
                 targetId: 'section-claims',
               },
             ],
