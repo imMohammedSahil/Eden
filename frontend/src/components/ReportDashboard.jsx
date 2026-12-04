@@ -908,11 +908,11 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
     <div
       className="no-scrollbar"
       style={{
-        width: '100%',
+        width: 'calc(100% + 48px)',
         minWidth: 0,
         overflowX: 'auto',
-        paddingTop: 6,
-        paddingBottom: 14,
+        margin: '-24px -24px -44px',
+        padding: '24px 24px 44px',
       }}
     >
       <div
