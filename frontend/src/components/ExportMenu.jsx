@@ -38,7 +38,7 @@ function PrintIcon() {
 function CheckIcon() {
     return (
         <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-            <path d="M3 6.5L5.5 9L10 4" stroke="#22C55E" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M3 6.5L5.5 9L10 4" stroke="#FF551A" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
     );
 }
@@ -241,7 +241,7 @@ function MenuItem({ title, desc, onClick, confirmed, first }) {
                     fontSize: 13.5,
                     fontWeight: 600,
                     letterSpacing: "-0.01em",
-                    color: confirmed ? "#22C55E" : "#FFFFFF",
+                    color: confirmed ? "#FF551A" : "#FFFFFF",
                     transition: "color 0.15s ease",
                 }}
             >
