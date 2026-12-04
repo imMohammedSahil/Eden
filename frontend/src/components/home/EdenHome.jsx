@@ -351,6 +351,13 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   }, [gyroX, gyroY]);
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, []);
+
+  useEffect(() => {
     const onOrientation = (e) => {
       if (typeof e.gamma !== "number" || typeof e.beta !== "number") return;
       const nx = Math.max(-0.5, Math.min(0.5, e.gamma / 45));
@@ -478,6 +485,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       ref={scrollContainerRef}
       className="scrollbar-hide"
       style={{
+        position: "relative",
+        isolation: "isolate",
         height: "100dvh",
         overflowY: "auto",
         overflowX: "hidden",

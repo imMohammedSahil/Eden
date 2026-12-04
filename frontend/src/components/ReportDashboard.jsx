@@ -2502,6 +2502,12 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
   const homeBriefTimerRef = useRef(null);
   const scrollContainerRef = useRef(null);
 
+  useEffect(() => {
+    return () => {
+      if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+    };
+  }, []);
+
   const openHomeBrief = () => {
     if (homeBriefTimerRef.current) {
       clearTimeout(homeBriefTimerRef.current);
@@ -2724,7 +2730,11 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
               onMouseLeave={closeHomeBriefSoon}
             >
               <button
-                onClick={() => navigate('/')}
+                onClick={() => {
+                  if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+                  setHomeBriefOpen(false);
+                  navigate('/');
+                }}
                 className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors bg-transparent border-0 cursor-pointer"
                 style={{
                   color: homeBriefOpen ? '#FFFFFF' : 'rgba(255, 255, 255, 0.92)',
