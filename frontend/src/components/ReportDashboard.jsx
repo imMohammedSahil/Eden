@@ -352,21 +352,64 @@ function MediaPreview({ jobData }) {
     return `${m}:${String(sec).padStart(2, '0')}`;
   };
 
+  const TapeStrip = ({ style }) => (
+    <svg
+      viewBox="0 0 120 34"
+      fill="none"
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        width: 112,
+        height: 32,
+        pointerEvents: 'none',
+        zIndex: 3,
+        filter: 'drop-shadow(0 2px 3px rgba(17, 17, 17, 0.14))',
+        ...style,
+      }}
+    >
+      <path
+        d="M5 2 L114 2 L118 6 L113 10 L119 15 L114 20 L118 25 L113 31 L6 31 L2 26 L7 21 L1 16 L6 11 L2 6 Z"
+        fill="rgba(244, 231, 146, 0.84)"
+      />
+    </svg>
+  );
+
   return (
-    <Cell>
-      <CellHeader label="Source" icon={Film} accentColor="#FF551A" />
-      <div style={{ padding: '16px 20px 18px', flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
+    <div style={{ padding: '18px 14px 22px', position: 'relative' }}>
+      <motion.section
+        initial={{ opacity: 0, y: 12, rotate: 2.2 }}
+        animate={{ opacity: 1, y: 0, rotate: 2.2 }}
+        whileHover={{
+          y: -6,
+          rotate: 0.6,
+          boxShadow: '0 32px 64px -14px rgba(17, 17, 17, 0.34), 0 12px 26px -6px rgba(17, 17, 17, 0.18)',
+        }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        style={{
+          position: 'relative',
+          background: '#FFFFFF',
+          padding: '16px 16px 20px',
+          borderRadius: 2,
+          boxShadow: '0 24px 48px -14px rgba(17, 17, 17, 0.25), 0 8px 20px -6px rgba(17, 17, 17, 0.12)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+          transformOrigin: 'center center',
+        }}
+      >
+        <TapeStrip style={{ top: -12, right: -26, transform: 'rotate(24deg)' }} />
+        <TapeStrip style={{ bottom: -12, left: -26, transform: 'rotate(22deg)' }} />
+
         <div
           style={{
             width: '100%',
             background: '#050505',
-            border: '1px solid #1A1A1A',
-            borderRadius: 12,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             overflow: 'hidden',
             position: 'relative',
+            minHeight: 220,
           }}
         >
           {mediaUrl ? (
@@ -377,12 +420,12 @@ function MediaPreview({ jobData }) {
                 style={{
                   width: '100%',
                   height: 'auto',
-                  maxHeight: '300px',
+                  maxHeight: '320px',
                   display: 'block',
                 }}
               />
             ) : isAudio ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 24 }}>
                 <Mic size={24} style={{ color: '#FF551A' }} />
                 <span
                   style={{
@@ -404,7 +447,7 @@ function MediaPreview({ jobData }) {
                 style={{
                   width: '100%',
                   height: 'auto',
-                  maxHeight: '300px',
+                  maxHeight: '320px',
                   objectFit: 'contain',
                   display: 'block',
                 }}
@@ -415,51 +458,72 @@ function MediaPreview({ jobData }) {
           )}
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {handle && (
-            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 600, color: '#FFFFFF' }}>
-              {handle}
+        {/* Polaroid bottom chin */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingTop: 2,
+            minHeight: 40,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            {handle && (
+              <div
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  color: '#111111',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {handle}
+              </div>
+            )}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 7,
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '10.5px',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: '#555555',
+              }}
+            >
+              <span style={{ color: '#111111', fontWeight: 600 }}>{platform}</span>
+              {duration && (
+                <>
+                  <span style={{ color: '#CCCCCC' }}>•</span>
+                  <span>{formatDur(duration)}</span>
+                </>
+              )}
+              {createdAt && (
+                <>
+                  <span style={{ color: '#CCCCCC' }}>•</span>
+                  <span>{new Date(createdAt).toLocaleDateString()}</span>
+                </>
+              )}
             </div>
-          )}
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: 8,
-              fontFamily: "'Geist Mono', monospace",
-              fontSize: '10.5px',
-              letterSpacing: '0.1em',
-              textTransform: 'uppercase',
-              color: '#888888',
-            }}
-          >
-            <span style={{ color: '#D4D4D4' }}>{platform}</span>
-            {duration && (
-              <>
-                <span style={{ color: '#333333' }}>•</span>
-                <span>{formatDur(duration)}</span>
-              </>
-            )}
-            {createdAt && (
-              <>
-                <span style={{ color: '#333333' }}>•</span>
-                <span>{new Date(createdAt).toLocaleDateString()}</span>
-              </>
-            )}
           </div>
-        </div>
 
-        <div style={{ marginTop: 'auto', paddingTop: 12, borderTop: '1px solid #181818' }}>
           {isUpload ? (
             <div
               style={{
                 fontFamily: "'Geist Mono', monospace",
-                fontSize: '11px',
-                color: '#777777',
+                fontSize: '10.5px',
+                color: '#666666',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
                 whiteSpace: 'nowrap',
+                maxWidth: 140,
               }}
             >
               {cleanHost}
@@ -470,33 +534,33 @@ function MediaPreview({ jobData }) {
                 href={instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
-                  gap: 6,
+                  gap: 5,
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: '12.5px',
-                  fontWeight: 500,
-                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: '#111111',
                   textDecoration: 'none',
+                  flexShrink: 0,
                   transition: 'color 0.2s ease',
                 }}
                 onMouseEnter={(e) => {
                   e.currentTarget.style.color = '#FF551A';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.color = '#FFFFFF';
+                  e.currentTarget.style.color = '#111111';
                 }}
               >
-              <span>Open {cleanHost}</span>
-              <ArrowUpRight size={13} />
-            </a>
-          )
-        )}
+                <span>Open</span>
+                <ArrowUpRight size={13} />
+              </a>
+            )
+          )}
         </div>
-      </div>
-    </Cell>
+      </motion.section>
+    </div>
   );
 }
 
