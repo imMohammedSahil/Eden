@@ -504,28 +504,35 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         style={{ clipPath: whiteFloodClip }}
       />
       {/* ── Top Navigation Bar ────────────────────────────────────── */}
-      <header className="fixed top-0 left-0 right-0 z-40 w-full mix-blend-difference text-white">
-        <div className="w-full px-6 md:px-12 pt-6 pb-4 flex items-center justify-between">
-          {/* Top-Left Brand Wordmark (Bitwip style) */}
-          <button
-            onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
-            className="inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase text-white"
-            style={{ fontFamily: "'Unbounded', sans-serif" }}
-          >
-            <span>EDEN</span>
-            <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
-          </button>
+      <header className="contents">
+        {/* Top-Left Brand Wordmark (Bitwip style) */}
+        <button
+          onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed top-6 left-6 md:left-12 z-40 inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase mix-blend-difference text-white"
+          style={{ fontFamily: "'Unbounded', sans-serif" }}
+        >
+          <span>EDEN</span>
+          <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
+        </button>
 
-          {/* Right Nav Links */}
-          <nav className="flex items-center gap-5 md:gap-8 text-[13px] font-medium text-white/85">
-            <button
-              onClick={scrollToTerminal}
-              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-            >
-              Truth Desk
-            </button>
-          </nav>
-        </div>
+        {/* Right Nav Pill (Glassmorphism matching results navbar) */}
+        <nav
+          className="fixed top-5 right-6 md:right-12 z-40 flex items-center px-4 md:px-5 py-2 rounded-full"
+          style={{
+            background: "rgba(72, 72, 70, 0.78)",
+            backdropFilter: "blur(20px) saturate(160%)",
+            WebkitBackdropFilter: "blur(20px) saturate(160%)",
+            border: "none",
+            boxShadow: "0 8px 28px rgba(0, 0, 0, 0.14)",
+          }}
+        >
+          <button
+            onClick={scrollToTerminal}
+            className="px-1 py-0.5 text-[13px] font-medium tracking-[-0.01em] text-white/92 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+          >
+            Truth Desk
+          </button>
+        </nav>
       </header>
 
       {/* ── SECTION 1: Pinned Hero Fill Sequence ─────────────────── */}
