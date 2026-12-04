@@ -2366,7 +2366,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
           {
             id: 'section-source',
             title: 'Source',
-            description: `Original media captured from ${sourceHost} and preserved inside Eden's check dossier for visual, audio, and text inspection.`,
+            description: `Pulled straight from ${sourceHost} — every frame, word, and sound preserved as it was found.`,
             ctaLabel: mergedData?.source_url ? `Open ${sourceHost}` : null,
             onCta: mergedData?.source_url
               ? () => window.open(mergedData.source_url, '_blank', 'noopener,noreferrer')
