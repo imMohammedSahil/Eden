@@ -1607,7 +1607,15 @@ function EditorialSectionBand({
                         style={{
                           padding: '15px 18px',
                           borderRadius: 16,
-                          background: isDark ? '#141414' : '#FFFFFF',
+                          background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.58)',
+                          backdropFilter: 'blur(14px) saturate(160%)',
+                          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+                          border: isDark
+                            ? '1px solid rgba(255, 255, 255, 0.12)'
+                            : '1px solid rgba(255, 255, 255, 0.75)',
+                          boxShadow: isDark
+                            ? '0 4px 16px rgba(0, 0, 0, 0.35)'
+                            : '0 4px 16px rgba(17, 17, 17, 0.05)',
                         }}
                       >
                         <div
@@ -1682,7 +1690,7 @@ function EditorialSectionBand({
                           const el = document.getElementById(row.targetId);
                           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className="group w-full text-left border-0 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+                        className="group w-full text-left cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
@@ -1690,10 +1698,15 @@ function EditorialSectionBand({
                           gap: 14,
                           padding: '14px 18px',
                           borderRadius: 16,
-                          background: isDark ? '#161616' : '#FFFFFF',
+                          background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.62)',
+                          backdropFilter: 'blur(14px) saturate(160%)',
+                          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+                          border: isDark
+                            ? '1px solid rgba(255, 255, 255, 0.12)'
+                            : '1px solid rgba(255, 255, 255, 0.78)',
                           boxShadow: isDark
-                            ? '0 4px 12px rgba(0, 0, 0, 0.4)'
-                            : '0 4px 12px rgba(17, 17, 17, 0.06)',
+                            ? '0 4px 16px rgba(0, 0, 0, 0.4)'
+                            : '0 4px 16px rgba(17, 17, 17, 0.06)',
                           color: textColor,
                         }}
                       >
