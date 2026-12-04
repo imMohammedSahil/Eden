@@ -880,7 +880,35 @@ function IntelligenceSummary({ jobData, claims }) {
 
 /* ─── 4. Claims Breakdown Strip (Full Width) ──────────────────── */
 
-function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
+function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollProgress = null, onMaxScrollChange = null }) {
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const [maxScrollX, setMaxScrollX] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      const vp = viewportRef.current;
+      const tr = trackRef.current;
+      if (!vp || !tr) return;
+      const innerWidth = Math.max(0, vp.clientWidth - 48);
+      const delta = Math.max(0, Math.ceil(tr.scrollWidth - innerWidth));
+      setMaxScrollX((prev) => (prev === delta ? prev : delta));
+      onMaxScrollChange?.(delta);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro && viewportRef.current) ro.observe(viewportRef.current);
+    if (ro && trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [claims.length, isMobile, isTablet, onMaxScrollChange]);
+
+  const fallbackProgress = useSpring(0);
+  const trackX = useTransform(scrollProgress || fallbackProgress, [0, 1], [0, -maxScrollX]);
+
   if (claims.length === 0) {
     return (
       <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
@@ -906,21 +934,23 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
 
   return (
     <div
-      className="no-scrollbar"
+      ref={viewportRef}
       style={{
         width: 'calc(100% + 48px)',
         minWidth: 0,
-        overflowX: 'auto',
+        overflow: 'hidden',
         margin: '-24px -24px -44px',
         padding: '24px 24px 44px',
       }}
     >
-      <div
+      <motion.div
+        ref={trackRef}
         style={{
           display: 'flex',
           flexWrap: 'nowrap',
           gap: 18,
           width: claims.length === 1 ? '100%' : 'max-content',
+          x: maxScrollX > 0 ? trackX : 0,
         }}
       >
         {claims.map((claim, i) => {
@@ -1024,7 +1054,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
             </motion.button>
           );
         })}
-      </div>
+      </motion.div>
     </div>
   );
 }
@@ -3054,6 +3084,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
               'Individual factual statements extracted from the post. Select any card to open its full evidence trail, sources, and reasoning.',
             ctaLabel: null,
             onCta: null,
+            stickyRunway: claimsRunway,
             specs: [
               { label: 'EXTRACTED', value: `${claims.length} ${claims.length === 1 ? 'statement' : 'statements'}` },
               { label: 'INTERACTIVE', value: 'Click any claim for sources' },
@@ -3062,13 +3093,15 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
               label: 'VERIFICATION STANDARD',
               value: 'Each claim is evaluated independently rather than judging the entire post by a single line.',
             },
-            card: (
+            card: ({ scrollProgress }) => (
               <ClaimsStrip
                 claims={claims}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
                 isMobile={isMobile}
                 isTablet={isTablet}
+                scrollProgress={scrollProgress}
+                onMaxScrollChange={setClaimsRunway}
               />
             ),
           },
