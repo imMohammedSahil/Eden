@@ -1477,8 +1477,10 @@ function EditorialSectionBand({
                 margin: 0,
                 fontFamily: "'Inter', sans-serif",
                 fontSize: '15.5px',
-                lineHeight: 1.65,
-                color: mutedColor,
+                lineHeight: 1.6,
+                fontSize: '15px',
+                fontWeight: 400,
+                color: isDark ? 'rgba(255, 255, 255, 0.8)' : '#262626',
                 maxWidth: 520,
               }}
             >
@@ -1524,30 +1526,23 @@ function EditorialSectionBand({
               </button>
             )}
 
-            {(specs.length > 0 || bottomSpec) && (
-              <div style={{ marginTop: 8, borderTop: `1px solid ${hairline}` }}>
+            {(specs.length > 0 || bottomSpec || anchorRows.length > 0) && (
+              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 14 }}>
                 {specs.length > 0 && (
                   <div
                     style={{
                       display: 'grid',
                       gridTemplateColumns: isMobile || specs.length === 1 ? '1fr' : '1fr 1fr',
+                      gap: 10,
                     }}
                   >
-                    {specs.map((spec, i) => (
+                    {specs.map((spec) => (
                       <div
                         key={spec.label}
                         style={{
-                          padding: '16px 0',
-                          paddingRight: !isMobile && i === 0 && specs.length > 1 ? 20 : 0,
-                          paddingLeft: !isMobile && i === 1 ? 20 : 0,
-                          borderRight:
-                            !isMobile && i === 0 && specs.length > 1
-                              ? `1px solid ${hairline}`
-                              : 'none',
-                          borderBottom:
-                            isMobile && i === 0 && specs.length > 1
-                              ? `1px solid ${hairline}`
-                              : 'none',
+                          padding: '12px 15px',
+                          borderRadius: 12,
+                          background: isDark ? 'rgba(255, 255, 255, 0.045)' : 'rgba(17, 17, 17, 0.045)',
                         }}
                       >
                         <div
@@ -1557,7 +1552,7 @@ function EditorialSectionBand({
                             letterSpacing: '0.12em',
                             textTransform: 'uppercase',
                             color: labelColor,
-                            marginBottom: 6,
+                            marginBottom: 4,
                           }}
                         >
                           {spec.label}
@@ -1566,9 +1561,9 @@ function EditorialSectionBand({
                           style={{
                             fontFamily: "'Inter', sans-serif",
                             fontSize: '13.5px',
-                            lineHeight: 1.5,
+                            lineHeight: 1.4,
                             color: textColor,
-                            fontWeight: 500,
+                            fontWeight: 600,
                           }}
                         >
                           {spec.value}
@@ -1579,7 +1574,15 @@ function EditorialSectionBand({
                 )}
 
                 {bottomSpec && (
-                  <div style={{ padding: '16px 0 4px', borderTop: `1px solid ${hairline}` }}>
+                  <div
+                    style={{
+                      paddingLeft: 12,
+                      borderLeft: '2px solid #FF551A',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: 3,
+                    }}
+                  >
                     <div
                       style={{
                         fontFamily: "'Geist Mono', monospace",
@@ -1587,7 +1590,6 @@ function EditorialSectionBand({
                         letterSpacing: '0.12em',
                         textTransform: 'uppercase',
                         color: labelColor,
-                        marginBottom: 6,
                       }}
                     >
                       {bottomSpec.label}
@@ -1595,8 +1597,8 @@ function EditorialSectionBand({
                     <div
                       style={{
                         fontFamily: "'Inter', sans-serif",
-                        fontSize: '13.5px',
-                        lineHeight: 1.55,
+                        fontSize: '13px',
+                        lineHeight: 1.5,
                         color: mutedColor,
                       }}
                     >
@@ -1606,7 +1608,7 @@ function EditorialSectionBand({
                 )}
 
                 {anchorRows.length > 0 && (
-                  <div style={{ marginTop: 12 }}>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 2 }}>
                     {anchorRows.map((row) => (
                       <button
                         key={row.label}
@@ -1615,18 +1617,22 @@ function EditorialSectionBand({
                           const el = document.getElementById(row.targetId);
                           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className="group w-full text-left bg-transparent border-0 p-0 cursor-pointer"
+                        className="group w-full text-left border-0 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
-                          gap: 16,
-                          padding: '13px 0',
-                          borderTop: `1px solid ${hairline}`,
+                          gap: 14,
+                          padding: '11px 14px',
+                          borderRadius: 12,
+                          background: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
+                          boxShadow: isDark
+                            ? '0 2px 8px rgba(0, 0, 0, 0.35)'
+                            : '0 2px 8px rgba(17, 17, 17, 0.05)',
                           color: textColor,
                         }}
                       >
-                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, minWidth: 0 }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                           <span
                             style={{
                               fontFamily: "'Geist Mono', monospace",
@@ -1634,7 +1640,9 @@ function EditorialSectionBand({
                               letterSpacing: '0.12em',
                               textTransform: 'uppercase',
                               color: labelColor,
-                              width: 76,
+                              padding: '3px 7px',
+                              borderRadius: 6,
+                              background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(17, 17, 17, 0.05)',
                               flexShrink: 0,
                             }}
                           >
@@ -1644,7 +1652,7 @@ function EditorialSectionBand({
                             style={{
                               fontFamily: "'Inter', sans-serif",
                               fontSize: '13.5px',
-                              fontWeight: 500,
+                              fontWeight: 600,
                               color: row.accentColor || textColor,
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
