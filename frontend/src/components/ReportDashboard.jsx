@@ -2064,27 +2064,16 @@ function EditorialSectionBand({
   const hairline = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(17, 17, 17, 0.14)';
 
   return (
-    <motion.section
+    <section
       ref={sectionRef}
       id={id}
       data-band-theme={theme}
       className="no-print"
-      initial={{ opacity: 0, y: 44 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
       style={{
         width: '100%',
-        maxWidth: 1360,
-        margin: '0 auto',
         background: bg,
         color: textColor,
-        padding: isMobile ? '36px 22px' : '56px 48px',
-        borderRadius: isMobile ? 22 : 28,
-        border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(17, 17, 17, 0.08)',
-        boxShadow: isDark
-          ? '0 24px 60px rgba(0, 0, 0, 0.45)'
-          : '0 24px 60px rgba(17, 17, 17, 0.08)',
+        padding: isMobile ? '44px 24px' : '64px 48px',
         boxSizing: 'border-box',
         overflowX: 'clip',
       }}
@@ -2464,7 +2453,7 @@ function EditorialSectionBand({
           )}
         </AnimatePresence>
       </div>
-    </motion.section>
+    </section>
   );
 }
 
@@ -3283,14 +3272,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
         ];
 
         return (
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              gap: isMobile ? 20 : 28,
-              padding: isMobile ? '16px 12px 48px' : '24px 32px 64px',
-            }}
-          >
+          <div>
             {sections.map((sec, idx) => (
               <EditorialSectionBand
                 key={sec.id}
