@@ -28,7 +28,6 @@ import {
   ChevronRight,
   ArrowLeft,
 } from 'lucide-react';
-import DetailDrawer from './DetailDrawer';
 import ExportMenu from './ExportMenu';
 import ProcessingTimeline from './ProcessingTimeline';
 import PrintReport from './PrintReport';
@@ -885,7 +884,16 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
   const trackRef = useRef(null);
   const [maxScrollX, setMaxScrollX] = useState(0);
 
+  const selectedIndex =
+    selectedId !== null ? claims.findIndex((c, i) => (c.id ?? i) === selectedId) : -1;
+  const activeClaim = selectedIndex >= 0 ? claims[selectedIndex] : null;
+
   useEffect(() => {
+    if (activeClaim) {
+      setMaxScrollX(0);
+      onMaxScrollChange?.(0);
+      return undefined;
+    }
     const measure = () => {
       const vp = viewportRef.current;
       const tr = trackRef.current;
@@ -904,7 +912,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
       ro?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [claims.length, isMobile, isTablet, onMaxScrollChange]);
+  }, [activeClaim, claims.length, isMobile, isTablet, onMaxScrollChange]);
 
   const fallbackProgress = useSpring(0);
   const trackX = useTransform(scrollProgress || fallbackProgress, [0, 1], [0, -maxScrollX]);
@@ -929,6 +937,374 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
           </span>
         </div>
       </Cell>
+    );
+  }
+
+  if (activeClaim) {
+    const cfg = getVerdict(activeClaim);
+    const Icon = cfg.icon;
+    const claimText = activeClaim.claim_text ?? activeClaim.text ?? activeClaim.claim ?? '';
+    const rationale =
+      activeClaim.contextual_reasoning ??
+      activeClaim.reasoning ??
+      activeClaim.rationale ??
+      activeClaim.explanation ??
+      null;
+    const sources = Array.isArray(activeClaim.related_sources)
+      ? activeClaim.related_sources
+      : Array.isArray(activeClaim.sources)
+        ? activeClaim.sources
+        : [];
+    const ocrRef = activeClaim.ocr_reference || activeClaim.ocrRef || null;
+    const transcriptRef = activeClaim.transcript_reference || activeClaim.transcriptRef || null;
+    const rawConf =
+      typeof activeClaim.confidence_score === 'number'
+        ? activeClaim.confidence_score
+        : typeof activeClaim.confidence === 'number'
+          ? activeClaim.confidence
+          : parseFloat(activeClaim.confidence_score || activeClaim.confidence);
+    const confPct = Number.isFinite(rawConf)
+      ? Math.round(rawConf <= 1 ? rawConf * 100 : rawConf)
+      : null;
+    const modality = activeClaim.detection_source ?? activeClaim.source ?? null;
+    const hasPrev = selectedIndex > 0;
+    const hasNext = selectedIndex < claims.length - 1;
+
+    return (
+      <motion.div
+        key={`claim-detail-${activeClaim.id ?? selectedIndex}`}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        style={{ width: '100%' }}
+      >
+        <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
+          <CellHeader
+            label={`Claim #${String(selectedIndex + 1).padStart(2, '0')} of ${claims.length}`}
+            icon={BarChart2}
+            accentColor={cfg.color}
+            rightContent={
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                {claims.length > 1 && (
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+                    <button
+                      type="button"
+                      disabled={!hasPrev}
+                      onClick={() => hasPrev && onSelect(claims[selectedIndex - 1].id ?? selectedIndex - 1)}
+                      aria-label="Previous claim"
+                      style={{
+                        padding: '4px 9px',
+                        borderRadius: 999,
+                        border: '1px solid rgba(255,255,255,0.14)',
+                        background: 'rgba(255,255,255,0.04)',
+                        color: hasPrev ? '#FFFFFF' : 'rgba(255,255,255,0.25)',
+                        fontFamily: "'Geist Mono', monospace",
+                        fontSize: '11px',
+                        cursor: hasPrev ? 'pointer' : 'default',
+                      }}
+                    >
+                      ←
+                    </button>
+                    <button
+                      type="button"
+                      disabled={!hasNext}
+                      onClick={() => hasNext && onSelect(claims[selectedIndex + 1].id ?? selectedIndex + 1)}
+                      aria-label="Next claim"
+                      style={{
+                        padding: '4px 9px',
+                        borderRadius: 999,
+                        border: '1px solid rgba(255,255,255,0.14)',
+                        background: 'rgba(255,255,255,0.04)',
+                        color: hasNext ? '#FFFFFF' : 'rgba(255,255,255,0.25)',
+                        fontFamily: "'Geist Mono', monospace",
+                        fontSize: '11px',
+                        cursor: hasNext ? 'pointer' : 'default',
+                      }}
+                    >
+                      →
+                    </button>
+                  </div>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onSelect(null)}
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    padding: '4px 12px',
+                    borderRadius: 999,
+                    border: '1px solid rgba(255,255,255,0.16)',
+                    background: 'rgba(255,255,255,0.06)',
+                    color: '#FFFFFF',
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: '11.5px',
+                    fontWeight: 500,
+                    cursor: 'pointer',
+                  }}
+                >
+                  <span>← All claims</span>
+                </button>
+              </div>
+            }
+          />
+
+          <div
+            style={{
+              padding: isMobile ? '18px 18px' : '22px 24px',
+              display: 'grid',
+              gridTemplateColumns: isMobile ? '1fr' : '1.05fr 0.95fr',
+              gap: isMobile ? 16 : 22,
+              alignItems: 'start',
+            }}
+          >
+            {/* Left: Verdict, Claim, Reasoning, Grounding */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: cfg.color,
+                    background: cfg.bg,
+                    border: `1px solid ${cfg.border}`,
+                    borderRadius: 999,
+                    padding: '4px 11px',
+                  }}
+                >
+                  <Icon size={11} strokeWidth={2.4} />
+                  {cfg.label}
+                </span>
+                {confPct !== null && (
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '11px',
+                      color: 'rgba(255,255,255,0.52)',
+                    }}
+                  >
+                    {confPct}% confidence
+                  </span>
+                )}
+                {modality && (
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '11px',
+                      color: 'rgba(255,255,255,0.42)',
+                    }}
+                  >
+                    · {modality}
+                  </span>
+                )}
+              </div>
+
+              <p
+                style={{
+                  margin: 0,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: isMobile ? '15.5px' : '16.5px',
+                  fontWeight: 600,
+                  lineHeight: 1.48,
+                  color: '#FFFFFF',
+                }}
+              >
+                {claimText}
+              </p>
+
+              {rationale && (
+                <div
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 12,
+                    background: 'rgba(255,255,255,0.03)',
+                    border: '1px solid rgba(255,255,255,0.08)',
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '9.5px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.12em',
+                      color: 'rgba(255,255,255,0.45)',
+                      marginBottom: 6,
+                    }}
+                  >
+                    Reasoning
+                  </div>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: '13.5px',
+                      lineHeight: 1.58,
+                      color: 'rgba(255,255,255,0.82)',
+                    }}
+                  >
+                    {rationale}
+                  </p>
+                </div>
+              )}
+
+              {(ocrRef || transcriptRef) && (
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: 12,
+                    background: 'rgba(255, 85, 26, 0.05)',
+                    border: '1px solid rgba(255, 85, 26, 0.2)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 4,
+                  }}
+                >
+                  <div
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '9.5px',
+                      textTransform: 'uppercase',
+                      letterSpacing: '0.12em',
+                      color: '#FF551A',
+                    }}
+                  >
+                    {ocrRef ? 'On-Screen Grounding' : 'Spoken Grounding'}
+                  </div>
+                  <div
+                    style={{
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: '12.5px',
+                      lineHeight: 1.5,
+                      color: 'rgba(255,255,255,0.78)',
+                    }}
+                  >
+                    {typeof (ocrRef || transcriptRef) === 'string'
+                      ? ocrRef || transcriptRef
+                      : JSON.stringify(ocrRef || transcriptRef)}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Right: Sources */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
+              <div
+                style={{
+                  fontFamily: "'Geist Mono', monospace",
+                  fontSize: '10px',
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.12em',
+                  color: 'rgba(255,255,255,0.45)',
+                }}
+              >
+                Sources ({sources.length})
+              </div>
+
+              {sources.length === 0 ? (
+                <div
+                  style={{
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: '13px',
+                    color: 'rgba(255,255,255,0.45)',
+                  }}
+                >
+                  No external citations attached to this claim.
+                </div>
+              ) : (
+                <div
+                  className="eden-orange-scrollbar"
+                  style={{
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: 8,
+                    maxHeight: isMobile ? 'none' : 270,
+                    overflowY: isMobile ? 'visible' : 'auto',
+                    paddingRight: isMobile ? 0 : 4,
+                  }}
+                >
+                  {sources.map((src, sIdx) => {
+                    const url = typeof src === 'string' ? src : src?.url || src?.link || '';
+                    const title =
+                      typeof src === 'string'
+                        ? src
+                        : src?.title || src?.source || url || `Source ${sIdx + 1}`;
+                    const snippet = typeof src === 'object' ? src?.snippet || src?.summary : null;
+                    let host = '';
+                    try {
+                      if (url) host = new URL(url).hostname.replace(/^www\./, '');
+                    } catch {
+                      host = '';
+                    }
+
+                    return (
+                      <a
+                        key={sIdx}
+                        href={url || undefined}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          display: 'flex',
+                          flexDirection: 'column',
+                          gap: 3,
+                          padding: '10px 12px',
+                          borderRadius: 12,
+                          border: '1px solid rgba(255,255,255,0.08)',
+                          background: 'rgba(255,255,255,0.025)',
+                          textDecoration: 'none',
+                          transition: 'border-color 0.2s ease, background 0.2s ease',
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+                          <span
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: '13px',
+                              fontWeight: 500,
+                              color: '#FFFFFF',
+                            }}
+                          >
+                            {title}
+                          </span>
+                          {host && (
+                            <span
+                              style={{
+                                fontFamily: "'Geist Mono', monospace",
+                                fontSize: '10px',
+                                color: '#FF551A',
+                                flexShrink: 0,
+                              }}
+                            >
+                              {host} ↗
+                            </span>
+                          )}
+                        </div>
+                        {snippet && (
+                          <span
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: '12px',
+                              lineHeight: 1.45,
+                              color: 'rgba(255,255,255,0.62)',
+                            }}
+                          >
+                            {snippet}
+                          </span>
+                        )}
+                      </a>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </Cell>
+      </motion.div>
     );
   }
 
@@ -2661,42 +3037,6 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
     >
       {/* Adaptive overlay scrollbar */}
       <EditorialScrollbar scrollContainerRef={scrollContainerRef} />
-
-      {/* Click-outside overlay for claim drawer */}
-      <AnimatePresence>
-        {selectedClaim && (
-          <motion.div
-            key="overlay"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            onClick={() => setSelectedId(null)}
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.72)',
-              zIndex: 99,
-              backdropFilter: 'blur(4px)',
-            }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Claim Detail Drawer */}
-      <AnimatePresence>
-        {selectedClaim && (
-          <DetailDrawer
-            key="drawer"
-            claim={selectedClaim}
-            claims={claims}
-            selectedId={selectedId}
-            onSelectClaim={(id) => setSelectedId(id)}
-            jobData={mergedData}
-            onClose={() => setSelectedId(null)}
-          />
-        )}
-      </AnimatePresence>
 
       {/* ── Bitwip-Style Floating Header ── */}
       <header className="no-print contents">
