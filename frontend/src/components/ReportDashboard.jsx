@@ -879,21 +879,12 @@ function IntelligenceSummary({ jobData, claims }) {
 
 /* ─── 4. Claims Breakdown Strip (Full Width) ──────────────────── */
 
-function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollProgress = null, onMaxScrollChange = null }) {
+function ClaimsStrip({ claims, isMobile, isTablet, scrollProgress = null, onMaxScrollChange = null }) {
   const viewportRef = useRef(null);
   const trackRef = useRef(null);
   const [maxScrollX, setMaxScrollX] = useState(0);
 
-  const selectedIndex =
-    selectedId !== null ? claims.findIndex((c, i) => (c.id ?? i) === selectedId) : -1;
-  const activeClaim = selectedIndex >= 0 ? claims[selectedIndex] : null;
-
   useEffect(() => {
-    if (activeClaim) {
-      setMaxScrollX(0);
-      onMaxScrollChange?.(0);
-      return undefined;
-    }
     const measure = () => {
       const vp = viewportRef.current;
       const tr = trackRef.current;
@@ -912,7 +903,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
       ro?.disconnect();
       window.removeEventListener('resize', measure);
     };
-  }, [activeClaim, claims.length, isMobile, isTablet, onMaxScrollChange]);
+  }, [claims.length, isMobile, isTablet, onMaxScrollChange]);
 
   const fallbackProgress = useSpring(0);
   const trackX = useTransform(scrollProgress || fallbackProgress, [0, 1], [0, -maxScrollX]);
@@ -940,300 +931,6 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
     );
   }
 
-  if (activeClaim) {
-    const cfg = getVerdict(activeClaim);
-    const Icon = cfg.icon;
-    const claimText = activeClaim.claim_text ?? activeClaim.text ?? activeClaim.claim ?? '';
-    const rationale =
-      activeClaim.contextual_reasoning ??
-      activeClaim.reasoning ??
-      activeClaim.rationale ??
-      activeClaim.explanation ??
-      null;
-    const sources = Array.isArray(activeClaim.related_sources)
-      ? activeClaim.related_sources
-      : Array.isArray(activeClaim.sources)
-        ? activeClaim.sources
-        : [];
-    const ocrRef = activeClaim.ocr_reference || activeClaim.ocrRef || null;
-    const transcriptRef = activeClaim.transcript_reference || activeClaim.transcriptRef || null;
-    const rawConf =
-      typeof activeClaim.confidence_score === 'number'
-        ? activeClaim.confidence_score
-        : typeof activeClaim.confidence === 'number'
-          ? activeClaim.confidence
-          : parseFloat(activeClaim.confidence_score || activeClaim.confidence);
-    const confPct = Number.isFinite(rawConf)
-      ? Math.round(rawConf <= 1 ? rawConf * 100 : rawConf)
-      : null;
-    const modality = activeClaim.detection_source ?? activeClaim.source ?? null;
-    const hasPrev = selectedIndex > 0;
-    const hasNext = selectedIndex < claims.length - 1;
-
-    return (
-      <motion.div
-        key={`claim-detail-${activeClaim.id ?? selectedIndex}`}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-        style={{ width: '100%' }}
-      >
-        <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
-          <CellHeader
-            label={`Claim #${String(selectedIndex + 1).padStart(2, '0')} of ${claims.length}`}
-            icon={BarChart2}
-            accentColor={cfg.color}
-            rightContent={
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                {claims.length > 1 && (
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                    <button
-                      type="button"
-                      disabled={!hasPrev}
-                      onClick={() => hasPrev && onSelect(claims[selectedIndex - 1].id ?? selectedIndex - 1)}
-                      aria-label="Previous claim"
-                      style={{
-                        padding: '4px 9px',
-                        borderRadius: 999,
-                        border: '1px solid rgba(255,255,255,0.14)',
-                        background: 'rgba(255,255,255,0.04)',
-                        color: hasPrev ? '#FFFFFF' : 'rgba(255,255,255,0.25)',
-                        fontFamily: "'Geist Mono', monospace",
-                        fontSize: '11px',
-                        cursor: hasPrev ? 'pointer' : 'default',
-                      }}
-                    >
-                      ←
-                    </button>
-                    <button
-                      type="button"
-                      disabled={!hasNext}
-                      onClick={() => hasNext && onSelect(claims[selectedIndex + 1].id ?? selectedIndex + 1)}
-                      aria-label="Next claim"
-                      style={{
-                        padding: '4px 9px',
-                        borderRadius: 999,
-                        border: '1px solid rgba(255,255,255,0.14)',
-                        background: 'rgba(255,255,255,0.04)',
-                        color: hasNext ? '#FFFFFF' : 'rgba(255,255,255,0.25)',
-                        fontFamily: "'Geist Mono', monospace",
-                        fontSize: '11px',
-                        cursor: hasNext ? 'pointer' : 'default',
-                      }}
-                    >
-                      →
-                    </button>
-                  </div>
-                )}
-                <button
-                  type="button"
-                  onClick={() => onSelect(null)}
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 6,
-                    padding: '4px 12px',
-                    borderRadius: 999,
-                    border: '1px solid rgba(255,255,255,0.16)',
-                    background: 'rgba(255,255,255,0.06)',
-                    color: '#FFFFFF',
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: '11.5px',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span>← All claims</span>
-                </button>
-              </div>
-            }
-          />
-
-          <div
-            style={{
-              padding: isMobile ? '18px 18px' : '22px 24px',
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-            }}
-          >
-            {(ocrRef || transcriptRef) && (
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: 12,
-                  background: 'rgba(255, 85, 26, 0.05)',
-                  border: '1px solid rgba(255, 85, 26, 0.2)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 4,
-                }}
-              >
-                <div
-                  style={{
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '9.5px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.12em',
-                    color: '#FF551A',
-                  }}
-                >
-                  {ocrRef ? 'On-Screen Grounding' : 'Spoken Grounding'}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: '12.5px',
-                    lineHeight: 1.5,
-                    color: 'rgba(255,255,255,0.78)',
-                  }}
-                >
-                  {typeof (ocrRef || transcriptRef) === 'string'
-                    ? ocrRef || transcriptRef
-                    : JSON.stringify(ocrRef || transcriptRef)}
-                </div>
-              </div>
-            )}
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, flexWrap: 'wrap' }}>
-                <span
-                  style={{
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '10px',
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.12em',
-                    color: 'rgba(255,255,255,0.45)',
-                  }}
-                >
-                  Sources ({sources.length})
-                </span>
-                <span
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 5,
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '10px',
-                    fontWeight: 600,
-                    textTransform: 'uppercase',
-                    letterSpacing: '0.08em',
-                    color: cfg.color,
-                    background: cfg.bg,
-                    border: `1px solid ${cfg.border}`,
-                    borderRadius: 999,
-                    padding: '3px 9px',
-                  }}
-                >
-                  <Icon size={10} strokeWidth={2.4} />
-                  {cfg.label}
-                  {confPct !== null ? ` · ${confPct}%` : ''}
-                  {modality ? ` · ${modality}` : ''}
-                </span>
-              </div>
-
-              {sources.length === 0 ? (
-                <div
-                  style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: '13px',
-                    color: 'rgba(255,255,255,0.45)',
-                  }}
-                >
-                  No external citations attached to this claim.
-                </div>
-              ) : (
-                <div
-                  className="eden-orange-scrollbar"
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: 8,
-                    maxHeight: isMobile ? 'none' : 300,
-                    overflowY: isMobile ? 'visible' : 'auto',
-                    paddingRight: isMobile ? 0 : 4,
-                  }}
-                >
-                  {sources.map((src, sIdx) => {
-                    const url = typeof src === 'string' ? src : src?.url || src?.link || '';
-                    const title =
-                      typeof src === 'string'
-                        ? src
-                        : src?.title || src?.source || url || `Source ${sIdx + 1}`;
-                    const snippet = typeof src === 'object' ? src?.snippet || src?.summary : null;
-                    let host = '';
-                    try {
-                      if (url) host = new URL(url).hostname.replace(/^www\./, '');
-                    } catch {
-                      host = '';
-                    }
-
-                    return (
-                      <a
-                        key={sIdx}
-                        href={url || undefined}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        style={{
-                          display: 'flex',
-                          flexDirection: 'column',
-                          gap: 3,
-                          padding: '10px 12px',
-                          borderRadius: 12,
-                          border: '1px solid rgba(255,255,255,0.08)',
-                          background: 'rgba(255,255,255,0.025)',
-                          textDecoration: 'none',
-                          transition: 'border-color 0.2s ease, background 0.2s ease',
-                        }}
-                      >
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-                          <span
-                            style={{
-                              fontFamily: "'Inter', sans-serif",
-                              fontSize: '13px',
-                              fontWeight: 500,
-                              color: '#FFFFFF',
-                            }}
-                          >
-                            {title}
-                          </span>
-                          {host && (
-                            <span
-                              style={{
-                                fontFamily: "'Geist Mono', monospace",
-                                fontSize: '10px',
-                                color: '#FF551A',
-                                flexShrink: 0,
-                              }}
-                            >
-                              {host} ↗
-                            </span>
-                          )}
-                        </div>
-                        {snippet && (
-                          <span
-                            style={{
-                              fontFamily: "'Inter', sans-serif",
-                              fontSize: '12px',
-                              lineHeight: 1.45,
-                              color: 'rgba(255,255,255,0.62)',
-                            }}
-                          >
-                            {snippet}
-                          </span>
-                        )}
-                      </a>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </div>
-        </Cell>
-      </motion.div>
-    );
-  }
-
   return (
     <div
       ref={viewportRef}
@@ -1258,15 +955,28 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
         {claims.map((claim, i) => {
           const cfg = getVerdict(claim);
           const Icon = cfg.icon;
-          const isSelected = claim.id === selectedId || i === selectedId;
+          const sources = Array.isArray(claim.related_sources)
+            ? claim.related_sources
+            : Array.isArray(claim.sources)
+              ? claim.sources
+              : [];
+          const topSource = sources[0] ?? null;
+          const sourceUrl =
+            typeof topSource === 'string'
+              ? topSource
+              : topSource?.url || topSource?.link || null;
+
+          const CardTag = sourceUrl ? motion.a : motion.div;
+          const cardLinkProps = sourceUrl
+            ? { href: sourceUrl, target: '_blank', rel: 'noopener noreferrer' }
+            : {};
 
           return (
-            <motion.button
+            <CardTag
               key={claim.id ?? i}
-              type="button"
-              onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
-              whileHover={{ y: -6, scale: 1.015 }}
-              whileTap={{ scale: 0.985 }}
+              {...cardLinkProps}
+              whileHover={sourceUrl ? { y: -6, scale: 1.015 } : undefined}
+              whileTap={sourceUrl ? { scale: 0.985 } : undefined}
               transition={{ type: 'spring', stiffness: 320, damping: 24 }}
               style={{
                 display: 'flex',
@@ -1275,20 +985,15 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                 gap: 24,
                 padding: '26px 26px 24px',
                 borderRadius: 20,
-                border: isSelected
-                  ? `1px solid ${cfg.color}`
-                  : '1px solid rgba(255, 255, 255, 0.08)',
-                background: isSelected
-                  ? 'linear-gradient(180deg, #22201E 0%, #161514 100%)'
-                  : 'linear-gradient(180deg, #1A1A1A 0%, #131313 100%)',
-                boxShadow: isSelected
-                  ? '0 22px 48px rgba(0, 0, 0, 0.55)'
-                  : '0 10px 30px rgba(0, 0, 0, 0.3)',
-                cursor: 'pointer',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'linear-gradient(180deg, #1A1A1A 0%, #131313 100%)',
+                boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
+                cursor: sourceUrl ? 'pointer' : 'default',
                 flex: claims.length === 1 ? '1 1 100%' : '0 0 auto',
                 width: claims.length === 1 ? '100%' : isMobile ? 295 : 350,
                 minHeight: 285,
                 textAlign: 'left',
+                textDecoration: 'none',
               }}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
@@ -1344,16 +1049,18 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                   fontFamily: "'Inter', sans-serif",
                   fontSize: '13px',
                   fontWeight: 500,
-                  color: isSelected ? cfg.color : 'rgba(255,255,255,0.7)',
-                  borderBottom: `1px solid ${isSelected ? cfg.color : 'rgba(255,255,255,0.22)'}`,
+                  color: sourceUrl ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.35)',
+                  borderBottom: sourceUrl
+                    ? '1px solid rgba(255,255,255,0.22)'
+                    : '1px solid transparent',
                   paddingBottom: 2,
                   width: 'fit-content',
                 }}
               >
-                <span>{isSelected ? 'Hide evidence' : 'Inspect evidence'}</span>
-                <ArrowRight size={12} />
+                <span>{sourceUrl ? 'Inspect evidence' : 'No external article'}</span>
+                {sourceUrl && <ArrowRight size={12} />}
               </div>
-            </motion.button>
+            </CardTag>
           );
         })}
       </motion.div>
@@ -3343,81 +3050,32 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
             },
             card: <IntelligenceSummary jobData={mergedData} claims={claims} />,
           },
-          ...(() => {
-            const selectedIdx = selectedClaim
-              ? claims.findIndex((c, i) => (c.id ?? i) === selectedId)
-              : -1;
-            const selectedCfg = selectedClaim ? getVerdict(selectedClaim) : null;
-            const rawConf = selectedClaim
-              ? typeof selectedClaim.confidence_score === 'number'
-                ? selectedClaim.confidence_score
-                : typeof selectedClaim.confidence === 'number'
-                  ? selectedClaim.confidence
-                  : parseFloat(selectedClaim.confidence_score || selectedClaim.confidence)
-              : NaN;
-            const confPct = Number.isFinite(rawConf)
-              ? Math.round(rawConf <= 1 ? rawConf * 100 : rawConf)
-              : null;
-            const rationale = selectedClaim
-              ? selectedClaim.contextual_reasoning ??
-                selectedClaim.reasoning ??
-                selectedClaim.rationale ??
-                selectedClaim.explanation ??
-                null
-              : null;
-
-            return [
-              {
-                id: 'section-claims',
-                title: selectedClaim
-                  ? `Claim #${String(selectedIdx + 1).padStart(2, '0')}`
-                  : 'Claims',
-                description: selectedClaim
-                  ? selectedClaim.claim_text ?? selectedClaim.text ?? selectedClaim.claim ?? ''
-                  : 'Individual factual statements extracted from the post. Select any card to open its full evidence trail, sources, and reasoning.',
-                ctaLabel: selectedClaim ? 'All claims' : null,
-                onCta: selectedClaim ? () => setSelectedId(null) : null,
-                stickyRunway: claimsRunway,
-                specs: selectedClaim
-                  ? [
-                      { label: 'VERDICT', value: selectedCfg?.label || 'Reviewed' },
-                      {
-                        label: confPct !== null ? 'CONFIDENCE' : 'MODALITY',
-                        value:
-                          confPct !== null
-                            ? `${confPct}%`
-                            : selectedClaim.detection_source ?? selectedClaim.source ?? 'Multimodal',
-                      },
-                    ]
-                  : [
-                      { label: 'EXTRACTED', value: `${claims.length} ${claims.length === 1 ? 'statement' : 'statements'}` },
-                      { label: 'INTERACTIVE', value: 'Click any claim for sources' },
-                    ],
-                bottomSpec: selectedClaim
-                  ? {
-                      label: 'REASONING',
-                      value:
-                        rationale ||
-                        'Evaluated against retrieved supporting and contradicting sources.',
-                    }
-                  : {
-                      label: 'VERIFICATION STANDARD',
-                      value: 'Each claim is evaluated independently rather than judging the entire post by a single line.',
-                    },
-                card: ({ scrollProgress }) => (
-                  <ClaimsStrip
-                    claims={claims}
-                    selectedId={selectedId}
-                    onSelect={setSelectedId}
-                    isMobile={isMobile}
-                    isTablet={isTablet}
-                    scrollProgress={scrollProgress}
-                    onMaxScrollChange={setClaimsRunway}
-                  />
-                ),
-              },
-            ];
-          })(),
+          {
+            id: 'section-claims',
+            title: 'Claims',
+            description:
+              'Individual factual statements extracted from the post. Click any card to open its most relevant supporting article.',
+            ctaLabel: null,
+            onCta: null,
+            stickyRunway: claimsRunway,
+            specs: [
+              { label: 'EXTRACTED', value: `${claims.length} ${claims.length === 1 ? 'statement' : 'statements'}` },
+              { label: 'INTERACTIVE', value: 'Click any claim to read source' },
+            ],
+            bottomSpec: {
+              label: 'VERIFICATION STANDARD',
+              value: 'Each claim is evaluated independently rather than judging the entire post by a single line.',
+            },
+            card: ({ scrollProgress }) => (
+              <ClaimsStrip
+                claims={claims}
+                isMobile={isMobile}
+                isTablet={isTablet}
+                scrollProgress={scrollProgress}
+                onMaxScrollChange={setClaimsRunway}
+              />
+            ),
+          },
           ...(showTranscript
             ? [
               {
