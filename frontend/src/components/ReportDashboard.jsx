@@ -1603,13 +1603,29 @@ function EditorialSectionBand({
                     {specs.map((spec) => (
                       <div
                         key={spec.label}
+                        className="transition-colors duration-150"
                         style={{
                           padding: '15px 18px',
-                          borderRadius: 12,
-                          background: isDark ? 'rgba(255, 255, 255, 0.045)' : 'rgba(17, 17, 17, 0.045)',
+                          borderRadius: 16,
+                          background: isDark ? '#141414' : '#FFFFFF',
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#FF551A';
+                          const lbl = e.currentTarget.querySelector('[data-spec-label]');
+                          const val = e.currentTarget.querySelector('[data-spec-value]');
+                          if (lbl) lbl.style.color = 'rgba(17, 17, 17, 0.72)';
+                          if (val) val.style.color = '#111111';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = isDark ? '#141414' : '#FFFFFF';
+                          const lbl = e.currentTarget.querySelector('[data-spec-label]');
+                          const val = e.currentTarget.querySelector('[data-spec-value]');
+                          if (lbl) lbl.style.color = labelColor;
+                          if (val) val.style.color = textColor;
                         }}
                       >
                         <div
+                          data-spec-label
                           style={{
                             fontFamily: "'Geist Mono', monospace",
                             fontSize: '10.5px',
@@ -1617,17 +1633,20 @@ function EditorialSectionBand({
                             textTransform: 'uppercase',
                             color: labelColor,
                             marginBottom: 5,
+                            transition: 'color 0.15s ease',
                           }}
                         >
                           {spec.label}
                         </div>
                         <div
+                          data-spec-value
                           style={{
                             fontFamily: "'Inter', sans-serif",
                             fontSize: '15px',
                             lineHeight: 1.4,
                             color: textColor,
                             fontWeight: 600,
+                            transition: 'color 0.15s ease',
                           }}
                         >
                           {spec.value}
@@ -1681,23 +1700,48 @@ function EditorialSectionBand({
                           const el = document.getElementById(row.targetId);
                           if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className="group w-full text-left border-0 cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+                        className="group w-full text-left border-0 cursor-pointer transition-all duration-150 hover:-translate-y-0.5"
                         style={{
                           display: 'flex',
                           alignItems: 'center',
                           justifyContent: 'space-between',
                           gap: 14,
-                          padding: '14px 16px',
-                          borderRadius: 12,
-                          background: isDark ? 'rgba(255, 255, 255, 0.05)' : '#FFFFFF',
+                          padding: '14px 18px',
+                          borderRadius: 16,
+                          background: isDark ? '#161616' : '#FFFFFF',
                           boxShadow: isDark
-                            ? '0 2px 8px rgba(0, 0, 0, 0.35)'
-                            : '0 2px 8px rgba(17, 17, 17, 0.05)',
+                            ? '0 4px 12px rgba(0, 0, 0, 0.4)'
+                            : '0 4px 12px rgba(17, 17, 17, 0.06)',
                           color: textColor,
+                        }}
+                        onMouseEnter={(e) => {
+                          e.currentTarget.style.background = '#FF551A';
+                          const lbl = e.currentTarget.querySelector('[data-row-label]');
+                          const val = e.currentTarget.querySelector('[data-row-value]');
+                          const arr = e.currentTarget.querySelector('[data-row-arrow]');
+                          if (lbl) {
+                            lbl.style.background = 'rgba(17, 17, 17, 0.12)';
+                            lbl.style.color = '#111111';
+                          }
+                          if (val) val.style.color = '#111111';
+                          if (arr) arr.style.color = '#111111';
+                        }}
+                        onMouseLeave={(e) => {
+                          e.currentTarget.style.background = isDark ? '#161616' : '#FFFFFF';
+                          const lbl = e.currentTarget.querySelector('[data-row-label]');
+                          const val = e.currentTarget.querySelector('[data-row-value]');
+                          const arr = e.currentTarget.querySelector('[data-row-arrow]');
+                          if (lbl) {
+                            lbl.style.background = isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(17, 17, 17, 0.05)';
+                            lbl.style.color = labelColor;
+                          }
+                          if (val) val.style.color = row.accentColor || textColor;
+                          if (arr) arr.style.color = '#FF551A';
                         }}
                       >
                         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                           <span
+                            data-row-label
                             style={{
                               fontFamily: "'Geist Mono', monospace",
                               fontSize: '10.5px',
@@ -1708,11 +1752,13 @@ function EditorialSectionBand({
                               borderRadius: 6,
                               background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(17, 17, 17, 0.05)',
                               flexShrink: 0,
+                              transition: 'background 0.15s ease, color 0.15s ease',
                             }}
                           >
                             {row.label}
                           </span>
                           <span
+                            data-row-value
                             style={{
                               fontFamily: "'Inter', sans-serif",
                               fontSize: '14.5px',
@@ -1721,16 +1767,20 @@ function EditorialSectionBand({
                               overflow: 'hidden',
                               textOverflow: 'ellipsis',
                               whiteSpace: 'nowrap',
+                              transition: 'color 0.15s ease',
                             }}
                           >
                             {row.value}
                           </span>
                         </div>
                         <span
-                          className="transition-transform duration-200 group-hover:translate-y-0.5"
+                          data-row-arrow
+                          className="transition-transform duration-200 group-hover:translate-y-1"
                           style={{
                             fontFamily: "'Geist Mono', monospace",
-                            fontSize: '14px',
+                            fontSize: '18px',
+                            fontWeight: 600,
+                            lineHeight: 1,
                             color: '#FF551A',
                             flexShrink: 0,
                           }}
@@ -2003,12 +2053,12 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
   const { level: riskLevel } = calcRiskScore(claims);
   const instagramUrl = mergedData?.instagram_url ?? mergedData?.url ?? mergedData?.input_url ?? null;
   const sourceHost = (() => {
-    if (!instagramUrl) return 'LOCAL UPLOAD';
+    if (!instagramUrl) return 'Local Upload';
     try {
       const raw = instagramUrl.startsWith('http') ? instagramUrl : `https://${instagramUrl}`;
-      return new URL(raw).hostname.replace(/^www\./, '').toUpperCase();
+      return new URL(raw).hostname.replace(/^www\./, '');
     } catch {
-      return 'MEDIA SOURCE';
+      return 'Media Source';
     }
   })();
 
@@ -2387,14 +2437,14 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
                 accentColor: RISK_LEVEL_COLOR[level?.toUpperCase()] ?? '#FF551A',
               },
               {
-                label: 'CLAIMS',
-                value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'} checked · Jump to Claims`,
-                targetId: 'section-claims',
-              },
-              {
                 label: 'SUMMARY',
                 value: `${trustRate}% supported · Jump to Summary`,
                 targetId: 'section-summary',
+              },
+              {
+                label: 'CLAIMS',
+                value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'} checked · Jump to Claims`,
+                targetId: 'section-claims',
               },
             ],
             cardWidth: '380px',
