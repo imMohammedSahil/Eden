@@ -1761,17 +1761,26 @@ function EditorialSectionBand({
                           </span>
                         </div>
                         <span
-                          className="transition-transform duration-200 group-hover:translate-y-1"
+                          className="inline-flex items-center justify-center transition-transform duration-200 group-hover:rotate-90"
                           style={{
+                            width: 30,
+                            height: 30,
+                            borderRadius: '50%',
+                            border: isDark
+                              ? '1px solid rgba(255, 85, 26, 0.45)'
+                              : '1px solid rgba(255, 85, 26, 0.38)',
+                            background: isDark
+                              ? 'rgba(255, 85, 26, 0.10)'
+                              : 'rgba(255, 85, 26, 0.08)',
                             fontFamily: "'Geist Mono', monospace",
-                            fontSize: '18px',
+                            fontSize: '15px',
                             fontWeight: 600,
                             lineHeight: 1,
                             color: '#FF551A',
                             flexShrink: 0,
                           }}
                         >
-                          ↓
+                          →
                         </span>
                       </button>
                     ))}
