@@ -43,10 +43,11 @@ function App() {
   }, []);
 
   const isHomeRoute = !!useMatch('/') || !!useMatch('/app');
+  const isFullBleedRoute = isHomeRoute || !!operationMatch;
 
   return (
     <>
-      {isHomeRoute ? (
+      {isFullBleedRoute ? (
         <Routes>
           <Route
             path="/"
@@ -68,6 +69,7 @@ function App() {
               />
             }
           />
+          <Route path="/operation/:id" element={<OperationPage />} />
         </Routes>
       ) : (
         <AppShell
@@ -81,7 +83,6 @@ function App() {
             <Route path="/library" element={<ResearchLibrary />} />
             <Route path="/preview" element={<PipelinePreview />} />
             <Route path="/preview-pipeline" element={<PipelinePreview />} />
-            <Route path="/operation/:id" element={<OperationPage />} />
           </Routes>
         </AppShell>
       )}
