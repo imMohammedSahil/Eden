@@ -948,7 +948,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
         style={{
           display: 'flex',
           flexWrap: 'nowrap',
-          gap: 18,
+          gap: 22,
           width: claims.length === 1 ? '100%' : 'max-content',
           x: maxScrollX > 0 ? trackX : 0,
         }}
@@ -970,9 +970,9 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                 display: 'flex',
                 flexDirection: 'column',
                 justifyContent: 'space-between',
-                gap: 20,
-                padding: '22px 22px 20px',
-                borderRadius: 18,
+                gap: 24,
+                padding: '26px 26px 24px',
+                borderRadius: 20,
                 border: isSelected
                   ? `1px solid ${cfg.color}`
                   : '1px solid rgba(255, 255, 255, 0.08)',
@@ -984,8 +984,8 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                   : '0 10px 30px rgba(0, 0, 0, 0.3)',
                 cursor: 'pointer',
                 flex: claims.length === 1 ? '1 1 100%' : '0 0 auto',
-                width: claims.length === 1 ? '100%' : isMobile ? 265 : 295,
-                minHeight: 235,
+                width: claims.length === 1 ? '100%' : isMobile ? 295 : 350,
+                minHeight: 285,
                 textAlign: 'left',
               }}
             >
@@ -994,9 +994,9 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 5,
+                    gap: 6,
                     fontFamily: "'Geist Mono', monospace",
-                    fontSize: '9.5px',
+                    fontSize: '10.5px',
                     fontWeight: 600,
                     textTransform: 'uppercase',
                     letterSpacing: '0.08em',
@@ -1004,16 +1004,16 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                     background: cfg.bg,
                     border: `1px solid ${cfg.border}`,
                     borderRadius: 999,
-                    padding: '3px 9px',
+                    padding: '4px 11px',
                   }}
                 >
-                  <Icon size={10} strokeWidth={2.4} />
+                  <Icon size={11} strokeWidth={2.4} />
                   {cfg.label}
                 </span>
                 <span
                   style={{
                     fontFamily: "'Geist Mono', monospace",
-                    fontSize: '10.5px',
+                    fontSize: '11.5px',
                     color: 'rgba(255,255,255,0.38)',
                   }}
                 >
@@ -1024,9 +1024,9 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
               <span
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: '14px',
+                  fontSize: '16px',
                   fontWeight: 500,
-                  lineHeight: 1.55,
+                  lineHeight: 1.58,
                   color: '#FFFFFF',
                   flex: 1,
                 }}
@@ -1040,7 +1040,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                   alignItems: 'center',
                   gap: 6,
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: '12px',
+                  fontSize: '13px',
                   fontWeight: 500,
                   color: isSelected ? cfg.color : 'rgba(255,255,255,0.7)',
                   borderBottom: `1px solid ${isSelected ? cfg.color : 'rgba(255,255,255,0.22)'}`,
@@ -2006,10 +2006,10 @@ function EditorialSectionBand({
           style={{
             margin: 0,
             fontFamily: "'Unbounded', sans-serif",
-            fontSize: isMobile ? '1.65rem' : '2.35rem',
+            fontSize: isMobile ? '1.85rem' : '2.85rem',
             fontWeight: 500,
             letterSpacing: '-0.03em',
-            lineHeight: 1.12,
+            lineHeight: 1.1,
             color: textColor,
           }}
         >
@@ -2112,8 +2112,8 @@ function EditorialSectionBand({
                     style={{
                       margin: 0,
                       fontFamily: "'Inter', sans-serif",
-                      fontSize: '17px',
-                      lineHeight: 1.6,
+                      fontSize: isMobile ? '17px' : '19px',
+                      lineHeight: 1.62,
                       fontWeight: 400,
                       color: isDark ? 'rgba(255, 255, 255, 0.82)' : '#262626',
                       maxWidth: 620,
