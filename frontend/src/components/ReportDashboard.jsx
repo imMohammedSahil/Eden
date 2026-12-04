@@ -1,16 +1,17 @@
 /**
  * ReportDashboard.jsx
  * Eden Intelligence Platform — Forensic Analysis Dossier
- * Exact Fig. 2 Bento Grid Layout · Modern Obsidian & Electric Cyan Palette
+ * Bitwip-inspired Dark Editorial & Minimalist Dossier Aesthetic (#111111 + #FF551A)
  */
 
 import { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useParams } from 'react-router-dom';
+import { motion, AnimatePresence, useScroll, useTransform, useSpring } from 'framer-motion';
+import { useParams, useNavigate } from 'react-router-dom';
 import { getJob } from '../services/api';
 import { useMediaQuery } from '../hooks/useMediaQuery';
 import {
-  ExternalLink,
+  ArrowRight,
+  ArrowUpRight,
   ShieldAlert,
   ShieldCheck,
   HelpCircle,
@@ -21,7 +22,6 @@ import {
   Eye,
   Mic,
   Clock,
-  Sparkles,
 } from 'lucide-react';
 import DetailDrawer from './DetailDrawer';
 import ExportMenu from './ExportMenu';
@@ -29,110 +29,130 @@ import ProcessingTimeline from './ProcessingTimeline';
 import PrintReport from './PrintReport';
 import { calcRiskScore } from '../services/riskScoring';
 
+/* ─── Brand Starburst Motif (Bitwip-style) ─────────────────────── */
+
+function Starburst({ size = 14, color = '#FF551A', className = '' }) {
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      className={`inline-block shrink-0 ${className}`}
+      aria-hidden="true"
+    >
+      <path
+        d="M12 0L14.59 7.41L21.18 3.82L17.59 10.41L24 12L17.59 13.59L21.18 20.18L14.59 16.59L12 24L9.41 16.59L2.82 20.18L6.41 13.59L0 12L6.41 10.41L2.82 3.82L9.41 7.41L12 0Z"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
 /* ─── Classification & Threat Metadata ────────────────────────── */
 
 const VERDICT = {
   false: {
     label: 'False',
-    color: '#ff3b5c',
-    bg: 'rgba(255, 59, 92, 0.09)',
-    border: 'rgba(255, 59, 92, 0.3)',
+    color: '#FF551A',
+    bg: 'rgba(255, 85, 26, 0.12)',
+    border: 'rgba(255, 85, 26, 0.35)',
     icon: ShieldAlert,
     weight: 1.0,
   },
   likely_false: {
     label: 'Likely False',
-    color: '#ff3b5c',
-    bg: 'rgba(255, 59, 92, 0.09)',
-    border: 'rgba(255, 59, 92, 0.3)',
+    color: '#FF551A',
+    bg: 'rgba(255, 85, 26, 0.12)',
+    border: 'rgba(255, 85, 26, 0.35)',
     icon: ShieldAlert,
     weight: 1.0,
   },
   high_risk: {
     label: 'High Risk',
-    color: '#ff3b5c',
-    bg: 'rgba(255, 59, 92, 0.09)',
-    border: 'rgba(255, 59, 92, 0.3)',
+    color: '#FF551A',
+    bg: 'rgba(255, 85, 26, 0.12)',
+    border: 'rgba(255, 85, 26, 0.35)',
     icon: ShieldAlert,
     weight: 1.0,
   },
   misleading: {
     label: 'Misleading',
-    color: '#ff8c00',
-    bg: 'rgba(255, 140, 0, 0.09)',
-    border: 'rgba(255, 140, 0, 0.3)',
+    color: '#F59E0B',
+    bg: 'rgba(245, 158, 11, 0.12)',
+    border: 'rgba(245, 158, 11, 0.35)',
     icon: AlertTriangle,
     weight: 0.85,
   },
   misleading_context: {
     label: 'Misleading',
-    color: '#ff8c00',
-    bg: 'rgba(255, 140, 0, 0.09)',
-    border: 'rgba(255, 140, 0, 0.3)',
+    color: '#F59E0B',
+    bg: 'rgba(245, 158, 11, 0.12)',
+    border: 'rgba(245, 158, 11, 0.35)',
     icon: AlertTriangle,
     weight: 0.85,
   },
   unverifiable: {
     label: 'Unverified',
-    color: '#e8c84a',
-    bg: 'rgba(232, 200, 74, 0.09)',
-    border: 'rgba(232, 200, 74, 0.3)',
+    color: '#FBBF24',
+    bg: 'rgba(251, 191, 36, 0.10)',
+    border: 'rgba(251, 191, 36, 0.30)',
     icon: HelpCircle,
     weight: 0.4,
   },
   unverified: {
     label: 'Unverified',
-    color: '#e8c84a',
-    bg: 'rgba(232, 200, 74, 0.09)',
-    border: 'rgba(232, 200, 74, 0.3)',
+    color: '#FBBF24',
+    bg: 'rgba(251, 191, 36, 0.10)',
+    border: 'rgba(251, 191, 36, 0.30)',
     icon: HelpCircle,
     weight: 0.4,
   },
   satire: {
     label: 'Satire',
-    color: '#a855f7',
-    bg: 'rgba(168, 85, 247, 0.09)',
-    border: 'rgba(168, 85, 247, 0.3)',
+    color: '#BFA3FF',
+    bg: 'rgba(191, 163, 255, 0.12)',
+    border: 'rgba(191, 163, 255, 0.32)',
     icon: HelpCircle,
     weight: 0.2,
   },
   opinion_or_satire: {
     label: 'Satire',
-    color: '#a855f7',
-    bg: 'rgba(168, 85, 247, 0.09)',
-    border: 'rgba(168, 85, 247, 0.3)',
+    color: '#BFA3FF',
+    bg: 'rgba(191, 163, 255, 0.12)',
+    border: 'rgba(191, 163, 255, 0.32)',
     icon: HelpCircle,
     weight: 0.2,
   },
   plausible: {
     label: 'Plausible',
-    color: '#4ab8e8',
-    bg: 'rgba(74, 184, 232, 0.09)',
-    border: 'rgba(74, 184, 232, 0.3)',
+    color: '#93C5FD',
+    bg: 'rgba(147, 197, 253, 0.10)',
+    border: 'rgba(147, 197, 253, 0.30)',
     icon: HelpCircle,
     weight: 0.15,
   },
   verified: {
     label: 'Verified',
-    color: '#3cb878',
-    bg: 'rgba(60, 184, 120, 0.09)',
-    border: 'rgba(60, 184, 120, 0.3)',
+    color: '#7CE87E',
+    bg: 'rgba(124, 232, 126, 0.12)',
+    border: 'rgba(124, 232, 126, 0.32)',
     icon: ShieldCheck,
     weight: 0.0,
   },
   true: {
     label: 'Verified',
-    color: '#3cb878',
-    bg: 'rgba(60, 184, 120, 0.09)',
-    border: 'rgba(60, 184, 120, 0.3)',
+    color: '#7CE87E',
+    bg: 'rgba(124, 232, 126, 0.12)',
+    border: 'rgba(124, 232, 126, 0.32)',
     icon: ShieldCheck,
     weight: 0.0,
   },
   verified_likely_true: {
     label: 'Verified',
-    color: '#3cb878',
-    bg: 'rgba(60, 184, 120, 0.09)',
-    border: 'rgba(60, 184, 120, 0.3)',
+    color: '#7CE87E',
+    bg: 'rgba(124, 232, 126, 0.12)',
+    border: 'rgba(124, 232, 126, 0.32)',
     icon: ShieldCheck,
     weight: 0.0,
   },
@@ -149,82 +169,93 @@ function getVerdict(claim = {}) {
     .toString()
     .toLowerCase()
     .replace(/\s+/g, '_');
-  return VERDICT[raw] ?? VERDICT.unverifiable;
+
+  if (VERDICT[raw]) return VERDICT[raw];
+  if (raw.includes('false')) return VERDICT.false;
+  if (raw.includes('mislead')) return VERDICT.misleading;
+  if (raw.includes('verif') && !raw.includes('un')) return VERDICT.verified;
+  if (raw.includes('true')) return VERDICT.verified;
+  if (raw.includes('satire') || raw.includes('opinion')) return VERDICT.satire;
+  if (raw.includes('plausible')) return VERDICT.plausible;
+  return VERDICT.unverifiable;
 }
 
 const RISK_LEVEL_COLOR = {
-  high: '#ff3b5c',
-  medium: '#e8c84a',
-  low: '#3cb878',
-  unknown: '#8faec4',
+  HIGH: '#FF551A',
+  MEDIUM: '#F59E0B',
+  LOW: '#7CE87E',
 };
-
-/* ─── Stagger Animations ──────────────────────────────────────── */
 
 const staggerContainer = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.06 } },
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: { staggerChildren: 0.05 },
+  },
 };
-const staggerItem = {
+
+const cellVariants = {
   hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.16, 1, 0.3, 1] } },
+  show: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
 };
 
-/* ─── Bento Cell Wrappers ─────────────────────────────────────── */
+/* ─── Shared Editorial Bento Card ─────────────────────────────── */
 
-function Cell({ children, style = {}, variants, colSpan, isMobile, isTablet, noInvert = false }) {
-  const spanStyle = isMobile
-    ? {}
-    : colSpan
-    ? isTablet && colSpan > 2
-      ? { gridColumn: '1 / -1' }
-      : { gridColumn: colSpan > 1 ? `span ${colSpan}` : undefined }
-    : {};
+function Cell({ children, style = {}, colSpan, isMobile, isTablet }) {
+  let effectiveSpan = colSpan;
+  if (isMobile) effectiveSpan = 1;
+  else if (isTablet && colSpan > 2) effectiveSpan = 2;
 
   return (
-    <motion.div
-      variants={variants ?? staggerItem}
-      className={`bento-inversion-cell ${noInvert ? 'no-invert' : ''}`}
+    <motion.section
+      initial={{ opacity: 0, y: 14 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      whileHover={{
+        y: -6,
+        boxShadow:
+          '0 36px 68px -14px rgba(0, 0, 0, 0.65), 0 14px 28px -6px rgba(0, 0, 0, 0.42)',
+      }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
       style={{
-        borderRadius: 8,
-        overflow: 'hidden',
+        background: '#0A0A0A',
+        border: '1px solid #1E1E1E',
+        borderRadius: 20,
+        boxShadow:
+          '0 24px 48px -12px rgba(0, 0, 0, 0.48), 0 8px 20px -4px rgba(0, 0, 0, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.04)',
         display: 'flex',
         flexDirection: 'column',
-        position: 'relative',
-        ...spanStyle,
+        overflow: 'hidden',
+        gridColumn: effectiveSpan ? `span ${effectiveSpan}` : undefined,
         ...style,
       }}
     >
       {children}
-    </motion.div>
+    </motion.section>
   );
 }
 
-function CellHeader({ label, icon: Icon, rightContent }) {
+function CellHeader({ label, icon: Icon, rightContent, accentColor = '#FF551A' }) {
   return (
     <div
-      className="bento-header"
       style={{
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'space-between',
-        padding: '10px 16px',
-        borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
-        background: 'rgba(74, 184, 232, 0.04)',
+        padding: '14px 20px',
+        borderBottom: '1px solid rgba(255, 255, 255, 0.07)',
         flexShrink: 0,
-        transition: 'background 0.2s ease, border-color 0.2s ease',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-        {Icon && <Icon size={12} strokeWidth={2.2} style={{ color: '#4ab8e8' }} />}
+      <div style={{ display: 'flex', alignItems: 'center' }}>
         <span
           style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '10px',
-            fontWeight: 800,
+            fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+            fontSize: '10.5px',
+            fontWeight: 600,
             letterSpacing: '0.14em',
             textTransform: 'uppercase',
-            color: '#4ab8e8',
+            color: 'rgba(255, 255, 255, 0.65)',
           }}
         >
           {label}
@@ -238,17 +269,16 @@ function CellHeader({ label, icon: Icon, rightContent }) {
 function Tag({ children }) {
   return (
     <span
-      className="invert-pill"
       style={{
-        fontFamily: "'IBM Plex Mono', monospace",
-        fontSize: '9.5px',
-        color: '#c4d8e8',
-        background: 'rgba(0, 0, 0, 0.45)',
-        border: '1px solid rgba(74, 184, 232, 0.28)',
-        borderRadius: 4,
-        padding: '2px 7px',
-        letterSpacing: '0.04em',
-        transition: 'all 0.2s ease',
+        fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+        fontSize: '10px',
+        letterSpacing: '0.06em',
+        textTransform: 'uppercase',
+        color: 'rgba(255, 255, 255, 0.68)',
+        background: 'rgba(255, 255, 255, 0.05)',
+        border: '1px solid rgba(255, 255, 255, 0.10)',
+        borderRadius: 999,
+        padding: '3px 10px',
       }}
     >
       {children}
@@ -298,13 +328,18 @@ function MediaPreview({ jobData }) {
     ? 'TikTok'
     : instagramUrl?.includes('youtube')
     ? 'YouTube'
-    : 'Media';
+    : 'Web Media';
 
-  const sourceLabel = isUpload
-    ? originalFile
-      ? `Local Upload — ${originalFile}`
-      : 'Local Upload'
-    : instagramUrl?.replace(/^https?:\/\//, '').slice(0, 36) ?? '';
+  const cleanHost = (() => {
+    if (isUpload) return originalFile || 'Local Upload';
+    if (!instagramUrl) return '';
+    try {
+      const raw = instagramUrl.startsWith('http') ? instagramUrl : `https://${instagramUrl}`;
+      return new URL(raw).hostname.replace(/^www\./, '');
+    } catch {
+      return instagramUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    }
+  })();
 
   const duration = jobData?.media_duration ?? jobData?.duration ?? null;
   const handle = jobData?.source_handle ?? jobData?.handle ?? null;
@@ -319,23 +354,19 @@ function MediaPreview({ jobData }) {
 
   return (
     <Cell>
-      <CellHeader label="Media" icon={Film} />
-      <div style={{ padding: '14px 16px', flex: 1, display: 'flex', flexDirection: 'column', gap: 10 }}>
-        {/* Media Preview Box */}
+      <CellHeader label="Source" icon={Film} accentColor="#FF551A" />
+      <div style={{ padding: '16px 20px 18px', flex: 1, display: 'flex', flexDirection: 'column', gap: 14 }}>
         <div
-          className="invert-box"
           style={{
             width: '100%',
-            height: '180px',
-            background: 'rgba(0, 0, 0, 0.45)',
-            border: '1px solid rgba(74, 184, 232, 0.2)',
-            borderRadius: 6,
+            background: '#050505',
+            border: '1px solid #1A1A1A',
+            borderRadius: 12,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             overflow: 'hidden',
             position: 'relative',
-            transition: 'all 0.2s ease',
           }}
         >
           {mediaUrl ? (
@@ -344,224 +375,276 @@ function MediaPreview({ jobData }) {
                 src={mediaUrl}
                 controls
                 style={{
-                  maxWidth: '100%',
-                  maxHeight: '100%',
-                  width: 'auto',
+                  width: '100%',
                   height: 'auto',
-                  objectFit: 'contain',
-                  borderRadius: 4,
+                  maxHeight: '300px',
                   display: 'block',
                 }}
               />
             ) : isAudio ? (
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-                <Mic size={28} style={{ color: '#4ab8e8' }} />
-                <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '10px', color: '#8faec4' }}>
-                  Acoustic Stream Only
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+                <Mic size={24} style={{ color: '#FF551A' }} />
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: '#A0A0A0',
+                  }}
+                >
+                  Audio Only
                 </span>
-                <audio src={mediaUrl} controls style={{ width: '180px', height: '28px' }} />
+                <audio src={mediaUrl} controls style={{ width: '190px', height: '30px' }} />
               </div>
             ) : (
               <img
                 src={mediaUrl}
                 alt="Media Preview"
                 style={{
-                  maxWidth: '100%',
-                  maxHeight: '100%',
-                  width: 'auto',
+                  width: '100%',
                   height: 'auto',
+                  maxHeight: '300px',
                   objectFit: 'contain',
-                  borderRadius: 4,
                   display: 'block',
                 }}
               />
             )
           ) : (
-            <Film size={26} strokeWidth={1.5} style={{ color: 'rgba(74,184,232,0.4)' }} />
+            <Film size={24} strokeWidth={1.5} style={{ color: 'rgba(255, 255, 255, 0.22)' }} />
           )}
         </div>
 
-        {/* Metadata row */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
           {handle && (
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', fontWeight: 700, color: '#4ab8e8' }}>
+            <div style={{ fontFamily: "'Inter', sans-serif", fontSize: '13px', fontWeight: 600, color: '#FFFFFF' }}>
               {handle}
             </div>
           )}
-          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-            <Tag>{platform}</Tag>
-            {duration && <Tag>{formatDur(duration)}</Tag>}
-            {createdAt && <Tag>{new Date(createdAt).toLocaleDateString()}</Tag>}
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+              gap: 8,
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10.5px',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: '#888888',
+            }}
+          >
+            <span style={{ color: '#D4D4D4' }}>{platform}</span>
+            {duration && (
+              <>
+                <span style={{ color: '#333333' }}>•</span>
+                <span>{formatDur(duration)}</span>
+              </>
+            )}
+            {createdAt && (
+              <>
+                <span style={{ color: '#333333' }}>•</span>
+                <span>{new Date(createdAt).toLocaleDateString()}</span>
+              </>
+            )}
           </div>
         </div>
 
-        {/* Source link */}
-        {isUpload ? (
-          <div
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: '9.5px',
-              color: '#8faec4',
-              marginTop: 'auto',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {sourceLabel}
-          </div>
-        ) : (
-          instagramUrl && (
-            <a
-              href={instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+        <div style={{ marginTop: 'auto', paddingTop: 12, borderTop: '1px solid #181818' }}>
+          {isUpload ? (
+            <div
               style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 5,
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '9.5px',
-                color: '#4ab8e8',
-                textDecoration: 'none',
-                marginTop: 'auto',
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '11px',
+                color: '#777777',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
               }}
             >
-              <ExternalLink size={10} />
-              <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                {sourceLabel}…
-              </span>
+              {cleanHost}
+            </div>
+          ) : (
+            instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '12.5px',
+                  fontWeight: 500,
+                  color: '#FFFFFF',
+                  textDecoration: 'none',
+                  transition: 'color 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#FF551A';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#FFFFFF';
+                }}
+              >
+              <span>Open {cleanHost}</span>
+              <ArrowUpRight size={13} />
             </a>
           )
         )}
+        </div>
       </div>
     </Cell>
   );
 }
 
-/* ─── 2. Risk Score Gauge Cell ────────────────────────────────── */
+/* ─── 2. Risk Score Editorial Card (Bitwip Metric Style) ───────── */
 
 function RiskScore({ claims, riskExplanation }) {
   const { score, level } = calcRiskScore(claims);
-  const color = RISK_LEVEL_COLOR[level] ?? '#3cb878';
-
-  const R = 44,
-    cx = 64,
-    cy = 64,
-    strokeW = 6;
-  const circ = Math.PI * R;
-  const filled = (score / 100) * circ;
+  const upperLevel = level?.toUpperCase() || 'LOW';
+  const color = RISK_LEVEL_COLOR[upperLevel] ?? '#7CE87E';
+  const clampedScore = Math.max(0, Math.min(100, Number(score) || 0));
 
   return (
     <Cell>
-      <CellHeader label="Risk Score" icon={ShieldAlert} />
+      <CellHeader
+        label="Risk Score"
+        icon={ShieldAlert}
+        accentColor={color}
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: '#777777',
+            }}
+          >
+            {claims.length} {claims.length === 1 ? 'claim' : 'claims'}
+          </span>
+        }
+      />
       <div
         style={{
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '16px',
-          gap: 6,
+          padding: '24px 24px 22px',
+          gap: 18,
         }}
       >
-        {/* Semicircular SVG Gauge */}
-        <svg width="132" height="74" viewBox="0 0 128 80" style={{ overflow: 'visible' }}>
-          {/* Background Track */}
-          <path
-            d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
-            fill="none"
-            stroke="rgba(255, 255, 255, 0.08)"
-            strokeWidth={strokeW}
-            strokeLinecap="round"
-          />
-          {/* Animated Fill Arc */}
-          <motion.path
-            d={`M ${cx - R} ${cy} A ${R} ${R} 0 0 1 ${cx + R} ${cy}`}
-            fill="none"
-            stroke={color}
-            strokeWidth={strokeW}
-            strokeLinecap="round"
-            strokeDasharray={`${circ}`}
-            initial={{ strokeDashoffset: circ }}
-            animate={{ strokeDashoffset: circ - filled }}
-            transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
-            style={{ filter: `drop-shadow(0 0 6px ${color}88)` }}
-          />
-          {/* Centered numeric score */}
-          <text
-            x={cx}
-            y={cy - 4}
-            textAnchor="middle"
-            fill="#ffffff"
-            fontFamily="'IBM Plex Mono', monospace"
-            fontSize="26"
-            fontWeight="800"
-            style={{ filter: `drop-shadow(0 0 10px ${color}66)` }}
-          >
-            {score}
-          </text>
-        </svg>
-
-        {/* Risk level label */}
         <div
           style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '11px',
-            letterSpacing: '0.18em',
-            textTransform: 'uppercase',
-            fontWeight: 800,
-            color,
-            textShadow: `0 0 10px ${color}55`,
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
           }}
         >
-          {level} risk
-        </div>
-
-        {/* Claim count */}
-        <div
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '10.5px',
-            color: '#8faec4',
-            letterSpacing: '0.04em',
-          }}
-        >
-          {claims.length} claim{claims.length !== 1 ? 's' : ''} detected
-        </div>
-
-        {/* AI explanation snippet if provided */}
-        {riskExplanation && (
-          <div
-            className="explanation-box"
-            style={{
-              marginTop: 10,
-              padding: '8px 10px',
-              background: 'rgba(74, 184, 232, 0.04)',
-              borderLeft: `2px solid ${color}`,
-              borderTop: '1px solid rgba(74, 184, 232, 0.15)',
-              borderRight: '1px solid rgba(74, 184, 232, 0.15)',
-              borderBottom: '1px solid rgba(74, 184, 232, 0.15)',
-              borderRadius: 5,
-              width: '100%',
-              boxSizing: 'border-box',
-              textAlign: 'left',
-              transition: 'border-left-color 0.2s ease',
-            }}
-          >
-            <p
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+            <span
               style={{
-                margin: 0,
-                fontSize: '10.5px',
-                lineHeight: 1.5,
-                color: '#c4d8e8',
-                fontFamily: "'IBM Plex Mono', monospace",
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '3.75rem',
+                fontWeight: 500,
+                lineHeight: 0.92,
+                letterSpacing: '-0.04em',
+                color: '#FFFFFF',
               }}
             >
-              {riskExplanation}
-            </p>
+              {clampedScore}
+            </span>
+            <span
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '13px',
+                color: 'rgba(255, 255, 255, 0.42)',
+                fontWeight: 500,
+              }}
+            >
+              /100
+            </span>
           </div>
+
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '6px 13px',
+              borderRadius: 9999,
+              background: color,
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10.5px',
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: '#111111',
+              marginTop: 4,
+            }}
+          >
+            {upperLevel} RISK
+          </span>
+        </div>
+
+        {/* Minimalist segmented risk scale */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            style={{
+              position: 'relative',
+              height: 5,
+              borderRadius: 9999,
+              background: 'rgba(255, 255, 255, 0.08)',
+              overflow: 'hidden',
+            }}
+          >
+            <motion.div
+              initial={{ width: 0 }}
+              whileInView={{ width: `${clampedScore}%` }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                height: '100%',
+                borderRadius: 9999,
+                background: color,
+              }}
+            />
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '9.5px',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: 'rgba(255, 255, 255, 0.38)',
+            }}
+          >
+            <span>0 · Low</span>
+            <span>50 · Moderate</span>
+            <span>100 · High</span>
+          </div>
+        </div>
+
+        {riskExplanation && (
+          <p
+            style={{
+              margin: 'auto 0 0',
+              paddingTop: 14,
+              borderTop: '1px solid #1C1C1C',
+              fontSize: '12.5px',
+              lineHeight: 1.55,
+              color: '#9A9A9A',
+              fontFamily: "'Inter', sans-serif",
+            }}
+          >
+            {riskExplanation}
+          </p>
         )}
       </div>
     </Cell>
@@ -579,7 +662,6 @@ function IntelligenceSummary({ jobData, claims }) {
       } in this media. Review the forensic claims breakdown below for individual veracity ratings.`
     : 'No verifiable claims detected. Content contains mostly ambient audio, visual montages, or subjective opinion.';
 
-  // Aggregate verdict breakdown counts
   const verdictCounts = claims.reduce((acc, c) => {
     const v = getVerdict(c);
     acc[v.label] = (acc[v.label] ?? 0) + 1;
@@ -593,190 +675,182 @@ function IntelligenceSummary({ jobData, claims }) {
   const verifiedRate = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
   const hasUnverified = claims.some((c) => {
     const v = getVerdict(c);
-    return v.label === 'False' || v.label === 'Misleading';
+    return v.label === 'False' || v.label === 'Likely False' || v.label === 'High Risk' || v.label === 'Misleading';
   });
 
   return (
-    <Cell colSpan={2}>
+    <Cell>
       <CellHeader
-        label="Intelligence Summary"
+        label="Summary"
         icon={HelpCircle}
+        accentColor="#FF551A"
         rightContent={
-          hasUnverified ? (
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '9px',
-                fontWeight: 800,
-                color: '#ff3b5c',
-                background: 'rgba(255, 59, 92, 0.1)',
-                border: '1px solid rgba(255, 59, 92, 0.35)',
-                borderRadius: 4,
-                padding: '2px 8px',
-                letterSpacing: '0.08em',
-              }}
-            >
-              DISPUTED CLAIMS
-            </span>
-          ) : null
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              fontWeight: 600,
+              color: hasUnverified ? '#FF551A' : '#7CE87E',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {hasUnverified ? 'Disputed Claims' : 'Verified'}
+          </span>
         }
       />
       <div
         style={{
-          padding: '16px 20px',
+          padding: '22px 24px 20px',
           flex: 1,
           display: 'flex',
           flexDirection: 'column',
-          gap: 14,
+          gap: 18,
         }}
       >
         <p
           style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '13px',
-            lineHeight: 1.85,
-            color: '#e2edf8',
-            letterSpacing: '0.02em',
+            fontFamily: "'Inter', sans-serif",
+            fontSize: '15px',
+            lineHeight: 1.65,
+            color: 'rgba(255, 255, 255, 0.92)',
+            fontWeight: 400,
             margin: 0,
           }}
         >
           {summary || autoSummary}
         </p>
 
-        {/* Telemetry metrics bar filling empty space */}
+        {/* Hairline 3-stat footer strip */}
         <div
-          className="invert-box"
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, 1fr)',
-            gap: 10,
-            padding: '10px 14px',
-            background: 'rgba(74, 184, 232, 0.03)',
-            border: '1px solid rgba(74, 184, 232, 0.15)',
-            borderRadius: 6,
+            gap: 12,
+            paddingTop: 14,
+            borderTop: '1px solid #1C1C1C',
             marginTop: 'auto',
-            transition: 'all 0.2s ease',
           }}
         >
           <div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '8.5px', color: '#8faec4', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-              Claims Evaluated
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.42)',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Claims Checked
             </div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '13px', fontWeight: 800, color: '#4ab8e8', marginTop: 2 }}>
+            <div
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '18px',
+                fontWeight: 600,
+                color: '#FFFFFF',
+                marginTop: 4,
+              }}
+            >
               {claims.length}
             </div>
           </div>
           <div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '8.5px', color: '#8faec4', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
-              Veracity Index
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.42)',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Trust Rate
             </div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '13px', fontWeight: 800, color: verifiedRate >= 70 ? '#3cb878' : verifiedRate >= 40 ? '#e8c84a' : '#ff3b5c', marginTop: 2 }}>
+            <div
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '18px',
+                fontWeight: 600,
+                color: verifiedRate >= 70 ? '#7CE87E' : verifiedRate >= 40 ? '#FBBF24' : '#FF551A',
+                marginTop: 4,
+              }}
+            >
               {verifiedRate}%
             </div>
           </div>
           <div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '8.5px', color: '#8faec4', letterSpacing: '0.12em', textTransform: 'uppercase' }}>
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.42)',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
               Consistency
             </div>
-            <div style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '13px', fontWeight: 800, color: '#ffffff', marginTop: 2 }}>
+            <div
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '16px',
+                fontWeight: 600,
+                color: '#FFFFFF',
+                marginTop: 5,
+              }}
+            >
               {hasUnverified ? 'Disputed' : 'High Match'}
             </div>
           </div>
-        </div>
-
-        {/* Verdict Distribution Badges */}
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center' }}>
-          {Object.entries(verdictCounts).map(([label, count]) => {
-            const entry = Object.values(VERDICT).find((v) => v.label === label) || VERDICT.unverifiable;
-            return (
-              <span
-                key={label}
-                style={{
-                  fontFamily: "'IBM Plex Mono', monospace",
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  color: entry.color,
-                  background: entry.bg,
-                  border: `1px solid ${entry.border}`,
-                  borderRadius: 5,
-                  padding: '3px 10px',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                {count} {label}
-              </span>
-            );
-          })}
         </div>
       </div>
     </Cell>
   );
 }
 
-/* ─── 4. Claims Strip (Middle Full-Width Row) ──────────────────── */
+/* ─── 4. Claims Breakdown Strip (Full Width) ──────────────────── */
 
 function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
   return (
     <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
-      <div
-        className="bento-header"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: 8,
-          padding: '10px 16px',
-          borderBottom: '1px solid rgba(74, 184, 232, 0.18)',
-          background: 'rgba(74, 184, 232, 0.03)',
-          flexShrink: 0,
-          transition: 'background 0.2s ease, border-color 0.2s ease',
-        }}
-      >
-        <BarChart2 size={12} strokeWidth={2.2} style={{ color: '#4ab8e8' }} />
-        <span
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '10px',
-            fontWeight: 800,
-            letterSpacing: '0.14em',
-            textTransform: 'uppercase',
-            color: '#4ab8e8',
-          }}
-        >
-          Claims
-        </span>
-        <span
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: '10px',
-            color: '#8faec4',
-            opacity: 0.65,
-            marginLeft: 2,
-          }}
-        >
-          — click to investigate
-        </span>
-      </div>
+      <CellHeader
+        label={`Claims (${claims.length})`}
+        icon={BarChart2}
+        accentColor="#FF551A"
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              color: 'rgba(255,255,255,0.42)',
+            }}
+          >
+            Select a claim to inspect evidence
+          </span>
+        }
+      />
 
       <div
         className="custom-scrollbar"
         style={{
           display: 'flex',
-          gap: 10,
-          padding: '14px 16px',
+          gap: 12,
+          padding: '18px 20px',
           overflowX: 'auto',
           scrollbarWidth: 'thin',
-          scrollbarColor: 'rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.35)',
         }}
       >
         {claims.length === 0 && (
           <span
             style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: '11px',
-              color: '#8faec4',
+              fontFamily: "'Inter', sans-serif",
+              fontSize: '13px',
+              color: 'rgba(255,255,255,0.45)',
             }}
           >
-            No claims extracted.
+            No claims extracted from this source.
           </span>
         )}
 
@@ -789,54 +863,92 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
             <motion.button
               key={claim.id ?? i}
               onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
-              whileHover={{ scale: 1.025, borderColor: cfg.color }}
-              whileTap={{ scale: 0.98 }}
-              className="claim-btn glass-claim-pill"
+              whileHover={{ y: -2 }}
+              whileTap={{ scale: 0.99 }}
               style={{
                 display: 'flex',
-                alignItems: 'center',
-                gap: 8,
-                padding: '9px 15px',
-                borderRadius: 8,
-                border: isSelected ? `1.5px solid ${cfg.color}` : '1px solid rgba(255, 255, 255, 0.18)',
-                background: isSelected ? cfg.bg : 'rgba(0, 0, 0, 0.55)',
-                backdropFilter: 'blur(16px)',
-                WebkitBackdropFilter: 'blur(16px)',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 14,
+                padding: '16px 18px',
+                borderRadius: 16,
+                border: isSelected
+                  ? `1px solid ${cfg.color}`
+                  : '1px solid rgba(255, 255, 255, 0.09)',
+                background: isSelected ? 'rgba(255, 255, 255, 0.06)' : '#121212',
                 cursor: 'pointer',
-                flexShrink: 0,
-                maxWidth: '290px',
-                transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                boxShadow: isSelected
-                  ? `0 4px 20px ${cfg.color}44, inset 0 1px 1px rgba(255, 255, 255, 0.2)`
-                  : '0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15)',
+                flex: claims.length <= 3 ? '1 1 280px' : '0 0 auto',
+                width: claims.length <= 3 ? 'auto' : isMobile ? '280px' : '320px',
+                minWidth: isMobile ? '240px' : '280px',
+                textAlign: 'left',
+                transition: 'border-color 0.2s ease, background 0.2s ease',
               }}
             >
-              {/* Left verdict strip */}
-              <div
-                style={{
-                  width: 3,
-                  height: 22,
-                  borderRadius: 2,
-                  background: cfg.color,
-                  boxShadow: `0 0 8px ${cfg.color}`,
-                  flexShrink: 0,
-                }}
-              />
-              <Icon size={12} strokeWidth={2.4} className="claim-icon" style={{ color: cfg.color, stroke: cfg.color, flexShrink: 0 }} />
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 5,
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '9.5px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: cfg.color,
+                    background: cfg.bg,
+                    border: `1px solid ${cfg.border}`,
+                    borderRadius: 999,
+                    padding: '3px 9px',
+                  }}
+                >
+                  <Icon size={10} strokeWidth={2.4} />
+                  {cfg.label}
+                </span>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    color: 'rgba(255,255,255,0.35)',
+                  }}
+                >
+                  #{String(i + 1).padStart(2, '0')}
+                </span>
+              </div>
+
               <span
-                className="claim-text"
                 style={{
-                  fontFamily: "'IBM Plex Mono', monospace",
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: '#ffffff',
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '13.5px',
+                  fontWeight: 500,
+                  lineHeight: 1.5,
+                  color: '#FFFFFF',
+                  display: '-webkit-box',
+                  WebkitLineClamp: 3,
+                  WebkitBoxOrient: 'vertical',
                   overflow: 'hidden',
-                  textOverflow: 'ellipsis',
-                  whiteSpace: 'nowrap',
                 }}
               >
                 {claim.claim_text ?? claim.text ?? claim.claim ?? `Claim ${i + 1}`}
               </span>
+
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '12px',
+                  fontWeight: 500,
+                  color: isSelected ? cfg.color : 'rgba(255,255,255,0.65)',
+                  borderBottom: `1px solid ${isSelected ? cfg.color : 'rgba(255,255,255,0.2)'}`,
+                  paddingBottom: 2,
+                  width: 'fit-content',
+                }}
+              >
+                <span>Inspect evidence</span>
+                <ArrowRight size={12} />
+              </div>
             </motion.button>
           );
         })}
@@ -845,7 +957,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
   );
 }
 
-/* ─── 5. Forensic Transcript Panel (Dynamic Column Span) ───────── */
+/* ─── 5. Forensic Transcript Panel ────────────────────────────── */
 
 function TranscriptPanel({
   transcript,
@@ -873,8 +985,8 @@ function TranscriptPanel({
       !mediaAssets?.some((a) => a.asset_type === 'AUDIO' || a.asset_type === 'VIDEO'));
 
   const reason = isImageOrTextOnly
-    ? 'No acoustic stream detected (static image / silent visual track). Speech extraction via Whisper ASR bypassed; forensic text corroborated via OCR Provenance.'
-    : 'No spoken dialogue or audible speech detected in this media stream.';
+    ? 'No spoken audio in this media. Claims are checked from on-screen text and visuals.'
+    : 'No spoken dialogue detected in this media.';
 
   useEffect(() => {
     if (!selectedClaim && containerRef.current) {
@@ -887,23 +999,23 @@ function TranscriptPanel({
   return (
     <Cell colSpan={effectiveColSpan} isMobile={isMobile} isTablet={isTablet}>
       <CellHeader
-        label="Transcript"
+        label="Spoken Words"
         icon={FileText}
+        accentColor="#7CE87E"
         rightContent={
           lines.length === 0 ? (
             <span
               style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '9px',
-                color: '#8faec4',
-                padding: '2px 6px',
-                borderRadius: 3,
-                background: 'rgba(74, 184, 232, 0.08)',
-                border: '1px solid rgba(74, 184, 232, 0.2)',
-                letterSpacing: '0.04em',
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.45)',
+                padding: '3px 9px',
+                borderRadius: 999,
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
               }}
             >
-              SILENT / N/A
+              NO AUDIO
             </span>
           ) : null
         }
@@ -914,46 +1026,43 @@ function TranscriptPanel({
         style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '14px 16px',
+          padding: '16px 20px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: lines.length === 0 ? 'center' : 'flex-start',
           gap: 8,
-          maxHeight: '260px',
+          maxHeight: '280px',
           scrollbarWidth: 'thin',
-          scrollbarColor: 'rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.35)',
         }}
       >
         {lines.length === 0 && (
           <div
-            className="invert-box"
             style={{
-              padding: '12px 14px',
-              background: 'rgba(74, 184, 232, 0.04)',
-              border: '1px solid rgba(74, 184, 232, 0.18)',
-              borderRadius: 6,
+              padding: '14px 16px',
+              background: '#121212',
+              border: '1px solid rgba(255, 255, 255, 0.07)',
+              borderRadius: 12,
               display: 'flex',
               flexDirection: 'column',
-              gap: 4,
+              gap: 6,
             }}
           >
             <div
               style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '11px',
-                fontWeight: 700,
-                color: '#4ab8e8',
-                letterSpacing: '0.06em',
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '12.5px',
+                fontWeight: 600,
+                color: '#FFFFFF',
               }}
             >
               No Speech Track Detected
             </div>
             <div
               style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '10px',
-                color: '#8faec4',
-                lineHeight: 1.5,
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '12px',
+                color: 'rgba(255,255,255,0.52)',
+                lineHeight: 1.55,
               }}
             >
               {reason}
@@ -968,23 +1077,29 @@ function TranscriptPanel({
           return (
             <div
               key={i}
-              className="transcript-line"
               style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '11px',
-                lineHeight: 1.6,
-                color: isMatch ? '#ffffff' : '#c4d8e8',
-                background: isMatch ? 'rgba(74, 184, 232, 0.12)' : 'transparent',
-                borderLeft: isMatch ? '2px solid #4ab8e8' : '2px solid transparent',
-                padding: '4px 8px',
-                borderRadius: 3,
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '12.5px',
+                lineHeight: 1.65,
+                color: isMatch ? '#FFFFFF' : 'rgba(255, 255, 255, 0.72)',
+                background: isMatch ? 'rgba(255, 85, 26, 0.12)' : 'transparent',
+                borderLeft: isMatch ? '2px solid #FF551A' : '2px solid transparent',
+                padding: '5px 10px',
+                borderRadius: 6,
                 display: 'flex',
-                gap: 8,
-                transition: 'border-left-color 0.2s ease',
+                gap: 10,
               }}
             >
               {ts != null && (
-                <span style={{ color: '#4ab8e8', fontSize: '10px', flexShrink: 0 }}>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    color: '#FF551A',
+                    fontSize: '11px',
+                    flexShrink: 0,
+                    marginTop: 2,
+                  }}
+                >
                   [{Math.floor(ts / 60)}:{String(Math.floor(ts % 60)).padStart(2, '0')}]
                 </span>
               )}
@@ -997,7 +1112,7 @@ function TranscriptPanel({
   );
 }
 
-/* ─── 6. Signal Distribution Cell (Dynamic Column Span) ──────── */
+/* ─── 6. Signal Distribution Cell ─────────────────────────────── */
 
 function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
   const counts = claims.reduce((acc, c) => {
@@ -1020,23 +1135,21 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
   });
 
   const max = Math.max(...rows.map((r) => r.count), 1);
-
   const effectiveColSpan = colSpan ?? (isMobile ? 1 : 1);
   const totalClaims = claims.length;
 
   return (
     <Cell colSpan={effectiveColSpan} isMobile={isMobile} isTablet={isTablet}>
       <CellHeader
-        label="Signal Distribution"
+        label="Verdict Breakdown"
         icon={BarChart2}
+        accentColor="#BFA3FF"
         rightContent={
           <span
             style={{
-              fontFamily: "'IBM Plex Mono', monospace",
+              fontFamily: "'Geist Mono', monospace",
               fontSize: '10px',
-              color: '#8faec4',
-              fontWeight: 600,
-              letterSpacing: '0.04em',
+              color: 'rgba(255,255,255,0.48)',
             }}
           >
             {totalClaims} {totalClaims === 1 ? 'CLAIM' : 'CLAIMS'}
@@ -1046,38 +1159,37 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
       <div
         style={{
           flex: 1,
-          padding: '14px 16px',
+          padding: '18px 20px',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'center',
-          gap: 10,
+          gap: 12,
         }}
       >
         {rows.map(({ label, count, cfg }) => {
           const pct = totalClaims > 0 && count > 0 ? Math.round((count / totalClaims) * 100) : 0;
           return (
-            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
                 <span
                   style={{
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '10px',
-                    fontWeight: 700,
-                    color: cfg.color,
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    fontWeight: 600,
+                    color: count > 0 ? cfg.color : 'rgba(255,255,255,0.4)',
                     letterSpacing: '0.08em',
                     textTransform: 'uppercase',
                   }}
                 >
                   {label}
                 </span>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   {count > 0 && effectiveColSpan > 1 && (
                     <span
                       style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '10px',
-                        color: '#8faec4',
-                        fontWeight: 600,
+                        fontFamily: "'Geist Mono', monospace",
+                        fontSize: '10.5px',
+                        color: 'rgba(255,255,255,0.45)',
                       }}
                     >
                       {pct}%
@@ -1085,10 +1197,10 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
                   )}
                   <span
                     style={{
-                      fontFamily: "'IBM Plex Mono', monospace",
-                      fontSize: '10px',
-                      fontWeight: 700,
-                      color: count > 0 ? '#ffffff' : '#5a788e',
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      color: count > 0 ? '#FFFFFF' : 'rgba(255,255,255,0.28)',
                     }}
                   >
                     {count}
@@ -1096,27 +1208,22 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
                 </div>
               </div>
               <div
-                className="signal-bar-track"
                 style={{
                   height: 4,
-                  background: 'rgba(255, 255, 255, 0.06)',
-                  borderRadius: 2,
+                  background: 'rgba(255, 255, 255, 0.07)',
+                  borderRadius: 999,
                   overflow: 'hidden',
-                  transition: 'background 0.2s ease',
                 }}
               >
                 <motion.div
-                  className="signal-bar-fill"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: count / max }}
-                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.2 }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
                   style={{
                     height: '100%',
                     background: cfg.color,
-                    borderRadius: 2,
+                    borderRadius: 999,
                     transformOrigin: 'left',
-                    boxShadow: count > 0 ? `0 0 8px ${cfg.color}` : 'none',
-                    transition: 'background 0.2s ease, box-shadow 0.2s ease',
                   }}
                 />
               </div>
@@ -1148,25 +1255,26 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
       typeof ocrData === 'string'
         ? ocrData
         : ocrData?.unified_transcript || ocrData?.ocr_text || ocrData?.text || '';
-    displayItems = raw.split('\n').filter(Boolean);
+    if (raw) {
+      displayItems = raw.split('\n').filter(Boolean).map((line) => ({ text: line }));
+    }
   }
 
   return (
-    <Cell colSpan={colSpan ?? (isMobile ? 1 : 1)} isMobile={isMobile} isTablet={isTablet}>
+    <Cell colSpan={colSpan ?? 1} isMobile={isMobile} isTablet={isTablet}>
       <CellHeader
-        label="OCR · Provenance"
+        label="On-Screen Text"
         icon={Eye}
+        accentColor="#C4F042"
         rightContent={
           <span
             style={{
-              fontFamily: "'IBM Plex Mono', monospace",
+              fontFamily: "'Geist Mono', monospace",
               fontSize: '10px',
-              color: '#8faec4',
-              fontWeight: 600,
-              letterSpacing: '0.04em',
+              color: 'rgba(255,255,255,0.45)',
             }}
           >
-            {displayItems.length} {displayItems.length === 1 ? 'BLOCK' : 'BLOCKS'}
+            {displayItems.length} {displayItems.length === 1 ? 'FRAME' : 'FRAMES'}
           </span>
         }
       />
@@ -1175,86 +1283,425 @@ function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
         style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '14px 16px',
+          padding: '16px 20px',
           display: 'flex',
           flexDirection: 'column',
-          justifyContent: displayItems.length === 0 ? 'center' : 'flex-start',
           gap: 8,
-          maxHeight: '260px',
-          scrollbarWidth: 'thin',
-          scrollbarColor: 'rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.35)',
+          maxHeight: '280px',
+          justifyContent: displayItems.length === 0 ? 'center' : 'flex-start',
         }}
       >
-        {displayItems.length === 0 && (
-          <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '11px', color: '#8faec4', textAlign: 'center' }}>
-            No on-screen text detected.
-          </span>
-        )}
-        {displayItems.map((item, i) => {
-          const text = typeof item === 'string' ? item : item.text;
-          const conf = typeof item === 'string' ? null : item.confidence;
-          const ts = typeof item === 'string' ? null : item.timestamp;
-
-          return (
-            <div
-              key={i}
-              className="invert-box"
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: 4,
-                padding: '7px 10px',
-                background: 'rgba(0, 0, 0, 0.45)',
-                border: '1px solid rgba(74, 184, 232, 0.18)',
-                borderRadius: 5,
-                transition: 'background 0.2s ease, border-color 0.2s ease',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  {ts != null && (
-                    <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '9px', color: '#4ab8e8' }}>
-                      [{Math.floor(ts / 60)}:{String(Math.floor(ts % 60)).padStart(2, '0')}]
-                    </span>
-                  )}
-                  {conf != null && (
-                    <span
-                      style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '9px',
-                        color: conf > 0.8 ? '#3cb878' : '#e8c84a',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {Math.round(conf * 100)}% confidence
-                    </span>
-                  )}
-                </div>
-              </div>
+        {displayItems.length === 0 ? (
+          <div
+            style={{
+              padding: '14px 16px',
+              background: '#121212',
+              border: '1px solid rgba(255, 255, 255, 0.07)',
+              borderRadius: 12,
+              fontFamily: "'Inter', sans-serif",
+              fontSize: '12px',
+              color: 'rgba(255,255,255,0.48)',
+              lineHeight: 1.55,
+            }}
+          >
+            No on-screen text found in this media.
+          </div>
+        ) : (
+          displayItems.map((item, idx) => {
+            const text = typeof item === 'string' ? item : item.text ?? item.content ?? '';
+            const ts = typeof item === 'object' ? item.timestamp : null;
+            if (!text) return null;
+            return (
               <div
+                key={idx}
                 style={{
-                  fontFamily: "'IBM Plex Mono', monospace",
-                  fontSize: '10.5px',
-                  color: '#c4d8e8',
-                  lineHeight: 1.4,
+                  padding: '8px 12px',
+                  background: '#121212',
+                  border: '1px solid rgba(255, 255, 255, 0.07)',
+                  borderRadius: 10,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '12px',
+                  lineHeight: 1.5,
+                  color: 'rgba(255,255,255,0.8)',
+                  display: 'flex',
+                  gap: 8,
                 }}
               >
-                {text}
+                {ts != null && (
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10.5px',
+                      color: '#C4F042',
+                      flexShrink: 0,
+                    }}
+                  >
+                    {Number(ts).toFixed(1)}s
+                  </span>
+                )}
+                <span>{text}</span>
               </div>
-            </div>
-          );
-        })}
+            );
+          })
+        )}
       </div>
     </Cell>
   );
 }
 
-/* ─── Main Root Component ─────────────────────────────────────── */
+/* ─── Alternating Editorial Section Band (Bitwip Tools Pattern) ──── */
 
-export default function ReportDashboard({ onReset }) {
+function EditorialSectionBand({
+  id,
+  title,
+  description,
+  ctaLabel,
+  onCta,
+  specs = [],
+  bottomSpec,
+  anchorRows = [],
+  card,
+  cardWidth = null,
+  reverse = false,
+  theme = 'dark',
+  isMobile = false,
+  scrollContainerRef = null,
+}) {
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    container: scrollContainerRef,
+    offset: ['start 0.92', 'end 0.14'],
+  });
+  const rawWaveProgress = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [0, 1, 1, 0]);
+  const waveProgress = useSpring(rawWaveProgress, {
+    stiffness: 65,
+    damping: 22,
+    mass: 1.1,
+  });
+  const waveClipPath = useTransform(waveProgress, (v) => `inset(-4px ${Math.max(0, (1 - v) * 100)}% -4px 0)`);
+
+  const isDark = theme === 'dark';
+  const bg = isDark ? '#050505' : '#F5F3EE';
+  const textColor = isDark ? '#FFFFFF' : '#111111';
+  const mutedColor = isDark ? 'rgba(255, 255, 255, 0.72)' : 'rgba(17, 17, 17, 0.72)';
+  const labelColor = isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(17, 17, 17, 0.48)';
+  const hairline = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(17, 17, 17, 0.14)';
+
+  return (
+    <section
+      ref={sectionRef}
+      id={id}
+      data-band-theme={theme}
+      className="no-print"
+      style={{
+        width: '100%',
+        background: bg,
+        color: textColor,
+        padding: isMobile ? '44px 24px' : '64px 48px',
+        boxSizing: 'border-box',
+      }}
+    >
+      <div style={{ maxWidth: 1320, margin: '0 auto' }}>
+        <h2
+          style={{
+            margin: 0,
+            fontFamily: "'Unbounded', sans-serif",
+            fontSize: isMobile ? '1.65rem' : '2.35rem',
+            fontWeight: 500,
+            letterSpacing: '-0.03em',
+            lineHeight: 1.12,
+            color: textColor,
+          }}
+        >
+          <span style={{ position: 'relative', display: 'inline-block', paddingBottom: 4 }}>
+            {title}
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 120 10"
+              preserveAspectRatio="none"
+              style={{
+                position: 'absolute',
+                left: 0,
+                bottom: -4,
+                width: '100%',
+                height: 8,
+                overflow: 'visible',
+                pointerEvents: 'none',
+                clipPath: waveClipPath,
+              }}
+            >
+              <path
+                d="M0 5 Q 7.5 0, 15 5 T 30 5 T 45 5 T 60 5 T 75 5 T 90 5 T 105 5 T 120 5"
+                fill="none"
+                stroke={isDark ? '#FF551A' : '#111111'}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </motion.svg>
+          </span>{' '}
+          <Starburst size={isMobile ? 14 : 18} color="#FF551A" className="ml-1 -translate-y-1" />
+        </h2>
+
+        <div
+          style={{
+            marginTop: isMobile ? 24 : 36,
+            display: 'grid',
+            gridTemplateColumns: isMobile
+              ? '1fr'
+              : cardWidth
+              ? reverse
+                ? `1fr ${cardWidth}`
+                : `${cardWidth} 1fr`
+              : reverse
+              ? '0.92fr 1.08fr'
+              : '1.08fr 0.92fr',
+            gap: isMobile ? 24 : 40,
+            alignItems: 'center',
+          }}
+        >
+          <div style={{ order: isMobile ? 1 : reverse ? 2 : 1, minWidth: 0 }}>{card}</div>
+
+          <div
+            style={{
+              order: isMobile ? 2 : reverse ? 1 : 2,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 20,
+              minWidth: 0,
+            }}
+          >
+            <p
+              style={{
+                margin: 0,
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '15.5px',
+                lineHeight: 1.65,
+                color: mutedColor,
+                maxWidth: 520,
+              }}
+            >
+              {description}
+            </p>
+
+            {ctaLabel && onCta && (
+              <button
+                onClick={onCta}
+                style={{
+                  alignSelf: 'flex-start',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  padding: '6px 6px 6px 16px',
+                  borderRadius: 999,
+                  background: isDark ? '#FFFFFF' : 'transparent',
+                  border: isDark ? '1px solid #FFFFFF' : '1px solid rgba(17, 17, 17, 0.25)',
+                  color: '#111111',
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  cursor: 'pointer',
+                  transition: 'transform 0.15s ease',
+                }}
+              >
+                <span>{ctaLabel}</span>
+                <span
+                  style={{
+                    width: 24,
+                    height: 24,
+                    borderRadius: '50%',
+                    background: '#111111',
+                    color: '#FFFFFF',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: '12px',
+                  }}
+                >
+                  →
+                </span>
+              </button>
+            )}
+
+            {(specs.length > 0 || bottomSpec) && (
+              <div style={{ marginTop: 8, borderTop: `1px solid ${hairline}` }}>
+                {specs.length > 0 && (
+                  <div
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: isMobile || specs.length === 1 ? '1fr' : '1fr 1fr',
+                    }}
+                  >
+                    {specs.map((spec, i) => (
+                      <div
+                        key={spec.label}
+                        style={{
+                          padding: '16px 0',
+                          paddingRight: !isMobile && i === 0 && specs.length > 1 ? 20 : 0,
+                          paddingLeft: !isMobile && i === 1 ? 20 : 0,
+                          borderRight:
+                            !isMobile && i === 0 && specs.length > 1
+                              ? `1px solid ${hairline}`
+                              : 'none',
+                          borderBottom:
+                            isMobile && i === 0 && specs.length > 1
+                              ? `1px solid ${hairline}`
+                              : 'none',
+                        }}
+                      >
+                        <div
+                          style={{
+                            fontFamily: "'Geist Mono', monospace",
+                            fontSize: '10px',
+                            letterSpacing: '0.12em',
+                            textTransform: 'uppercase',
+                            color: labelColor,
+                            marginBottom: 6,
+                          }}
+                        >
+                          {spec.label}
+                        </div>
+                        <div
+                          style={{
+                            fontFamily: "'Inter', sans-serif",
+                            fontSize: '13.5px',
+                            lineHeight: 1.5,
+                            color: textColor,
+                            fontWeight: 500,
+                          }}
+                        >
+                          {spec.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {bottomSpec && (
+                  <div style={{ padding: '16px 0 4px', borderTop: `1px solid ${hairline}` }}>
+                    <div
+                      style={{
+                        fontFamily: "'Geist Mono', monospace",
+                        fontSize: '10px',
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: labelColor,
+                        marginBottom: 6,
+                      }}
+                    >
+                      {bottomSpec.label}
+                    </div>
+                    <div
+                      style={{
+                        fontFamily: "'Inter', sans-serif",
+                        fontSize: '13.5px',
+                        lineHeight: 1.55,
+                        color: mutedColor,
+                      }}
+                    >
+                      {bottomSpec.value}
+                    </div>
+                  </div>
+                )}
+
+                {anchorRows.length > 0 && (
+                  <div style={{ marginTop: 12 }}>
+                    {anchorRows.map((row) => (
+                      <button
+                        key={row.label}
+                        type="button"
+                        onClick={() => {
+                          const el = document.getElementById(row.targetId);
+                          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                        }}
+                        className="group w-full text-left bg-transparent border-0 p-0 cursor-pointer"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          gap: 16,
+                          padding: '13px 0',
+                          borderTop: `1px solid ${hairline}`,
+                          color: textColor,
+                        }}
+                      >
+                        <div style={{ display: 'flex', alignItems: 'baseline', gap: 16, minWidth: 0 }}>
+                          <span
+                            style={{
+                              fontFamily: "'Geist Mono', monospace",
+                              fontSize: '10px',
+                              letterSpacing: '0.12em',
+                              textTransform: 'uppercase',
+                              color: labelColor,
+                              width: 76,
+                              flexShrink: 0,
+                            }}
+                          >
+                            {row.label}
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: '13.5px',
+                              fontWeight: 500,
+                              color: row.accentColor || textColor,
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                            }}
+                          >
+                            {row.value}
+                          </span>
+                        </div>
+                        <span
+                          className="transition-transform duration-200 group-hover:translate-y-0.5"
+                          style={{
+                            fontFamily: "'Geist Mono', monospace",
+                            fontSize: '13px',
+                            color: '#FF551A',
+                            flexShrink: 0,
+                          }}
+                        >
+                          ↓
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Main ReportDashboard Component ───────────────────────────── */
+
+export default function ReportDashboard({ onReset, onOpenPalette }) {
   const { id: jobId } = useParams();
+  const navigate = useNavigate();
   const isMobile = useMediaQuery('(max-width: 639px)');
   const isTablet = useMediaQuery('(max-width: 1023px)');
+  const [homeBriefOpen, setHomeBriefOpen] = useState(false);
+  const [navOverDark, setNavOverDark] = useState(false);
+  const homeBriefTimerRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+
+  const openHomeBrief = () => {
+    if (homeBriefTimerRef.current) {
+      clearTimeout(homeBriefTimerRef.current);
+      homeBriefTimerRef.current = null;
+    }
+    setHomeBriefOpen(true);
+  };
+
+  const closeHomeBriefSoon = () => {
+    if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+    homeBriefTimerRef.current = setTimeout(() => setHomeBriefOpen(false), 140);
+  };
   const [jobData, setJobData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -1271,13 +1718,31 @@ export default function ReportDashboard({ onReset }) {
 
   if (loading) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '60vh' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100dvh',
+          background: '#111111',
+        }}
+      >
         <motion.div
-          animate={{ opacity: [0.3, 1, 0.3] }}
+          animate={{ opacity: [0.35, 1, 0.35] }}
           transition={{ duration: 1.4, repeat: Infinity }}
-          style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '12px', color: '#4ab8e8' }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 10,
+            fontFamily: "'Geist Mono', monospace",
+            fontSize: '12px',
+            color: 'rgba(255,255,255,0.75)',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          }}
         >
-          Assembling forensic dossier…
+          <Starburst size={14} color="#FF551A" />
+          <span>Assembling forensic dossier…</span>
         </motion.div>
       </div>
     );
@@ -1285,36 +1750,90 @@ export default function ReportDashboard({ onReset }) {
 
   if (error) {
     return (
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', flex: 1, minHeight: '60vh' }}>
-        <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: '12px', color: '#ff3b5c' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 16,
+          minHeight: '100dvh',
+          background: '#111111',
+        }}
+      >
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: '12px', color: '#FF551A' }}>
           Error loading dossier: {error}
         </span>
+        <button
+          onClick={() => navigate('/')}
+          style={{
+            padding: '8px 18px',
+            borderRadius: 999,
+            background: '#FF551A',
+            color: '#111111',
+            fontWeight: 600,
+            fontSize: '13px',
+            border: 'none',
+            cursor: 'pointer',
+          }}
+        >
+          Return Home
+        </button>
       </div>
     );
   }
 
-  // Merge report_data into flat object
   const reportData = jobData?.report?.report_data ?? {};
   const mergedData = { ...reportData, ...jobData };
 
   const claims = mergedData?.claims ?? reportData?.claims ?? [];
   const transcript = mergedData?.transcript_text ?? reportData?.transcript_text ?? jobData?.transcript_text ?? [];
   const ocrAsset = jobData?.media_assets?.find((a) => a.asset_type === 'OCR_RESULTS')?.metadata;
-  const ocrResults = (reportData?.ocr_results && (reportData.ocr_results.frames_ocr?.length > 0 || reportData.ocr_results.unified_transcript))
-    ? reportData.ocr_results
-    : ocrAsset || mergedData?.ocr_results || null;
+  const ocrResults =
+    reportData?.ocr_results &&
+    (reportData.ocr_results.frames_ocr?.length > 0 || reportData.ocr_results.unified_transcript)
+      ? reportData.ocr_results
+      : ocrAsset || mergedData?.ocr_results || null;
   const ocrText = reportData?.ocr_text || mergedData?.ocr_text || ocrAsset?.unified_transcript || mergedData?.ocr || [];
 
   const selectedClaim =
     selectedId !== null ? claims.find((c, i) => (c.id ?? i) === selectedId) ?? null : null;
 
+  const { level: riskLevel } = calcRiskScore(claims);
+  const instagramUrl = mergedData?.instagram_url ?? mergedData?.url ?? mergedData?.input_url ?? null;
+  const sourceHost = (() => {
+    if (!instagramUrl) return 'LOCAL UPLOAD';
+    try {
+      const raw = instagramUrl.startsWith('http') ? instagramUrl : `https://${instagramUrl}`;
+      return new URL(raw).hostname.replace(/^www\./, '').toUpperCase();
+    } catch {
+      return 'MEDIA SOURCE';
+    }
+  })();
+
   return (
     <div
+      ref={scrollContainerRef}
+      className="eden-report-scroll"
+      onScroll={(e) => {
+        const bands = e.currentTarget.querySelectorAll('[data-band-theme]');
+        let overDark = false;
+        for (const band of bands) {
+          const rect = band.getBoundingClientRect();
+          if (rect.top <= 36 && rect.bottom > 36) {
+            overDark = band.getAttribute('data-band-theme') === 'dark';
+            break;
+          }
+        }
+        setNavOverDark(overDark);
+      }}
       style={{
-        minHeight: '100%',
+        height: '100dvh',
         width: '100%',
-        background: '#000000',
-        color: '#c4d8e8',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        background: '#FFFFFF',
+        color: '#111111',
         display: 'flex',
         flexDirection: 'column',
       }}
@@ -1332,9 +1851,9 @@ export default function ReportDashboard({ onReset }) {
             style={{
               position: 'fixed',
               inset: 0,
-              background: 'rgba(0, 0, 0, 0.65)',
+              background: 'rgba(0, 0, 0, 0.72)',
               zIndex: 99,
-              backdropFilter: 'blur(2px)',
+              backdropFilter: 'blur(4px)',
             }}
           />
         )}
@@ -1355,145 +1874,492 @@ export default function ReportDashboard({ onReset }) {
         )}
       </AnimatePresence>
 
-      {/* Top Header Bar: Intelligence Report Label + Export Button */}
-      <div
-        className="no-print"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          padding: '20px 24px 8px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
-          <div
-            style={{
-              width: 3,
-              height: 12,
-              background: '#4ab8e8',
-              borderRadius: 1,
-              boxShadow: '0 0 8px rgba(74,184,232,0.6)',
-            }}
-          />
-          <span
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: '11px',
-              fontWeight: 800,
-              letterSpacing: '0.16em',
-              textTransform: 'uppercase',
-              color: '#4ab8e8',
-              textShadow: '0 0 10px rgba(74,184,232,0.3)',
-            }}
+      {/* ── Bitwip-Style Floating Header ── */}
+      <header className="no-print contents">
+        <button
+          onClick={() => navigate('/')}
+          className="fixed top-6 left-6 md:left-12 z-40 inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase"
+          style={{
+            fontFamily: "'Unbounded', sans-serif",
+            color: navOverDark ? '#FFFFFF' : '#111111',
+            transition: 'color 0.2s ease',
+          }}
+        >
+          <span>EDEN</span>
+          <Starburst size={11} color={navOverDark ? '#FF551A' : '#3B7312'} className="translate-y-[1px]" />
+        </button>
+
+        <nav
+          className="fixed top-5 right-6 md:right-12 z-40 flex items-center gap-3 md:gap-5 pl-4 md:pl-5 pr-1.5 py-1.5 rounded-full"
+          style={{
+            background: 'rgba(72, 72, 70, 0.78)',
+            backdropFilter: 'blur(20px) saturate(160%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+            border: 'none',
+            boxShadow: '0 8px 28px rgba(0, 0, 0, 0.14)',
+          }}
+        >
+          {!isMobile && (
+            <div
+              className="relative"
+              onMouseEnter={openHomeBrief}
+              onMouseLeave={closeHomeBriefSoon}
+            >
+              <button
+                onClick={() => navigate('/')}
+                className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors bg-transparent border-0 cursor-pointer"
+                style={{
+                  color: homeBriefOpen ? '#FFFFFF' : 'rgba(255, 255, 255, 0.92)',
+                  borderBottom: homeBriefOpen ? '1px solid rgba(255, 255, 255, 0.85)' : '1px solid transparent',
+                }}
+              >
+                Home
+              </button>
+
+              <AnimatePresence>
+                {homeBriefOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 16px)',
+                      right: -140,
+                      width: 430,
+                      maxWidth: 'calc(100vw - 32px)',
+                      background: '#090909',
+                      border: '1px solid #1C1C1C',
+                      borderRadius: 16,
+                      boxShadow: '0 24px 60px rgba(0,0,0,0.85)',
+                      zIndex: 300,
+                      padding: '24px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1.2fr',
+                      gap: 24,
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 20 }}>
+                      <div>
+                        <div
+                          style={{
+                            fontFamily: "'Geist Mono', monospace",
+                            fontSize: 10,
+                            letterSpacing: '0.14em',
+                            textTransform: 'uppercase',
+                            color: 'rgba(255, 255, 255, 0.42)',
+                            marginBottom: 8,
+                          }}
+                        >
+                          EDEN
+                        </div>
+                        <div
+                          style={{
+                            fontFamily: "'Unbounded', sans-serif",
+                            fontSize: 15,
+                            fontWeight: 600,
+                            letterSpacing: '-0.02em',
+                            lineHeight: 1.3,
+                            color: '#FFFFFF',
+                          }}
+                        >
+                          Start a check
+                          <span style={{ color: '#FF551A', marginLeft: 4 }}>✳</span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => navigate('/')}
+                        style={{
+                          alignSelf: 'flex-start',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          padding: '0 0 4px 0',
+                          background: 'transparent',
+                          border: 'none',
+                          borderBottom: '1px solid #2A2A2A',
+                          color: '#FFFFFF',
+                          fontFamily: "'Inter', sans-serif",
+                          fontSize: 12,
+                          fontWeight: 500,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span>Go to home</span>
+                        <span style={{ fontSize: 13, color: '#FF551A' }}>→</span>
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {[
+                        {
+                          title: 'Home',
+                          desc: 'Paste a link or upload media',
+                          onClick: () => navigate('/'),
+                          first: true,
+                        },
+                        {
+                          title: 'Archive',
+                          desc: 'Browse recent scans & dossiers',
+                          onClick: () => navigate('/app'),
+                        },
+                      ].map((item) => (
+                        <button
+                          key={item.title}
+                          onClick={item.onClick}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'flex-start',
+                            gap: 3,
+                            width: '100%',
+                            padding: item.first ? '0 0 12px 0' : '12px 0 0 0',
+                            background: 'transparent',
+                            border: 'none',
+                            borderTop: item.first ? 'none' : '1px solid #181818',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                          onMouseEnter={(e) => {
+                            const t = e.currentTarget.querySelector('[data-title]');
+                            if (t) t.style.color = '#FF551A';
+                          }}
+                          onMouseLeave={(e) => {
+                            const t = e.currentTarget.querySelector('[data-title]');
+                            if (t) t.style.color = '#FFFFFF';
+                          }}
+                        >
+                          <span
+                            data-title
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: 13.5,
+                              fontWeight: 600,
+                              letterSpacing: '-0.01em',
+                              color: '#FFFFFF',
+                              transition: 'color 0.15s ease',
+                            }}
+                          >
+                            {item.title}
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: 11.5,
+                              color: 'rgba(255, 255, 255, 0.44)',
+                              lineHeight: 1.35,
+                            }}
+                          >
+                            {item.desc}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
+          <ExportMenu jobId={jobData?.id ?? jobId} jobData={mergedData} />
+
+          <button
+            onClick={() => (onReset ? onReset() : navigate('/'))}
+            className="group relative inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full text-[13px] font-semibold tracking-[-0.01em] text-[#111111] cursor-pointer transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] border-0"
+            style={{ background: '#FF551A' }}
           >
-            INTELLIGENCE REPORT · #{jobData?.id ?? jobId}
+            <span>New Scan</span>
+            <span className="w-7 h-7 rounded-full flex items-center justify-center bg-[#111111] text-white transition-transform duration-200 group-hover:translate-x-0.5">
+              <ArrowRight size={13} strokeWidth={2.25} />
+            </span>
+          </button>
+        </nav>
+      </header>
+
+      {/* ── Editorial Dossier Header ── */}
+      <div
+        className="no-print w-full mx-auto px-6 md:px-12 pt-28 pb-6"
+        style={{ maxWidth: 1400, boxSizing: 'border-box' }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 10,
+            fontFamily: "'Geist Mono', monospace",
+            fontSize: '11px',
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            color: 'rgba(17, 17, 17, 0.55)',
+            marginBottom: 14,
+          }}
+        >
+          <span style={{ color: '#111111', fontWeight: 600 }}>
+            SCAN #{jobData?.id ?? jobId}
+          </span>
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FF551A' }} />
+          <span>{sourceHost}</span>
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FF551A' }} />
+          <span style={{ color: RISK_LEVEL_COLOR[riskLevel?.toUpperCase()] ?? '#7CE87E' }}>
+            {riskLevel} RISK
           </span>
         </div>
-        <ExportMenu jobId={jobData?.id ?? jobId} jobData={mergedData} />
+
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: 16,
+            paddingBottom: 12,
+          }}
+        >
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: "'Unbounded', sans-serif",
+              fontSize: isMobile ? '1.65rem' : '2.45rem',
+              fontWeight: 500,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.12,
+              color: '#111111',
+            }}
+          >
+            Truth Breakdown{' '}
+            <Starburst size={isMobile ? 16 : 22} color="#FF551A" className="ml-1 -translate-y-1" />
+          </h1>
+        </div>
       </div>
 
-      {/* ── Bento Grid matching Fig. 2 ── */}
-      <motion.div
-        className="no-print"
-        variants={staggerContainer}
-        initial="hidden"
-        animate="show"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : isTablet ? 'repeat(2, 1fr)' : 'repeat(4, 1fr)',
-          gridAutoRows: 'auto',
-          gap: isMobile ? '12px' : '14px',
-          padding: isMobile ? '12px 16px 20px' : '14px 24px 20px',
-          width: '100%',
-          boxSizing: 'border-box',
-        }}
-      >
-        {/* Row 1: Media Preview · Risk Score · Intelligence Summary (2 cols) */}
-        <MediaPreview jobData={mergedData} />
-        <RiskScore claims={claims} riskExplanation={mergedData?.risk_explanation} />
-        <IntelligenceSummary jobData={mergedData} claims={claims} />
+      {/* ── Alternating Editorial Sections ── */}
+      {(() => {
+        const rawTranscriptLines = Array.isArray(transcript)
+          ? transcript
+          : typeof transcript === 'string'
+          ? transcript.split('\n').filter(Boolean)
+          : [];
+        const isTextOrImageOnly =
+          mergedData?.analysis_type === 'TEXT' ||
+          (mergedData?.media_assets?.some((a) => a.asset_type === 'IMAGE') &&
+            !mergedData?.media_assets?.some((a) => a.asset_type === 'AUDIO' || a.asset_type === 'VIDEO'));
+        const showTranscript = rawTranscriptLines.length > 0 || !isTextOrImageOnly;
 
-        {/* Row 2: Claims Strip (Full Width) */}
-        <ClaimsStrip
-          claims={claims}
-          selectedId={selectedId}
-          onSelect={setSelectedId}
-          isMobile={isMobile}
-          isTablet={isTablet}
-        />
+        const { score, level } = calcRiskScore(claims);
+        const verifiedCount = claims.filter((c) => {
+          const v = getVerdict(c);
+          return v.label === 'Verified' || v.label === 'Plausible';
+        }).length;
+        const trustRate = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
+        const ocrCount = Array.isArray(ocrResults)
+          ? ocrResults.length
+          : ocrResults?.frames_ocr?.length || (ocrText ? 1 : 0);
 
-        {/* Row 3: Transcript · Signal Distribution · OCR Provenance (Dynamic Grid Sizing) */}
-        {(() => {
-          const rawLines = Array.isArray(transcript)
-            ? transcript
-            : typeof transcript === 'string'
-            ? transcript.split('\n').filter(Boolean)
-            : [];
-          const hasTranscript = rawLines.length > 0;
-
-          const transcriptColSpan = isMobile ? 1 : hasTranscript ? 2 : 1;
-          const signalColSpan = isMobile ? 1 : hasTranscript ? 1 : isTablet ? 1 : 2;
-          const ocrColSpan = isMobile ? 1 : hasTranscript ? 1 : isTablet ? 2 : 1;
-
-          return (
-            <>
-              <TranscriptPanel
-                transcript={transcript}
-                selectedClaim={selectedClaim}
-                analysisType={mergedData?.analysis_type}
-                mediaAssets={mergedData?.media_assets}
-                isMobile={isMobile}
-                isTablet={isTablet}
-                colSpan={transcriptColSpan}
-              />
-              <SignalDistribution
+        const sections = [
+          {
+            id: 'section-source',
+            title: 'Source',
+            description: `Original media captured from ${sourceHost} and preserved inside Eden's check dossier for visual, audio, and text inspection.`,
+            ctaLabel: mergedData?.source_url ? `Open ${sourceHost}` : null,
+            onCta: mergedData?.source_url
+              ? () => window.open(mergedData.source_url, '_blank', 'noopener,noreferrer')
+              : null,
+            specs: [
+              { label: 'ORIGIN', value: sourceHost },
+              { label: 'FORMAT', value: isTextOrImageOnly ? 'Static visual / text' : 'Audio-visual media' },
+            ],
+            bottomSpec: {
+              label: 'HOW IT IS USED',
+              value: 'Every frame, caption, and spoken line in this source is cross-checked against independent evidence.',
+            },
+            anchorRows: [
+              {
+                label: 'VERDICT',
+                value: `${level} Risk · ${score}/100`,
+                targetId: 'section-risk',
+                accentColor: RISK_LEVEL_COLOR[level?.toUpperCase()] ?? '#FF551A',
+              },
+              {
+                label: 'CLAIMS',
+                value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'} checked · Jump to Claims`,
+                targetId: 'section-claims',
+              },
+              {
+                label: 'SUMMARY',
+                value: `${trustRate}% supported · Jump to Summary`,
+                targetId: 'section-summary',
+              },
+            ],
+            cardWidth: '380px',
+            card: <MediaPreview jobData={mergedData} />,
+          },
+          {
+            id: 'section-risk',
+            title: 'Risk Score',
+            description:
+              mergedData?.risk_explanation ||
+              `An overall ${level.toLowerCase()} risk rating (${score}/100) calculated from the severity and confidence of each checked claim.`,
+            ctaLabel: claims.length > 0 ? 'Inspect claims' : null,
+            onCta: claims.length > 0 ? () => setSelectedId(claims[0].id ?? 0) : null,
+            specs: [
+              { label: 'RATING', value: `${score}/100 (${level})` },
+              { label: 'CLAIMS CHECKED', value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}` },
+            ],
+            bottomSpec: {
+              label: 'WHAT IT MEANS',
+              value:
+                score >= 70
+                  ? 'Strong signs of false or misleading statements. Verify primary sources before sharing.'
+                  : score >= 40
+                  ? 'Mixed or unverified details found. Read the individual claim notes below.'
+                  : 'Most statements align with available evidence with low distortion risk.',
+            },
+            card: <RiskScore claims={claims} riskExplanation={mergedData?.risk_explanation} />,
+          },
+          {
+            id: 'section-summary',
+            title: 'Summary',
+            description:
+              'A plain-language editorial brief pulling together the main takeaway, trust rate, and overall verdict across the entire post.',
+            specs: [
+              { label: 'TRUST RATE', value: `${trustRate}% supported` },
+              { label: 'STATUS', value: level === 'HIGH' ? 'Disputed claims' : 'Reviewed' },
+            ],
+            bottomSpec: {
+              label: 'EDITORIAL NOTE',
+              value: 'Summaries condense multi-step evidence checks into a quick read without omitting key caveats.',
+            },
+            card: <IntelligenceSummary jobData={mergedData} claims={claims} />,
+          },
+          {
+            id: 'section-claims',
+            title: 'Claims',
+            description:
+              'Individual factual statements extracted from the post. Select any card to open its full evidence trail, sources, and reasoning.',
+            ctaLabel: claims.length > 0 ? 'Open first claim' : null,
+            onCta: claims.length > 0 ? () => setSelectedId(claims[0].id ?? 0) : null,
+            specs: [
+              { label: 'EXTRACTED', value: `${claims.length} ${claims.length === 1 ? 'statement' : 'statements'}` },
+              { label: 'INTERACTIVE', value: 'Click any claim for sources' },
+            ],
+            bottomSpec: {
+              label: 'VERIFICATION STANDARD',
+              value: 'Each claim is evaluated independently rather than judging the entire post by a single line.',
+            },
+            card: (
+              <ClaimsStrip
                 claims={claims}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
                 isMobile={isMobile}
                 isTablet={isTablet}
-                colSpan={signalColSpan}
               />
+            ),
+          },
+          ...(showTranscript
+            ? [
+                {
+                  id: 'section-spoken',
+                  title: 'Spoken Words',
+                  description:
+                    'Time-synced speech from the video or audio track so you can see exactly when each checked statement was said.',
+                  specs: [
+                    { label: 'LINES', value: `${rawTranscriptLines.length} segments` },
+                    { label: 'SYNC', value: 'Linked to active claim' },
+                  ],
+                  card: (
+                    <TranscriptPanel
+                      transcript={transcript}
+                      selectedClaim={selectedClaim}
+                      analysisType={mergedData?.analysis_type}
+                      mediaAssets={mergedData?.media_assets}
+                      isMobile={isMobile}
+                      isTablet={isTablet}
+                    />
+                  ),
+                },
+              ]
+            : []),
+          {
+            id: 'section-verdicts',
+            title: 'Verdict Breakdown',
+            description:
+              'How all checked statements distribute across Verified, Mixed, Unverified, and False categories at a glance.',
+            specs: [
+              { label: 'TOTAL CHECKED', value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}` },
+              { label: 'SUPPORTED', value: `${verifiedCount} of ${claims.length}` },
+            ],
+            bottomSpec: {
+              label: 'WHY DISTRIBUTION MATTERS',
+              value: 'Misleading posts often mix true facts with one false anchor claim—this breakdown exposes that ratio.',
+            },
+            card: <SignalDistribution claims={claims} isMobile={isMobile} isTablet={isTablet} />,
+          },
+          {
+            id: 'section-ocr',
+            title: 'On-Screen Text',
+            description:
+              'Headlines, captions, and text overlays read directly from the image or video frames to catch claims that never appear in speech.',
+            specs: [
+              { label: 'DETECTED', value: `${ocrCount} ${ocrCount === 1 ? 'text frame' : 'text frames'}` },
+              { label: 'COVERAGE', value: 'Overlays & headlines' },
+            ],
+            bottomSpec: {
+              label: 'VISUAL CONTEXT',
+              value: 'Text baked into screenshots and reels is extracted verbatim so nothing hidden in graphics is missed.',
+            },
+            card: (
               <ProvenancePanel
                 ocrData={ocrResults || ocrText}
                 isMobile={isMobile}
                 isTablet={isTablet}
-                colSpan={ocrColSpan}
               />
-            </>
-          );
-        })()}
+            ),
+          },
+          {
+            id: 'section-timeline',
+            title: 'Check Timeline',
+            description:
+              'Step-by-step log of how Eden gathered the media, extracted claims, checked sources, and compiled this final report.',
+            specs: [
+              { label: 'SCAN ID', value: `#${jobId}` },
+              { label: 'STATUS', value: mergedData?.status || 'Completed' },
+            ],
+            bottomSpec: {
+              label: 'TRANSPARENCY',
+              value: 'Every stage of the check is recorded so you can trace how the final verdict was reached.',
+            },
+            card: (
+              <Cell>
+                <CellHeader label="Check Timeline" icon={Clock} accentColor="#FF551A" />
+                <div style={{ padding: '16px 20px' }}>
+                  <ProcessingTimeline jobData={mergedData} />
+                </div>
+              </Cell>
+            ),
+          },
+        ];
 
-        {/* Row 4: Processing Timeline (Collapsible / Bottom Audit Strip) */}
-        <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
-          <div
-            style={{
-              padding: '10px 16px',
-              borderBottom: '1px solid rgba(74, 184, 232, 0.15)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            <Clock size={11} strokeWidth={2.4} style={{ color: '#4ab8e8' }} />
-            <span
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: '10px',
-                fontWeight: 800,
-                letterSpacing: '0.14em',
-                textTransform: 'uppercase',
-                color: '#4ab8e8',
-              }}
-            >
-              Pipeline Processing Timeline
-            </span>
+        return (
+          <div>
+            {sections.map((sec, idx) => (
+              <EditorialSectionBand
+                key={sec.id}
+                {...sec}
+                reverse={idx % 2 === 1}
+                theme={idx % 2 === 0 ? 'dark' : 'light'}
+                isMobile={isMobile || isTablet}
+                scrollContainerRef={scrollContainerRef}
+              />
+            ))}
           </div>
-          <div style={{ padding: '12px 16px' }}>
-            <ProcessingTimeline jobData={mergedData} />
-          </div>
-        </Cell>
-      </motion.div>
+        );
+      })()}
 
-      {/* Print Report Template (Visible in @media print) */}
+      {/* Print Report Template */}
       <PrintReport
         jobData={mergedData}
         claims={claims}
