@@ -2075,9 +2075,10 @@ function EditorialSectionBand({
         color: textColor,
         padding: isMobile ? '44px 24px' : '64px 48px',
         boxSizing: 'border-box',
+        overflowX: 'clip',
       }}
     >
-      <div style={{ maxWidth: 1320, margin: '0 auto', overflow: 'hidden' }}>
+      <div style={{ maxWidth: 1320, margin: '0 auto' }}>
         <AnimatePresence mode="wait" initial={false}>
           {activeView === 'alt' && altContent ? (
             <motion.div
