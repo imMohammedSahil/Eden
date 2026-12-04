@@ -315,28 +315,25 @@ export default function ExportMenu({ jobId, jobData }) {
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
                 style={{
-                    display: "flex",
+                    display: "inline-flex",
                     alignItems: "center",
-                    gap: 8,
-                    padding: "8px 16px",
-                    border: isActive ? "1px solid #FF551A" : "1px solid #2A2A2A",
-                    borderRadius: 999,
-                    background: isActive ? "#FF551A" : "#111111",
+                    gap: 6,
+                    padding: "6px 4px",
+                    border: "none",
+                    background: "transparent",
                     cursor: "pointer",
-                    transition: "all 0.2s cubic-bezier(0.16, 1, 0.3, 1)",
-                    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.25)",
+                    transition: "color 0.15s ease",
                 }}
             >
                 <span style={{
-                    fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
-                    fontSize: 11,
-                    fontWeight: 700,
-                    letterSpacing: "0.08em",
-                    textTransform: "uppercase",
-                    color: isActive ? "#111111" : "#FFFFFF",
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: 13.5,
+                    fontWeight: 500,
+                    letterSpacing: "-0.01em",
+                    color: isActive ? "#FF551A" : "#111111",
                     transition: "color 0.15s",
                 }}>
-                    EXPORT
+                    Export
                 </span>
                 <motion.span
                     animate={{ rotate: isOpen ? 180 : 0 }}
@@ -344,11 +341,10 @@ export default function ExportMenu({ jobId, jobData }) {
                     style={{
                         display: "flex",
                         alignItems: "center",
-                        color: isActive ? "#111111" : "#FF551A",
+                        color: "#FF551A",
                         fontSize: 12,
-                        fontWeight: 700,
+                        fontWeight: 600,
                         lineHeight: 1,
-                        transition: "color 0.15s",
                     }}
                 >
                     ↓
