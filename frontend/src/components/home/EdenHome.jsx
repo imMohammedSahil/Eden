@@ -17,7 +17,6 @@ import {
   Plus,
   Minus,
   Film,
-  Command,
 } from "lucide-react";
 import { createJob, uploadMedia } from "../../services/api";
 import { calcRiskScore } from "../../services/riskScoring";
@@ -217,6 +216,60 @@ function formatBytes(bytes) {
 
 /* ─── Main Component ───────────────────────────────────────────── */
 
+function HomeScrollbar({ scrollContainerRef }) {
+  const [thumb, setThumb] = useState({ top: 0, height: 18, visible: false });
+
+  useEffect(() => {
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      if (scrollHeight <= clientHeight + 4) {
+        setThumb((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const ratio = clientHeight / scrollHeight;
+      const heightPct = Math.max(10, ratio * 100);
+      const maxTop = 100 - heightPct;
+      const scrollRatio = scrollTop / Math.max(1, scrollHeight - clientHeight);
+      setThumb({
+        top: scrollRatio * maxTop,
+        height: heightPct,
+        visible: true,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      ro.disconnect();
+    };
+  }, [scrollContainerRef]);
+
+  if (!thumb.visible) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed right-2.5 top-3 bottom-3 w-1.5 z-50 pointer-events-none mix-blend-difference"
+    >
+      <div className="relative w-full h-full">
+        <div
+          className="absolute left-0 right-0 rounded-full bg-white"
+          style={{
+            top: `${thumb.top}%`,
+            height: `${thumb.height}%`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function EdenHome({ addOperation, operations = [], onOpenPalette }) {
   const navigate = useNavigate();
   const scrollContainerRef = useRef(null);
@@ -250,10 +303,10 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const { scrollYProgress: recentProgress } = useScroll({
     target: recentSectionRef,
     container: scrollContainerRef,
-    offset: ["start end", "end start"],
+    offset: ["start end", "end end"],
   });
-  const smoothRecentProgress = useSpring(recentProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
-  const recentTrackX = useTransform(smoothRecentProgress, [0.08, 0.72], ["-320px", "0px"]);
+  const smoothRecentProgress = useSpring(recentProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const recentTrackX = useTransform(smoothRecentProgress, [0.6, 0.98], ["1200px", "0px"]);
 
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroPinRef,
@@ -423,15 +476,18 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   return (
     <div
       ref={scrollContainerRef}
+      className="scrollbar-hide"
       style={{
         height: "100dvh",
         overflowY: "auto",
         overflowX: "hidden",
+        overscrollBehavior: "none",
         background: "#111111",
         color: "#F4F4F0",
         fontFamily: "'Plus Jakarta Sans', 'Geist', sans-serif",
       }}
     >
+      <HomeScrollbar scrollContainerRef={scrollContainerRef} />
       {/* ── Radial White Flood Overlay (Bottom Center -> Outward) ── */}
       <motion.div
         aria-hidden="true"
@@ -459,26 +515,6 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             >
               Truth Desk
             </button>
-            <button
-              onClick={() => navigate("/operations")}
-              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-            >
-              Archive
-            </button>
-            <button
-              onClick={() => navigate("/library")}
-              className="hover:text-white transition-colors bg-transparent border-0 cursor-pointer text-inherit p-0"
-            >
-              Research
-            </button>
-            <button
-              onClick={onOpenPalette}
-              title="Command Palette (Ctrl+K)"
-              className="flex items-center gap-1 text-white/70 hover:text-white transition-colors rounded-full px-2.5 py-1 text-[11px] font-mono cursor-pointer border border-white/20 bg-transparent"
-            >
-              <Command size={11} />
-              <span>K</span>
-            </button>
           </nav>
         </div>
       </header>
@@ -490,88 +526,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
           onMouseLeave={handleHeroMouseLeave}
           className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12"
         >
-        <div
-          className="w-full flex flex-col items-center justify-center text-center"
-          style={{ perspective: "1100px" }}
-        >
-          {/* Giant Editorial Headline (3D Gyroscope) */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.08 }}
-            style={{
-              rotateX: gyroRotateX,
-              rotateY: gyroRotateY,
-              transformStyle: "preserve-3d",
-            }}
-            className="relative flex flex-col items-center select-none will-change-transform"
+          <div
+            className="w-full flex flex-col items-center justify-center text-center"
+            style={{ perspective: "1100px" }}
           >
+            {/* Giant Editorial Headline (3D Gyroscope) */}
             <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.08 }}
               style={{
-                x: topLayerX,
-                y: topLayerY,
-                transform: "translateZ(24px)",
+                rotateX: gyroRotateX,
+                rotateY: gyroRotateY,
+                transformStyle: "preserve-3d",
               }}
-              className="flex flex-wrap items-center justify-center gap-4 md:gap-10"
+              className="relative flex flex-col items-center select-none will-change-transform"
             >
-              <span
-                className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
-                style={{ fontFamily: "'Unbounded', sans-serif" }}
+              <motion.div
+                style={{
+                  x: topLayerX,
+                  y: topLayerY,
+                  transform: "translateZ(24px)",
+                }}
+                className="flex flex-wrap items-center justify-center gap-4 md:gap-10"
               >
-                TRUTH
-              </span>
+                <span
+                  className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                  style={{ fontFamily: "'Unbounded', sans-serif" }}
+                >
+                  TRUTH
+                </span>
 
-              <span
-                className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
-                style={{ fontFamily: "'Unbounded', sans-serif" }}
+                <span
+                  className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                  style={{ fontFamily: "'Unbounded', sans-serif" }}
+                >
+                  MEETS
+                </span>
+              </motion.div>
+
+              <motion.div
+                style={{
+                  x: bottomLayerX,
+                  y: bottomLayerY,
+                  transform: "translateZ(52px)",
+                }}
+                className="flex items-center justify-center gap-4 mt-2"
               >
-                MEETS
-              </span>
+                <span
+                  className="text-[clamp(3.8rem,11.5vw,10rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
+                  style={{ fontFamily: "'Spicy Rice', 'Fraunces', serif" }}
+                >
+                  CLARITY
+                </span>
+                <motion.span
+                  style={{ rotate: starRotate, transform: "translateZ(20px)" }}
+                  className="inline-flex mt-4 md:mt-8"
+                >
+                  <Starburst size={36} color="#FF551A" />
+                </motion.span>
+              </motion.div>
             </motion.div>
 
-            <motion.div
-              style={{
-                x: bottomLayerX,
-                y: bottomLayerY,
-                transform: "translateZ(52px)",
-              }}
-              className="flex items-center justify-center gap-4 mt-2"
+            {/* Subtle Scroll Cue */}
+            <motion.button
+              type="button"
+              onClick={scrollToTerminal}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="mt-14 inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.2em] text-white/45 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
             >
-              <span
-                className="text-[clamp(3.8rem,11.5vw,10rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
-                style={{ fontFamily: "'Spicy Rice', 'Fraunces', serif" }}
-              >
-                CLARITY
-              </span>
-              <motion.span
-                style={{ rotate: starRotate, transform: "translateZ(20px)" }}
-                className="inline-flex mt-4 md:mt-8"
-              >
-                <Starburst size={36} color="#FF551A" />
-              </motion.span>
-            </motion.div>
-          </motion.div>
-
-          {/* Subtle Scroll Cue */}
-          <motion.button
-            type="button"
-            onClick={scrollToTerminal}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.4 }}
-            className="mt-14 inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.2em] text-white/45 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
-          >
-            <span>Scroll to analyze</span>
-            <ArrowRight size={13} className="rotate-90 text-[#FF551A]" />
-          </motion.button>
-        </div>
+              <span>Scroll to analyze</span>
+              <ArrowRight size={13} className="rotate-90 text-[#FF551A]" />
+            </motion.button>
+          </div>
         </section>
       </div>
 
       {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
       <section
         ref={inputSectionRef}
-        className="relative z-20 min-h-[85dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12 bg-white rounded-b-[36px] md:rounded-b-[56px]"
+        className="relative z-20 min-h-[94dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12 bg-white rounded-b-[36px] md:rounded-b-[56px]"
       >
         <motion.div
           initial={{ opacity: 0, y: 28 }}
@@ -624,128 +660,127 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
             {/* Input Area (Fixed height across tabs) */}
             <div className="min-h-[76px] flex flex-col justify-center">
-            {inputTab === "url" ? (
-              <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <div className="relative flex-1">
-                  <input
-                    ref={urlInputRef}
-                    type="url"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    placeholder={placeholder || "https://instagram.com/reel/..."}
-                    disabled={isSubmitting || !!activeJobId}
-                    className="w-full bg-[#ECECE7] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-[22px] border border-black/[0.06] focus:border-[#FF551A]/60 focus:bg-[#F6F6F2] focus:ring-2 focus:ring-[#FF551A]/15 focus:outline-none transition-all font-mono"
-                    style={{
-                      boxShadow:
-                        "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
-                    }}
-                  />
-                  {url && !activeJobId && (
-                    <button
-                      type="button"
-                      onClick={() => setUrl("")}
-                      aria-label="Clear URL"
-                      className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black/40 hover:text-[#111111] bg-transparent border-0 cursor-pointer p-1"
-                    >
-                      <X size={15} />
-                    </button>
-                  )}
-                </div>
+              {inputTab === "url" ? (
+                <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div className="relative flex-1">
+                    <input
+                      ref={urlInputRef}
+                      type="url"
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                      placeholder={placeholder || "https://instagram.com/reel/..."}
+                      disabled={isSubmitting || !!activeJobId}
+                      className="w-full bg-[#ECECE7] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-[22px] border border-black/[0.06] focus:border-[#FF551A]/60 focus:bg-[#F6F6F2] focus:ring-2 focus:ring-[#FF551A]/15 focus:outline-none transition-all font-mono"
+                      style={{
+                        boxShadow:
+                          "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                      }}
+                    />
+                    {url && !activeJobId && (
+                      <button
+                        type="button"
+                        onClick={() => setUrl("")}
+                        aria-label="Clear URL"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black/40 hover:text-[#111111] bg-transparent border-0 cursor-pointer p-1"
+                      >
+                        <X size={15} />
+                      </button>
+                    )}
+                  </div>
 
-                <button
-                  type="submit"
-                  disabled={!url.trim() || isSubmitting || !!activeJobId}
-                  className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all active:translate-y-[1px] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 bg-gradient-to-b from-[#FF6E3B] to-[#EE4409]"
-                  style={{
-                    boxShadow:
-                      "0 10px 22px -4px rgba(255, 85, 26, 0.45), 0 4px 8px rgba(0, 0, 0, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.42), inset 0 -4px 7px rgba(155, 35, 0, 0.38)",
-                  }}
-                >
-                  <span>{isSubmitting ? "Dispatching..." : "Run Analysis"}</span>
-                  <span
-                    className="w-9 h-9 rounded-full bg-gradient-to-b from-[#2A2A2E] to-[#0D0D0F] flex items-center justify-center transition-transform group-hover:translate-x-0.5"
+                  <button
+                    type="submit"
+                    disabled={!url.trim() || isSubmitting || !!activeJobId}
+                    className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all active:translate-y-[1px] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 bg-gradient-to-b from-[#FF6E3B] to-[#EE4409]"
                     style={{
                       boxShadow:
-                        "inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 4px rgba(0, 0, 0, 0.35)",
+                        "0 10px 22px -4px rgba(255, 85, 26, 0.45), 0 4px 8px rgba(0, 0, 0, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.42), inset 0 -4px 7px rgba(155, 35, 0, 0.38)",
                     }}
                   >
-                    {isSubmitting ? (
-                      <Loader2 size={15} className="animate-spin text-white" />
-                    ) : (
-                      <ArrowRight size={15} className="text-white" />
-                    )}
-                  </span>
-                </button>
-              </form>
-            ) : (
-              <div
-                onDragOver={(e) => {
-                  e.preventDefault();
-                  setIsDragging(true);
-                }}
-                onDragLeave={() => setIsDragging(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setIsDragging(false);
-                  const file = e.dataTransfer?.files?.[0];
-                  if (file) handleFileProcess(file);
-                }}
-                onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
-                className={`relative rounded-[22px] border border-dashed px-5 py-3.5 min-h-[76px] flex items-center justify-center transition-all cursor-pointer ${
-                  isDragging
-                    ? "border-[#FF551A] bg-[#FF551A]/10"
-                    : "border-black/15 bg-[#ECECE7] hover:border-black/35"
-                }`}
-                style={{
-                  boxShadow:
-                    "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
-                }}
-              >
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept={ACCEPTED_EXTS.join(",")}
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) handleFileProcess(file);
-                    e.target.value = "";
+                    <span>{isSubmitting ? "Dispatching..." : "Run Analysis"}</span>
+                    <span
+                      className="w-9 h-9 rounded-full bg-gradient-to-b from-[#2A2A2E] to-[#0D0D0F] flex items-center justify-center transition-transform group-hover:translate-x-0.5"
+                      style={{
+                        boxShadow:
+                          "inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 4px rgba(0, 0, 0, 0.35)",
+                      }}
+                    >
+                      {isSubmitting ? (
+                        <Loader2 size={15} className="animate-spin text-white" />
+                      ) : (
+                        <ArrowRight size={15} className="text-white" />
+                      )}
+                    </span>
+                  </button>
+                </form>
+              ) : (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
                   }}
-                />
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) handleFileProcess(file);
+                  }}
+                  onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
+                  className={`relative rounded-[22px] border border-dashed px-5 py-3.5 min-h-[76px] flex items-center justify-center transition-all cursor-pointer ${isDragging
+                      ? "border-[#FF551A] bg-[#FF551A]/10"
+                      : "border-black/15 bg-[#ECECE7] hover:border-black/35"
+                    }`}
+                  style={{
+                    boxShadow:
+                      "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                  }}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={ACCEPTED_EXTS.join(",")}
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileProcess(file);
+                      e.target.value = "";
+                    }}
+                  />
 
-                {uploadProgress !== null ? (
-                  <div className="space-y-2 w-full max-w-md mx-auto">
-                    <div className="flex items-center justify-between text-xs font-mono text-black/80">
-                      <span className="truncate max-w-[220px]">{selectedFile?.name}</span>
-                      <span className="text-[#FF551A]">{uploadProgress}%</span>
-                    </div>
-                    <div className="w-full h-1.5 rounded-full bg-black/10 overflow-hidden">
-                      <div
-                        className="h-full rounded-full transition-all duration-200"
-                        style={{ width: `${uploadProgress}%`, background: "#FF551A" }}
-                      />
-                    </div>
-                    <p className="text-[11px] font-mono text-black/50 text-center">
-                      Uploading {selectedFile ? formatBytes(selectedFile.size) : ""} to forensic pipeline...
-                    </p>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-3.5 text-left">
-                    <div className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center shrink-0">
-                      <Film size={17} className="text-[#FF551A]" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-medium text-[#111111]">
-                        Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
-                      </p>
-                      <p className="text-xs font-mono text-black/45">
-                        MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
+                  {uploadProgress !== null ? (
+                    <div className="space-y-2 w-full max-w-md mx-auto">
+                      <div className="flex items-center justify-between text-xs font-mono text-black/80">
+                        <span className="truncate max-w-[220px]">{selectedFile?.name}</span>
+                        <span className="text-[#FF551A]">{uploadProgress}%</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-black/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-200"
+                          style={{ width: `${uploadProgress}%`, background: "#FF551A" }}
+                        />
+                      </div>
+                      <p className="text-[11px] font-mono text-black/50 text-center">
+                        Uploading {selectedFile ? formatBytes(selectedFile.size) : ""} to forensic pipeline...
                       </p>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
+                  ) : (
+                    <div className="flex items-center gap-3.5 text-left">
+                      <div className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center shrink-0">
+                        <Film size={17} className="text-[#FF551A]" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#111111]">
+                          Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
+                        </p>
+                        <p className="text-xs font-mono text-black/45">
+                          MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Error Banner */}
@@ -783,63 +818,166 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       {/* ── SECTION 3: Recent Operations / Showcase (Dark Transition) ── */}
       <section
         ref={recentSectionRef}
-        className="relative z-10 -mt-14 pt-32 pb-20 md:pt-40 md:pb-28 px-6 md:px-12 bg-[#111111] text-white overflow-hidden"
+        className="relative z-10 -mt-10 min-h-[calc(100dvh-28px)] flex items-center pt-20 pb-16 md:pt-24 md:pb-20 px-6 md:px-12 bg-[#111111] text-white overflow-hidden"
       >
-        <div className="w-full">
-          <div className="flex flex-wrap items-end justify-between gap-6 mb-12">
-            <div>
-              <p className="text-xs font-mono uppercase tracking-widest text-[#FF551A] mb-2">
-                {recentOps.length > 0 ? "RECENT ANALYSES" : "ENGINE HIGHLIGHTS"}
-              </p>
-              <h2 className="text-3xl sm:text-5xl font-medium tracking-tight text-white">
-                {recentOps.length > 0 ? "Latest verified dossiers." : "Engineered for signal clarity."}
-              </h2>
-            </div>
-            <button
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Editorial Headline (Bitwip "We've got guts, just like you" typography) */}
+          <div className="lg:col-span-4 flex flex-col items-start">
+            <p className="text-sm md:text-base font-mono font-semibold uppercase tracking-[0.2em] text-[#FF551A] mb-5">
+              {recentOps.length > 0 ? "BEYOND THE FRAME" : "ENGINE HIGHLIGHTS"}
+            </p>
+            <h2
+              className="m-0 text-white"
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: "clamp(2.25rem, 4.1vw, 3.65rem)",
+                fontWeight: 500,
+                lineHeight: 1.06,
+                letterSpacing: "-0.03em",
+              }}
+            >
+              {recentOps.length > 0 ? (
+                <>
+                  Narratives{" "}
+                  <span style={{ fontFamily: "'Spicy Rice', serif", fontWeight: 400, letterSpacing: "0.01em" }}>
+                    under
+                  </span>
+                  <br />
+                  the lens.
+                  <Starburst size={20} color="#FF551A" className="inline-block ml-2.5 align-baseline" />
+                </>
+              ) : (
+                <>
+                  Engineered for{" "}
+                  <span style={{ fontFamily: "'Spicy Rice', serif", fontWeight: 400, letterSpacing: "0.01em" }}>
+                    signal
+                  </span>{" "}
+                  clarity.
+                  <Starburst size={20} color="#FF551A" className="inline-block ml-2.5 align-baseline" />
+                </>
+              )}
+            </h2>
+            <motion.button
               type="button"
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 360, damping: 22 }}
               onClick={() => navigate("/operations")}
-              className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-white/70 hover:text-white border border-white/15 rounded-full px-4 py-2 bg-transparent cursor-pointer transition-colors"
+              className="group mt-7 sm:mt-8 w-full sm:w-auto justify-between sm:justify-start inline-flex items-center gap-3 rounded-full px-5 py-3 sm:py-2.5 bg-[#FF551A] text-[#111111] font-semibold text-sm border-0 cursor-pointer"
             >
               <span>Open Archive</span>
-              <ArrowRight size={13} />
-            </button>
+              <span className="w-6 h-6 rounded-full bg-[#111111] text-white inline-flex items-center justify-center shrink-0">
+                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </motion.button>
           </div>
 
-          {recentOps.length > 0 ? (
-            <motion.div
-              style={{ x: recentTrackX }}
-              className="flex flex-nowrap gap-6 overflow-x-auto pb-4 no-scrollbar"
-            >
-              {recentOps.map((op) => (
-                <div
-                  key={op.id}
-                  onClick={() => navigate(`/operation/${op.id}`)}
-                  className="group shrink-0 w-[300px] sm:w-[340px] rounded-2xl p-6 border border-white/10 bg-white/[0.04] hover:border-[#FF551A]/50 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-mono uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-white/75">
-                      {op.riskLevel || "COMPLETED"}
-                    </span>
-                    {op.riskScore !== null && op.riskScore !== undefined && (
-                      <span className="text-lg font-mono font-bold text-[#FF551A]">{op.riskScore}%</span>
-                    )}
-                  </div>
-                  <div className="my-6">
-                    <h3 className="text-lg font-semibold text-white truncate">{op.label}</h3>
-                    <p className="text-xs font-mono text-white/45 mt-1">
-                      {new Date(op.timestamp).toLocaleDateString()}
-                    </p>
-                  </div>
-                  <div className="flex items-center justify-between text-xs font-semibold text-white/70 group-hover:text-white">
-                    <span>View report</span>
-                    <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
+          {/* Right Side: Horizontal Scrollable Dossier Cards with Media Previews */}
+          <div className="lg:col-span-8 min-w-0 overflow-x-auto no-scrollbar pt-2 pb-4">
+            {recentOps.length > 0 ? (
+              <motion.div
+                style={{ x: recentTrackX }}
+                className="flex flex-nowrap gap-5"
+              >
+                {recentOps.map((op) => {
+                  const riskUpper = String(op.riskLevel || "COMPLETED").toUpperCase();
+                  const scoreBadgeClass =
+                    riskUpper === "HIGH"
+                      ? "bg-[#FF551A] text-[#111111]"
+                      : riskUpper === "MEDIUM"
+                      ? "bg-amber-400 text-[#111111]"
+                      : "bg-white/90 text-[#111111]";
+                  const dotClass =
+                    riskUpper === "HIGH"
+                      ? "bg-[#FF551A]"
+                      : riskUpper === "MEDIUM"
+                      ? "bg-amber-400"
+                      : "bg-emerald-400";
+
+                  return (
+                    <motion.div
+                      key={op.id}
+                      onClick={() => navigate(`/operation/${op.id}`)}
+                      whileHover={{ y: -6, scale: 1.015 }}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                      className="group shrink-0 w-[265px] sm:w-[285px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#1A1A1A] to-[#131313] shadow-[0_10px_30px_rgba(0,0,0,0.3)] hover:shadow-[0_22px_48px_rgba(0,0,0,0.55)] cursor-pointer flex flex-col"
+                    >
+                      {/* Media Preview */}
+                      <div className="relative w-full h-[225px] bg-[#0B0B0B] overflow-hidden flex items-center justify-center">
+                        {op.thumbnailUrl ? (
+                          <img
+                            src={op.thumbnailUrl}
+                            alt={op.label}
+                            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                            loading="lazy"
+                          />
+                        ) : op.videoUrl ? (
+                          <video
+                            src={op.videoUrl}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1C1C1C] to-[#0B0B0B] text-white/25">
+                            <ScanLine size={28} />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/40 pointer-events-none" />
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/95 border border-white/10">
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                            {riskUpper}
+                          </span>
+                          {op.riskScore !== null && op.riskScore !== undefined && (
+                            <span className={`text-[11px] font-mono font-bold tabular-nums px-2.5 py-1 rounded-full shadow-sm ${scoreBadgeClass}`}>
+                              {op.riskScore}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Card Body & Visual Hierarchy */}
+                      <div className="p-5 flex flex-col justify-between flex-1 gap-4">
+                        <div className="space-y-3">
+                          {op.leadClaim && (
+                            <div>
+                              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#FF551A]/90 mb-1.5 mt-0">
+                                Lead Claim
+                              </p>
+                              <p className="text-[13.5px] font-semibold text-white/95 leading-[1.45] tracking-[-0.01em] m-0 break-words">
+                                “{op.leadClaim}”
+                              </p>
+                            </div>
+                          )}
+                          <div className={op.leadClaim ? "pt-2.5 border-t border-white/[0.07]" : ""}>
+                            <p className="text-[11.5px] font-mono text-white/55 leading-snug m-0 break-all">
+                              {op.label}
+                            </p>
+                            <p className="text-[11px] font-mono text-white/35 mt-1 mb-0">
+                              {new Date(op.timestamp).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
+                          <span className="text-xs font-semibold tracking-wide text-white/80 group-hover:text-[#FF551A] transition-colors">
+                            View report
+                          </span>
+                          <span className="w-7 h-7 rounded-full bg-white/[0.06] group-hover:bg-[#FF551A] text-white/80 group-hover:text-[#111111] inline-flex items-center justify-center transition-all">
+                            <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                          </span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {[
                   {
                     tag: "VISUAL FORENSICS",
                     title: "Frame & Overlay OCR",
@@ -862,7 +1000,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   <div
                     key={card.title}
                     onClick={scrollToTerminal}
-                    className="group rounded-2xl p-7 border border-white/10 bg-white/[0.04] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between min-h-[240px]"
+                    className="group rounded-2xl p-6 border border-white/10 bg-white/[0.04] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-mono uppercase tracking-wider text-white/50">
@@ -870,8 +1008,8 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                       </span>
                       <card.icon size={18} className="text-[#FF551A]" />
                     </div>
-                    <div className="my-6">
-                      <h3 className="text-xl font-semibold text-white mb-2">{card.title}</h3>
+                    <div className="my-5">
+                      <h3 className="text-lg font-semibold text-white mb-2">{card.title}</h3>
                       <p className="text-sm text-white/60 leading-relaxed">{card.desc}</p>
                     </div>
                     <div className="flex items-center justify-between text-xs font-semibold text-white/75 group-hover:text-[#FF551A] transition-colors">
@@ -880,23 +1018,11 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                     </div>
                   </div>
                 ))}
-            </div>
-          )}
-        </div>
-      </section>
-
-      {/* ── SECTION 7: Compact Wordmark Footer ───────────────────── */}
-      <footer className="relative z-10 pt-10 pb-10 px-6 md:px-12 bg-[#111111]">
-        <div className="w-full">
-          {/* Giant Wordmark */}
-          <div className="flex items-end justify-between select-none py-6 overflow-hidden">
-            <span className="text-[clamp(5rem,22vw,16rem)] font-black leading-[0.8] tracking-[-0.05em] text-[#F4F4F0]">
-              EDEN
-            </span>
-            <Starburst size={72} color="#FF551A" className="mb-2 md:mb-6 shrink-0" />
+              </div>
+            )}
           </div>
         </div>
-      </footer>
+      </section>
     </div>
   );
 }

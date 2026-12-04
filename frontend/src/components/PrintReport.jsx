@@ -1,46 +1,41 @@
 /**
- * PrintReport.jsx — Eden AI · Multi-Modal Automated Misinformation Analysis Report
- * Clean, publication-grade academic and forensic dossier designed for A4 / PDF export.
- * Formatted strictly with IEEE research paper terminology:
- *  - "Eden: A Multi-Modal AI Orchestration Engine for Automated Misinformation Analysis"
- *  - Verification Scoring and Classification
- *  - Multi-Modal Extraction: Optical Character Recognition (OCR) and Automatic Speech Recognition (ASR)
- *  - Semantic Analysis and Claim Verification
- *  - Supporting Evidence & Corroboration
+ * PrintReport.jsx — Eden Truth Desk · Editorial Verification Report
+ * Minimalist editorial dossier matching Eden's light editorial theme for A4 / PDF export.
  */
 import React from 'react';
 import { calcRiskScore } from '../services/riskScoring';
+import { STAGE_LABELS, fmtMs, normalizeTimings } from './ProcessingTimeline';
 
 const VERDICT_STYLES = {
     verified: {
-        label: 'VERIFIED TRUE',
-        color: '#15803d',
-        bg: '#f0fdf4',
-        border: '#86efac',
+        label: 'Verified',
+        color: '#15803D',
+        bg: '#F0FDF4',
+        border: '#BBF7D0',
     },
     plausible: {
-        label: 'PLAUSIBLE',
-        color: '#0369a1',
-        bg: '#f0f9ff',
-        border: '#7dd3fc',
+        label: 'Plausible',
+        color: '#0369A1',
+        bg: '#F0F9FF',
+        border: '#BAE6FD',
     },
     unverifiable: {
-        label: 'UNVERIFIED',
-        color: '#b45309',
-        bg: '#fffbeb',
-        border: '#fde68a',
+        label: 'Unverified',
+        color: '#854D0E',
+        bg: '#FEFCE8',
+        border: '#FDE68A',
     },
     misleading: {
-        label: 'MISLEADING',
-        color: '#c2410c',
-        bg: '#fff7ed',
-        border: '#fed7aa',
+        label: 'Misleading',
+        color: '#FF551A',
+        bg: '#FFF4EF',
+        border: '#FDBA74',
     },
     false: {
-        label: 'FALSE / DISPUTED',
-        color: '#b91c1c',
-        bg: '#fef2f2',
-        border: '#fca5a5',
+        label: 'False',
+        color: '#B91C1C',
+        bg: '#FEF2F2',
+        border: '#FECACA',
     },
 };
 
@@ -50,7 +45,9 @@ function getVerdictInfo(claim = {}) {
         claim.classification_label ??
         claim.label ??
         'unverifiable'
-    ).toString().toLowerCase();
+    )
+        .toString()
+        .toLowerCase();
 
     if (raw.includes('true') || raw.includes('verified')) return VERDICT_STYLES.verified;
     if (raw.includes('plausible')) return VERDICT_STYLES.plausible;
@@ -59,38 +56,150 @@ function getVerdictInfo(claim = {}) {
     return VERDICT_STYLES.unverifiable;
 }
 
+function getFullUrl(url) {
+    if (!url) return null;
+    if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:') || url.startsWith('data:')) {
+        return url;
+    }
+    const cleanPath = url.startsWith('/') ? url : `/${url}`;
+    const mediaPath = cleanPath.startsWith('/media/') ? cleanPath : `/media${cleanPath}`;
+    const apiHost = import.meta.env.VITE_API_BASE_URL
+        ? import.meta.env.VITE_API_BASE_URL.replace('/api', '')
+        : 'http://localhost:8000';
+    return `${apiHost}${mediaPath}`;
+}
+
+function fmtTimestamp(seconds) {
+    if (seconds == null || isNaN(seconds)) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = String(Math.floor(seconds % 60)).padStart(2, '0');
+    return `${mins}:${secs}`;
+}
+
+function SectionHeading({ eyebrow, title, rightMeta }) {
+    return (
+        <div
+            style={{
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'baseline',
+                borderBottom: '1px solid #0B0B0B',
+                paddingBottom: 6,
+                marginBottom: 14,
+                breakInside: 'avoid',
+                breakAfter: 'avoid',
+            }}
+        >
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: 10 }}>
+                <span
+                    style={{
+                        fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                        fontSize: 9,
+                        fontWeight: 600,
+                        letterSpacing: '0.12em',
+                        textTransform: 'uppercase',
+                        color: '#FF551A',
+                    }}
+                >
+                    {eyebrow}
+                </span>
+                <h2
+                    style={{
+                        margin: 0,
+                        fontSize: 14,
+                        fontWeight: 600,
+                        letterSpacing: '-0.02em',
+                        color: '#0B0B0B',
+                    }}
+                >
+                    {title}
+                </h2>
+            </div>
+            {rightMeta && (
+                <span
+                    style={{
+                        fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                        fontSize: 8.5,
+                        letterSpacing: '0.08em',
+                        textTransform: 'uppercase',
+                        color: '#78756E',
+                    }}
+                >
+                    {rightMeta}
+                </span>
+            )}
+        </div>
+    );
+}
+
 export default function PrintReport({ jobData, claims = [], transcript, ocrData }) {
     const data = { ...(jobData?.report?.report_data ?? {}), ...jobData };
 
     const jobId = data?.id ?? '00';
-    const targetUrl =
-        data?.instagram_url ||
-        data?.url ||
-        data?.source_url ||
-        data?.original_filename ||
-        'Direct Multi-Modal Stream';
+    const isUpload = Boolean(data?.is_upload);
+    const instagramUrl = data?.instagram_url || data?.url || data?.source_url || '';
+    const originalFile = data?.original_filename || '';
+    const targetUrl = isUpload
+        ? originalFile || 'Local Media Upload'
+        : instagramUrl || originalFile || 'Direct Media Submission';
+
+    const platform = isUpload
+        ? 'Local Upload'
+        : instagramUrl.includes('instagram')
+            ? 'Instagram'
+            : instagramUrl.includes('tiktok')
+                ? 'TikTok'
+                : instagramUrl.includes('youtube')
+                    ? 'YouTube'
+                    : 'Web Media';
 
     const dateStr = data?.created_at
-        ? new Date(data.created_at).toISOString().replace('T', ' ').slice(0, 19) + ' UTC'
-        : new Date().toISOString().split('T')[0];
+        ? new Date(data.created_at).toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+          })
+        : new Date().toLocaleDateString('en-US', {
+              year: 'numeric',
+              month: 'short',
+              day: 'numeric',
+          });
 
-    // Derive mathematically grounded risk score matching main dashboard exactly
+    // Media preview image resolution (image upload or extracted video frame thumbnail)
+    const assets = Array.isArray(data?.media_assets) ? data.media_assets : [];
+    const imageAsset = assets.find((a) => a.asset_type === 'IMAGE');
+    const frameAsset = assets.find((a) => a.asset_type === 'FRAME');
+    const videoAsset = assets.find((a) => a.asset_type === 'VIDEO');
+    const audioAsset = assets.find((a) => a.asset_type === 'AUDIO');
+
+    const rawPreviewUrl =
+        imageAsset?.file_url ??
+        frameAsset?.metadata?.frames?.[0]?.thumbnail_url ??
+        data?.thumbnail_url ??
+        null;
+    const previewImageUrl = getFullUrl(rawPreviewUrl);
+    const isAudioOnly = Boolean(audioAsset) && !videoAsset && !imageAsset && !previewImageUrl;
+
+    // Risk score & veracity
     const rawScore = data?.overall_risk_score ?? data?.risk_score ?? data?.riskScore ?? null;
     const { score: scorePct, level } = calcRiskScore(claims, rawScore);
-    const riskLevel = level.toUpperCase();
+    const riskColor =
+        level === 'Low' ? '#15803D' : level === 'Medium' ? '#B45309' : '#DC2626';
 
-    // Corroborated Veracity Percentage
     const verifiedCount = claims.filter((c) => {
-        const raw = (c.classification ?? c.classification_label ?? c.label ?? '').toString().toLowerCase();
+        const raw = (c.classification ?? c.classification_label ?? c.label ?? '')
+            .toString()
+            .toLowerCase();
         return raw.includes('true') || raw.includes('verified') || raw.includes('plausible');
     }).length;
-    const veracityPct = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
+    const veracityPct =
+        claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
 
     const summary =
         data?.summary ??
         data?.executive_summary ??
         data?.intelligence_summary ??
-        'Multi-modal automated pipeline evaluated the provided media assets, segmented visual and acoustic features, and cross-referenced all extracted claims against independent primary knowledge repositories.';
+        'Automated editorial verification evaluated the submitted media, extracted on-screen text and speech, and cross-referenced claims against primary sources.';
 
     const riskExplanation = data?.risk_explanation ?? null;
 
@@ -101,7 +210,7 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         return acc;
     }, {});
 
-    const CATEGORIES = ['VERIFIED TRUE', 'PLAUSIBLE', 'UNVERIFIED', 'MISLEADING', 'FALSE / DISPUTED'];
+    const CATEGORIES = ['Verified', 'Plausible', 'Unverified', 'Misleading', 'False'];
 
     // OCR blocks
     const structuredFrames = ocrData?.frames_ocr ?? [];
@@ -113,7 +222,10 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
     } else {
         const rawOcr = typeof ocrData === 'string' ? ocrData : ocrData?.unified_transcript ?? '';
         if (rawOcr.trim()) {
-            ocrBlocks = rawOcr.split('\n').filter(Boolean).map((text) => ({ text, confidence: null, ts: null }));
+            ocrBlocks = rawOcr
+                .split('\n')
+                .filter(Boolean)
+                .map((text) => ({ text, confidence: null, ts: null }));
         }
     }
 
@@ -127,175 +239,321 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
         transcriptSegments = [{ text: transcript, start: 0, end: 0 }];
     }
 
-    const detectedModalities = data?.analysis_type === 'AUDIO' ? 'Visual OCR, Audio ASR' : 'Visual OCR';
+    const detectedModalities =
+        data?.analysis_type === 'AUDIO' || transcriptSegments.length > 0
+            ? 'Visual OCR · Speech ASR'
+            : 'Visual OCR';
+
+    // Check Timeline
+    const timings = normalizeTimings(data);
+    const totalMs = timings ? timings.reduce((a, t) => a + t.duration_ms, 0) : 0;
 
     return (
         <div
             className="print-only-report"
             style={{
-                background: '#ffffff',
-                color: '#0f172a',
-                fontFamily: "-apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', sans-serif",
-                fontSize: '11px',
+                background: '#FFFFFF',
+                color: '#0B0B0B',
+                fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+                fontSize: 10.5,
                 lineHeight: 1.6,
-                padding: '24px 32px 48px',
                 boxSizing: 'border-box',
-                minHeight: '100%',
                 position: 'relative',
             }}
         >
-            {/* ── 1. Top Meta Bar ── */}
-            <div
+            {/* ── 1. Editorial Masthead ── */}
+            <header
                 style={{
                     display: 'flex',
                     justifyContent: 'space-between',
                     alignItems: 'center',
-                    borderBottom: '1.5px solid #0f172a',
-                    paddingBottom: '8px',
-                    marginBottom: '20px',
-                    fontFamily: "'IBM Plex Mono', 'Geist Mono', monospace",
-                    fontSize: '9px',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: '#475569',
+                    borderBottom: '1px solid #E4E2DD',
+                    paddingBottom: 10,
+                    marginBottom: 20,
                 }}
             >
-                <span style={{ fontWeight: 800, color: '#0f172a' }}>
-                    EDEN: MULTI-MODAL AI ORCHESTRATION ENGINE · ANALYSIS REPORT
-                </span>
-                <span>
-                    REPORT REF: #{jobId} · {dateStr}
-                </span>
-            </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                    <span
+                        style={{
+                            fontWeight: 700,
+                            fontSize: 15,
+                            letterSpacing: '-0.03em',
+                            color: '#0B0B0B',
+                        }}
+                    >
+                        EDEN<span style={{ color: '#FF551A' }}>*</span>
+                    </span>
+                    <span
+                        style={{
+                            fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                            fontSize: 8.5,
+                            letterSpacing: '0.12em',
+                            textTransform: 'uppercase',
+                            color: '#78756E',
+                        }}
+                    >
+                        Truth Desk · Verification Report
+                    </span>
+                </div>
+                <div
+                    style={{
+                        fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                        fontSize: 8.5,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        color: '#78756E',
+                    }}
+                >
+                    Report #{jobId} · {dateStr}
+                </div>
+            </header>
 
-            {/* ── 2. Title & Target Header ── */}
-            <div style={{ marginBottom: '22px' }}>
+            {/* ── 2. Editorial Title & Source Line ── */}
+            <div style={{ marginBottom: 20 }}>
                 <h1
                     style={{
                         margin: '0 0 6px 0',
-                        fontSize: '20px',
-                        fontWeight: 800,
-                        letterSpacing: '-0.02em',
-                        color: '#0f172a',
-                        textTransform: 'uppercase',
+                        fontSize: 22,
+                        fontWeight: 600,
+                        letterSpacing: '-0.03em',
+                        lineHeight: 1.15,
+                        color: '#0B0B0B',
                     }}
                 >
-                    Multi-Modal Claim Verification & Risk Analysis Report
+                    Fact-Check &amp; Risk Analysis
                 </h1>
                 <div
                     style={{
-                        fontFamily: "'IBM Plex Mono', 'Geist Mono', monospace",
-                        fontSize: '9.5px',
-                        color: '#64748b',
+                        fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                        fontSize: 9,
+                        color: '#78756E',
                         wordBreak: 'break-all',
                     }}
                 >
-                    INGESTION TARGET: <span style={{ color: '#0f172a', fontWeight: 600 }}>{targetUrl}</span>
+                    <span style={{ color: '#FF551A', fontWeight: 600 }}>{platform.toUpperCase()}</span>
+                    {' · '}
+                    <span style={{ color: '#0B0B0B' }}>{targetUrl}</span>
                 </div>
             </div>
 
-            {/* ── 3. Executive Telemetry Strip (4 Stat Columns) ── */}
-            <div
+            {/* ── 3. Hero Split: Media Image + Editorial Summary & Key Metrics ── */}
+            <section
                 style={{
                     display: 'grid',
-                    gridTemplateColumns: 'repeat(4, 1fr)',
-                    border: '1px solid #cbd5e1',
-                    borderRadius: 4,
-                    background: '#f8fafc',
-                    marginBottom: '24px',
-                    overflow: 'hidden',
+                    gridTemplateColumns: previewImageUrl || isAudioOnly ? '195px 1fr' : '1fr',
+                    gap: 20,
+                    alignItems: 'stretch',
+                    marginBottom: 24,
+                    breakInside: 'avoid',
                 }}
             >
-                <div style={{ padding: '10px 14px', borderRight: '1px solid #cbd5e1' }}>
-                    <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Deceptive Risk Score (θc)
-                    </div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: riskLevel === 'LOW' ? '#15803d' : riskLevel === 'MEDIUM' ? '#d97706' : '#b91c1c' }}>
-                        {riskLevel} ({scorePct}/100)
-                    </div>
-                </div>
-
-                <div style={{ padding: '10px 14px', borderRight: '1px solid #cbd5e1' }}>
-                    <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Classification Veracity Ratio
-                    </div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: veracityPct >= 70 ? '#15803d' : veracityPct >= 40 ? '#d97706' : '#b91c1c' }}>
-                        {veracityPct}% Corroborated
-                    </div>
-                </div>
-
-                <div style={{ padding: '10px 14px', borderRight: '1px solid #cbd5e1' }}>
-                    <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Extracted Claims
-                    </div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>
-                        {claims.length} Propositions
-                    </div>
-                </div>
-
-                <div style={{ padding: '10px 14px' }}>
-                    <div style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b', textTransform: 'uppercase', marginBottom: 2 }}>
-                        Detected Modalities
-                    </div>
-                    <div style={{ fontSize: '13px', fontWeight: 800, color: '#0f172a' }}>
-                        {detectedModalities}
-                    </div>
-                </div>
-            </div>
-
-            {/* ── 4. Section I: Verification Scoring & Intelligence Summary ── */}
-            <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
-                <div
-                    style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#0f172a',
-                        borderBottom: '1px solid #cbd5e1',
-                        paddingBottom: '4px',
-                        marginBottom: '10px',
-                    }}
-                >
-                    I. Verification Scoring & Intelligence Summary
-                </div>
-                <p style={{ margin: '0 0 10px 0', fontSize: '11px', lineHeight: 1.7, color: '#1e293b' }}>
-                    {summary}
-                </p>
-                {riskExplanation && (
+                {(previewImageUrl || isAudioOnly) && (
                     <div
                         style={{
-                            padding: '8px 12px',
-                            background: '#f8fafc',
-                            borderLeft: '3px solid #0f172a',
-                            fontSize: '10px',
-                            lineHeight: 1.6,
-                            color: '#334155',
+                            border: '1px solid #E4E2DD',
+                            background: '#F5F4F1',
+                            padding: 8,
+                            display: 'flex',
+                            flexDirection: 'column',
+                            justifyContent: 'space-between',
                         }}
                     >
-                        <strong>Risk Assessment & Content Advisory:</strong> {riskExplanation}
+                        {previewImageUrl ? (
+                            <div
+                                style={{
+                                    flex: 1,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    background: '#0B0B0B',
+                                    overflow: 'hidden',
+                                }}
+                            >
+                                <img
+                                    src={previewImageUrl}
+                                    alt="Submitted media"
+                                    style={{
+                                        width: '100%',
+                                        height: 'auto',
+                                        maxHeight: 220,
+                                        objectFit: 'contain',
+                                        display: 'block',
+                                    }}
+                                />
+                            </div>
+                        ) : (
+                            <div
+                                style={{
+                                    flex: 1,
+                                    minHeight: 120,
+                                    display: 'flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: 9,
+                                    letterSpacing: '0.1em',
+                                    textTransform: 'uppercase',
+                                    color: '#78756E',
+                                }}
+                            >
+                                Audio Track
+                            </div>
+                        )}
+                        <div
+                            style={{
+                                marginTop: 6,
+                                fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                                fontSize: 8,
+                                letterSpacing: '0.08em',
+                                textTransform: 'uppercase',
+                                color: '#78756E',
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                            }}
+                        >
+                            <span>Source Media</span>
+                            <span>{platform}</span>
+                        </div>
                     </div>
                 )}
-            </section>
 
-            {/* ── 5. Section II: Claim Classification Distribution ── */}
-            <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
                 <div
                     style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#0f172a',
-                        borderBottom: '1px solid #cbd5e1',
-                        paddingBottom: '4px',
-                        marginBottom: '10px',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        justifyContent: 'space-between',
+                        gap: 14,
                     }}
                 >
-                    II. Claim Classification Distribution
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                        <div>
+                            <div
+                                style={{
+                                    fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                                    fontSize: 8.5,
+                                    fontWeight: 600,
+                                    letterSpacing: '0.12em',
+                                    textTransform: 'uppercase',
+                                    color: '#FF551A',
+                                    marginBottom: 4,
+                                }}
+                            >
+                                Editorial Summary
+                            </div>
+                            <p style={{ margin: 0, fontSize: 10.5, lineHeight: 1.65, color: '#272623' }}>
+                                {summary}
+                            </p>
+                        </div>
+
+                        {riskExplanation && (
+                            <div
+                                style={{
+                                    borderLeft: '2px solid #FF551A',
+                                    paddingLeft: 10,
+                                    fontSize: 10,
+                                    lineHeight: 1.55,
+                                    color: '#4A4843',
+                                }}
+                            >
+                                <strong style={{ color: '#0B0B0B' }}>Risk Assessment: </strong>
+                                {riskExplanation}
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Minimalist 4-Metric Strip */}
+                    <div
+                        style={{
+                            display: 'grid',
+                            gridTemplateColumns: 'repeat(4, 1fr)',
+                            borderTop: '1px solid #E4E2DD',
+                            borderBottom: '1px solid #E4E2DD',
+                            padding: '10px 0',
+                            gap: 10,
+                        }}
+                    >
+                        <div>
+                            <div
+                                style={{
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: 8,
+                                    letterSpacing: '0.08em',
+                                    textTransform: 'uppercase',
+                                    color: '#78756E',
+                                    marginBottom: 2,
+                                }}
+                            >
+                                Risk Score
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: riskColor }}>
+                                {scorePct}/100 · {level}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div
+                                style={{
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: 8,
+                                    letterSpacing: '0.08em',
+                                    textTransform: 'uppercase',
+                                    color: '#78756E',
+                                    marginBottom: 2,
+                                }}
+                            >
+                                Supported
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: '#0B0B0B' }}>
+                                {veracityPct}% ({verifiedCount}/{claims.length})
+                            </div>
+                        </div>
+
+                        <div>
+                            <div
+                                style={{
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: 8,
+                                    letterSpacing: '0.08em',
+                                    textTransform: 'uppercase',
+                                    color: '#78756E',
+                                    marginBottom: 2,
+                                }}
+                            >
+                                Claims Checked
+                            </div>
+                            <div style={{ fontSize: 13, fontWeight: 700, color: '#0B0B0B' }}>
+                                {claims.length}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div
+                                style={{
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: 8,
+                                    letterSpacing: '0.08em',
+                                    textTransform: 'uppercase',
+                                    color: '#78756E',
+                                    marginBottom: 2,
+                                }}
+                            >
+                                Modalities
+                            </div>
+                            <div style={{ fontSize: 11, fontWeight: 600, color: '#0B0B0B' }}>
+                                {detectedModalities}
+                            </div>
+                        </div>
+                    </div>
                 </div>
+            </section>
+
+            {/* ── 4. Verdict Breakdown ── */}
+            <section style={{ marginBottom: 24, breakInside: 'avoid' }}>
+                <SectionHeading
+                    eyebrow="01"
+                    title="Verdict Breakdown"
+                    rightMeta={`${claims.length} ${claims.length === 1 ? 'claim' : 'claims'} total`}
+                />
                 <div
                     style={{
                         display: 'grid',
@@ -305,38 +563,58 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 >
                     {CATEGORIES.map((cat) => {
                         const count = counts[cat] ?? 0;
-                        const vCfg = Object.values(VERDICT_STYLES).find(v => v.label === cat) || VERDICT_STYLES.unverifiable;
+                        const vCfg =
+                            Object.values(VERDICT_STYLES).find((v) => v.label === cat) ||
+                            VERDICT_STYLES.unverifiable;
+                        const pct = claims.length > 0 ? Math.round((count / claims.length) * 100) : 0;
+
                         return (
                             <div
                                 key={cat}
                                 style={{
-                                    border: `1px solid ${count > 0 ? vCfg.border : '#e2e8f0'}`,
-                                    background: count > 0 ? vCfg.bg : '#ffffff',
-                                    borderRadius: 3,
-                                    padding: '6px 8px',
-                                    textAlign: 'center',
+                                    border: `1px solid ${count > 0 ? vCfg.border : '#E4E2DD'}`,
+                                    background: count > 0 ? vCfg.bg : '#FAFAF8',
+                                    padding: '8px 10px',
                                 }}
                             >
                                 <div
                                     style={{
-                                        fontFamily: 'monospace',
-                                        fontSize: '7.5px',
-                                        fontWeight: 700,
-                                        color: count > 0 ? vCfg.color : '#94a3b8',
+                                        fontFamily: "'Geist Mono', monospace",
+                                        fontSize: 8,
+                                        fontWeight: 600,
+                                        letterSpacing: '0.08em',
                                         textTransform: 'uppercase',
-                                        marginBottom: 2,
+                                        color: count > 0 ? vCfg.color : '#9C9890',
+                                        marginBottom: 3,
                                     }}
                                 >
                                     {cat}
                                 </div>
                                 <div
                                     style={{
-                                        fontSize: '14px',
-                                        fontWeight: 800,
-                                        color: count > 0 ? vCfg.color : '#94a3b8',
+                                        display: 'flex',
+                                        alignItems: 'baseline',
+                                        justifyContent: 'space-between',
                                     }}
                                 >
-                                    {count}
+                                    <span
+                                        style={{
+                                            fontSize: 15,
+                                            fontWeight: 700,
+                                            color: count > 0 ? vCfg.color : '#9C9890',
+                                        }}
+                                    >
+                                        {count}
+                                    </span>
+                                    <span
+                                        style={{
+                                            fontFamily: "'Geist Mono', monospace",
+                                            fontSize: 8.5,
+                                            color: '#78756E',
+                                        }}
+                                    >
+                                        {pct}%
+                                    </span>
                                 </div>
                             </div>
                         );
@@ -344,70 +622,78 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 </div>
             </section>
 
-            {/* ── 6. Section III: Semantic Analysis & Claim Verification ── */}
-            <section style={{ marginBottom: '24px' }}>
-                <div
-                    style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
-                        fontSize: '10px',
-                        fontWeight: 800,
-                        letterSpacing: '0.08em',
-                        textTransform: 'uppercase',
-                        color: '#0f172a',
-                        borderBottom: '1px solid #cbd5e1',
-                        paddingBottom: '4px',
-                        marginBottom: '12px',
-                    }}
-                >
-                    III. Semantic Analysis & Claim Verification ({claims.length} Extracted Claims)
-                </div>
+            {/* ── 5. Claims & Verification ── */}
+            <section style={{ marginBottom: 24 }}>
+                <SectionHeading
+                    eyebrow="02"
+                    title="Claims &amp; Evidence"
+                    rightMeta={`${claims.length} extracted`}
+                />
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {claims.map((claim, idx) => {
                         const vInfo = getVerdictInfo(claim);
                         const statement = claim.claim_text ?? claim.text ?? claim.claim ?? '';
-                        const reasoning = claim.contextual_reasoning ?? claim.reasoning ?? claim.rationale ?? null;
-                        const conf = claim.confidence_score != null ? Math.round(claim.confidence_score * 100) : null;
-                        const sources = Array.isArray(claim.related_sources) ? claim.related_sources : [];
+                        const reasoning =
+                            claim.contextual_reasoning ?? claim.reasoning ?? claim.rationale ?? null;
+                        const conf =
+                            claim.confidence_score != null
+                                ? Math.round(claim.confidence_score * 100)
+                                : null;
+                        const sources = Array.isArray(claim.related_sources)
+                            ? claim.related_sources
+                            : [];
 
                         return (
-                            <div
+                            <article
                                 key={idx}
                                 style={{
-                                    border: '1px solid #cbd5e1',
+                                    border: '1px solid #E4E2DD',
                                     borderLeft: `3px solid ${vInfo.color}`,
-                                    borderRadius: 4,
                                     padding: '10px 14px',
-                                    background: '#fafafa',
-                                    breakInside: 'avoid',
+                                    background: '#FFFFFF',
                                 }}
                             >
-                                {/* Claim Header */}
                                 <div
                                     style={{
                                         display: 'flex',
                                         justifyContent: 'space-between',
                                         alignItems: 'center',
                                         marginBottom: 6,
+                                        breakAfter: 'avoid',
                                     }}
                                 >
-                                    <span style={{ fontFamily: 'monospace', fontSize: '9px', fontWeight: 800, color: '#334155' }}>
-                                        CLAIM PROPOSITION {String(idx + 1).padStart(2, '0')}
+                                    <span
+                                        style={{
+                                            fontFamily: "'Geist Mono', monospace",
+                                            fontSize: 8.5,
+                                            fontWeight: 600,
+                                            letterSpacing: '0.1em',
+                                            color: '#78756E',
+                                        }}
+                                    >
+                                        CLAIM {String(idx + 1).padStart(2, '0')}
                                     </span>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                                         {conf != null && (
-                                            <span style={{ fontFamily: 'monospace', fontSize: '8.5px', color: '#64748b' }}>
-                                                Confidence: {conf}%
+                                            <span
+                                                style={{
+                                                    fontFamily: "'Geist Mono', monospace",
+                                                    fontSize: 8.5,
+                                                    color: '#78756E',
+                                                }}
+                                            >
+                                                {conf}% confidence
                                             </span>
                                         )}
                                         <span
                                             style={{
-                                                fontSize: '8.5px',
-                                                fontWeight: 800,
-                                                letterSpacing: '0.06em',
+                                                fontFamily: "'Geist Mono', monospace",
+                                                fontSize: 8,
+                                                fontWeight: 700,
+                                                letterSpacing: '0.08em',
                                                 textTransform: 'uppercase',
-                                                padding: '2px 6px',
-                                                borderRadius: 3,
+                                                padding: '2px 7px',
                                                 background: vInfo.bg,
                                                 color: vInfo.color,
                                                 border: `1px solid ${vInfo.border}`,
@@ -418,12 +704,11 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                                     </div>
                                 </div>
 
-                                {/* Claim text */}
                                 <div
                                     style={{
-                                        fontSize: '11px',
+                                        fontSize: 11,
                                         fontWeight: 600,
-                                        color: '#0f172a',
+                                        color: '#0B0B0B',
                                         lineHeight: 1.5,
                                         marginBottom: reasoning ? 6 : 0,
                                     }}
@@ -431,85 +716,158 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                                     &ldquo;{statement}&rdquo;
                                 </div>
 
-                                {/* Semantic Reasoning */}
                                 {reasoning && (
                                     <div
                                         style={{
-                                            fontSize: '10px',
-                                            color: '#334155',
+                                            fontSize: 9.8,
+                                            color: '#3D3B37',
                                             lineHeight: 1.55,
-                                            background: '#ffffff',
-                                            padding: '6px 10px',
-                                            borderRadius: 3,
-                                            border: '1px solid #f1f5f9',
+                                            background: '#F9F8F6',
+                                            padding: '7px 10px',
                                             marginBottom: sources.length > 0 ? 8 : 0,
                                         }}
                                     >
-                                        <strong>Semantic Assessment & Verification Rationale:</strong> {reasoning}
+                                        {reasoning}
                                     </div>
                                 )}
 
-                                {/* Citations */}
                                 {sources.length > 0 && (
-                                    <div style={{ borderTop: '1px dashed #e2e8f0', paddingTop: 6, marginTop: 4 }}>
-                                        <div style={{ fontFamily: 'monospace', fontSize: '8px', color: '#64748b', textTransform: 'uppercase', marginBottom: 4, fontWeight: 700 }}>
-                                            Supporting Evidence & Citations:
+                                    <div
+                                        style={{
+                                            borderTop: '1px solid #EFECE6',
+                                            paddingTop: 6,
+                                            marginTop: 4,
+                                        }}
+                                    >
+                                        <div
+                                            style={{
+                                                fontFamily: "'Geist Mono', monospace",
+                                                fontSize: 8,
+                                                letterSpacing: '0.08em',
+                                                textTransform: 'uppercase',
+                                                color: '#78756E',
+                                                marginBottom: 6,
+                                            }}
+                                        >
+                                            Sources ({sources.length})
                                         </div>
-                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                                            {sources.slice(0, 2).map((src, sIdx) => (
-                                                <div key={sIdx} style={{ fontSize: '9px', color: '#475569' }}>
-                                                    <span style={{ fontWeight: 600, color: '#0f172a' }}>{src.title || src.url}</span>
+                                        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                                            {sources.map((src, sIdx) => (
+                                                <div
+                                                    key={sIdx}
+                                                    style={{
+                                                        fontSize: 8.8,
+                                                        lineHeight: 1.5,
+                                                        color: '#4A4843',
+                                                        overflowWrap: 'anywhere',
+                                                        breakInside: 'avoid',
+                                                    }}
+                                                >
+                                                    <div style={{ fontWeight: 600, color: '#0B0B0B' }}>
+                                                        {src.title || src.url}
+                                                    </div>
+                                                    {src.url && src.title && (
+                                                        <div
+                                                            style={{
+                                                                fontFamily: "'Geist Mono', monospace",
+                                                                fontSize: 8,
+                                                                color: '#78756E',
+                                                                marginTop: 1,
+                                                                marginBottom: src.snippet ? 3 : 0,
+                                                            }}
+                                                        >
+                                                            {src.url}
+                                                        </div>
+                                                    )}
                                                     {src.snippet && (
-                                                        <span style={{ color: '#64748b', marginLeft: 4 }}>
-                                                            &mdash; {src.snippet.slice(0, 140)}...
-                                                        </span>
+                                                        <div style={{ color: '#66635C', marginTop: 2 }}>
+                                                            {src.snippet}
+                                                        </div>
                                                     )}
                                                 </div>
                                             ))}
                                         </div>
                                     </div>
                                 )}
-                            </div>
+                            </article>
                         );
                     })}
                 </div>
             </section>
 
-            {/* ── 7. Section IV: Multi-Modal Extraction: Optical Character Recognition (OCR) ── */}
-            {ocrBlocks.length > 0 && (
-                <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
+            {/* ── 6. Spoken Words (Transcript) ── */}
+            {transcriptSegments.length > 0 && (
+                <section style={{ marginBottom: 24 }}>
+                    <SectionHeading
+                        eyebrow="03"
+                        title="Spoken Words"
+                        rightMeta={`${transcriptSegments.length} segments`}
+                    />
                     <div
                         style={{
-                            fontFamily: "'IBM Plex Mono', monospace",
-                            fontSize: '10px',
-                            fontWeight: 800,
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase',
-                            color: '#0f172a',
-                            borderBottom: '1px solid #cbd5e1',
-                            paddingBottom: '4px',
-                            marginBottom: '10px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 5,
+                            background: '#FAFAF8',
+                            border: '1px solid #E4E2DD',
+                            padding: '10px 12px',
                         }}
                     >
-                        IV. Multi-Modal Extraction: Optical Character Recognition (OCR) Provenance ({ocrBlocks.length} Blocks)
+                        {transcriptSegments.map((seg, sIdx) => (
+                            <div key={sIdx} style={{ display: 'flex', gap: 10, fontSize: 9.5 }}>
+                                <span
+                                    style={{
+                                        fontFamily: "'Geist Mono', monospace",
+                                        fontSize: 8.5,
+                                        color: '#FF551A',
+                                        flexShrink: 0,
+                                        minWidth: 36,
+                                    }}
+                                >
+                                    {fmtTimestamp(seg.start)}
+                                </span>
+                                <span style={{ color: '#272623' }}>{seg.text}</span>
+                            </div>
+                        ))}
                     </div>
+                </section>
+            )}
+
+            {/* ── 7. On-Screen Text (OCR) ── */}
+            {ocrBlocks.length > 0 && (
+                <section style={{ marginBottom: 24 }}>
+                    <SectionHeading
+                        eyebrow={transcriptSegments.length > 0 ? '04' : '03'}
+                        title="On-Screen Text"
+                        rightMeta={
+                            structuredFrames.length > 0
+                                ? `${structuredFrames.length} ${structuredFrames.length === 1 ? 'frame' : 'frames'} · ${ocrBlocks.length} ${ocrBlocks.length === 1 ? 'line' : 'lines'}`
+                                : `${ocrBlocks.length} ${ocrBlocks.length === 1 ? 'line' : 'lines'}`
+                        }
+                    />
                     <div
                         style={{
                             display: 'grid',
                             gridTemplateColumns: '1fr 1fr',
-                            gap: '4px 16px',
-                            background: '#f8fafc',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: 4,
-                            padding: '8px 12px',
+                            gap: '5px 16px',
+                            background: '#FAFAF8',
+                            border: '1px solid #E4E2DD',
+                            padding: '10px 12px',
                         }}
                     >
-                        {ocrBlocks.slice(0, 8).map((b, bIdx) => (
-                            <div key={bIdx} style={{ display: 'flex', gap: 6, fontSize: '9.5px' }}>
-                                <span style={{ fontFamily: 'monospace', color: '#64748b', flexShrink: 0 }}>
-                                    [{b.ts != null ? `${Math.floor(b.ts / 60)}:${String(Math.floor(b.ts % 60)).padStart(2, '0')}` : '0:00'}]
+                        {ocrBlocks.map((b, bIdx) => (
+                            <div key={bIdx} style={{ display: 'flex', gap: 8, fontSize: 9.3 }}>
+                                <span
+                                    style={{
+                                        fontFamily: "'Geist Mono', monospace",
+                                        fontSize: 8.5,
+                                        color: '#FF551A',
+                                        flexShrink: 0,
+                                    }}
+                                >
+                                    {fmtTimestamp(b.ts)}
                                 </span>
-                                <span style={{ color: '#1e293b', wordBreak: 'break-word' }}>
+                                <span style={{ color: '#272623', wordBreak: 'break-word' }}>
                                     {b.text}
                                 </span>
                             </div>
@@ -518,75 +876,117 @@ export default function PrintReport({ jobData, claims = [], transcript, ocrData 
                 </section>
             )}
 
-            {/* ── 8. Section V: Multi-Modal Extraction: Automatic Speech Recognition (ASR) (if present) ── */}
-            {transcriptSegments.length > 0 && (
-                <section style={{ marginBottom: '24px', breakInside: 'avoid' }}>
-                    <div
-                        style={{
-                            fontFamily: "'IBM Plex Mono', monospace",
-                            fontSize: '10px',
-                            fontWeight: 800,
-                            letterSpacing: '0.08em',
-                            textTransform: 'uppercase',
-                            color: '#0f172a',
-                            borderBottom: '1px solid #cbd5e1',
-                            paddingBottom: '4px',
-                            marginBottom: '10px',
-                        }}
-                    >
-                        V. Multi-Modal Extraction: Automatic Speech Recognition (ASR) Transcript
-                    </div>
+            {/* ── 8. Check Timeline ── */}
+            {timings && totalMs > 0 && (
+                <section style={{ marginBottom: 16, breakInside: 'avoid' }}>
+                    <SectionHeading
+                        eyebrow={
+                            transcriptSegments.length > 0 && ocrBlocks.length > 0
+                                ? '05'
+                                : transcriptSegments.length > 0 || ocrBlocks.length > 0
+                                  ? '04'
+                                  : '03'
+                        }
+                        title="Check Timeline"
+                        rightMeta={`Completed in ${fmtMs(totalMs)}`}
+                    />
                     <div
                         style={{
                             display: 'flex',
                             flexDirection: 'column',
-                            gap: 4,
-                            background: '#f8fafc',
-                            border: '1px solid #cbd5e1',
-                            borderRadius: 4,
-                            padding: '8px 12px',
+                            gap: 8,
+                            border: '1px solid #E4E2DD',
+                            background: '#FAFAF8',
+                            padding: '10px 12px',
                         }}
                     >
-                        {transcriptSegments.slice(0, 6).map((seg, sIdx) => (
-                            <div key={sIdx} style={{ display: 'flex', gap: 8, fontSize: '9.5px' }}>
-                                <span style={{ fontFamily: 'monospace', color: '#64748b', flexShrink: 0 }}>
-                                    [{seg.start != null ? `${Math.floor(seg.start / 60)}:${String(Math.floor(seg.start % 60)).padStart(2, '0')}` : '0:00'}]
-                                </span>
-                                <span style={{ color: '#1e293b' }}>
-                                    {seg.text}
-                                </span>
-                            </div>
-                        ))}
+                        {timings.map((t, i) => {
+                            const pct = Math.max(Math.round((t.duration_ms / totalMs) * 100), 2);
+                            const label =
+                                STAGE_LABELS[t.stage] ??
+                                t.stage.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+
+                            return (
+                                <div key={`${t.stage}-${i}`}>
+                                    <div
+                                        style={{
+                                            display: 'flex',
+                                            justifyContent: 'space-between',
+                                            alignItems: 'center',
+                                            marginBottom: 3,
+                                        }}
+                                    >
+                                        <span style={{ fontSize: 9.5, fontWeight: 500, color: '#0B0B0B' }}>
+                                            {label}
+                                        </span>
+                                        <span
+                                            style={{
+                                                fontFamily: "'Geist Mono', monospace",
+                                                fontSize: 8.5,
+                                                color: '#78756E',
+                                            }}
+                                        >
+                                            {pct}% · <strong style={{ color: '#FF551A' }}>{fmtMs(t.duration_ms)}</strong>
+                                        </span>
+                                    </div>
+                                    <div
+                                        style={{
+                                            height: 4,
+                                            background: '#E8E5DF',
+                                            overflow: 'hidden',
+                                        }}
+                                    >
+                                        <div
+                                            style={{
+                                                width: `${pct}%`,
+                                                height: '100%',
+                                                background: '#FF551A',
+                                            }}
+                                        />
+                                    </div>
+                                </div>
+                            );
+                        })}
                     </div>
                 </section>
             )}
 
-            {/* ── 9. Fixed Bottom Print Footer ── */}
+            {/* ── 9. Fixed Bottom Print Footer (Every Page) ── */}
             <footer
                 className="print-page-footer"
                 style={{
-                    position: 'fixed',
-                    bottom: 0,
-                    left: 0,
-                    right: 0,
-                    borderTop: '1px solid #cbd5e1',
-                    paddingTop: '8px',
-                    paddingBottom: '12px',
-                    paddingLeft: '32px',
-                    paddingRight: '32px',
-                    background: '#ffffff',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    fontFamily: "'IBM Plex Mono', monospace",
-                    fontSize: '8px',
+                    background: '#FFFFFF',
+                    paddingTop: 4,
+                    paddingBottom: 2,
+                    fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+                    fontSize: 8,
                     letterSpacing: '0.1em',
                     textTransform: 'uppercase',
-                    color: '#64748b',
+                    color: '#78756E',
                 }}
             >
-                <div>EDEN: MULTI-MODAL AI ORCHESTRATION ENGINE FOR AUTOMATED MISINFORMATION ANALYSIS</div>
-                <div>REPORT REF: #{jobId}</div>
+                <div
+                    style={{
+                        width: '100%',
+                        height: 1,
+                        background: '#D8D5CE',
+                        marginBottom: 8,
+                    }}
+                />
+                <div
+                    style={{
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                    }}
+                >
+                    <div>
+                        EDEN<span style={{ color: '#FF551A' }}>*</span> · TRUTH DESK VERIFICATION REPORT
+                    </div>
+                    <div>
+                        REPORT #{jobId} · {dateStr}
+                    </div>
+                </div>
             </footer>
         </div>
     );

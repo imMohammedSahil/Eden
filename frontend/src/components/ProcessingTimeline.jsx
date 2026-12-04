@@ -6,34 +6,28 @@ import { useRef, useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 // ─── Stage label map ──────────────────────────────────────────────────────────
-const STAGE_LABELS = {
-    ingest: "Ingestion & Fetch",
-    download: "Media Download",
-    extract_frames: "Frame Extraction",
-    ocr: "OCR Extraction",
-    transcribe: "Whisper ASR",
-    whisper: "Whisper ASR",
-    analyze: "Claim Analysis",
-    analysis: "Claim Analysis",
-    fact_check: "Fact-Check Synthesis",
-    factcheck: "Fact-Check Synthesis",
+export const STAGE_LABELS = {
+    ingest: "Media Collected",
+    download: "Media Loaded",
+    extract_frames: "Frames Reviewed",
+    ocr: "On-Screen Text Read",
+    transcribe: "Speech Transcribed",
+    whisper: "Speech Transcribed",
+    analyze: "Claims Identified",
+    analysis: "Claims Identified",
+    fact_check: "Sources Verified",
+    factcheck: "Sources Verified",
 };
 
-const STAGE_COLORS = [
-    "#4ab8e8", // Cyan
-    "#3cb878", // Emerald
-    "#e8c84a", // Amber
-    "#8b5cf6", // Purple
-    "#ff8c00", // Orange
-];
+const STAGE_COLOR = "#FF551A";
 
-function fmtMs(ms) {
+export function fmtMs(ms) {
     if (ms >= 60000) return `${(ms / 60000).toFixed(1)}m`;
     if (ms >= 1000) return `${(ms / 1000).toFixed(1)}s`;
     return `${ms}ms`;
 }
 
-function normalizeTimings(jobData) {
+export function normalizeTimings(jobData) {
     const raw =
         jobData?.pipeline_timings ??
         jobData?.timings ??
@@ -123,33 +117,33 @@ export default function ProcessingTimeline({ jobData }) {
             >
                 <span
                     style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
+                        fontFamily: "'Geist Mono', monospace",
                         fontSize: "9.5px",
                         letterSpacing: "0.1em",
                         textTransform: "uppercase",
-                        color: "#8faec4",
+                        color: "rgba(255, 255, 255, 0.48)",
                     }}
                 >
-                    Retrospective Execution Audit
+                    Editorial Verification Log
                 </span>
                 <span
                     style={{
-                        fontFamily: "'IBM Plex Mono', monospace",
+                        fontFamily: "'Geist Mono', monospace",
                         fontSize: "10px",
                         fontWeight: 700,
-                        color: "#4ab8e8",
+                        color: "#FF551A",
                         letterSpacing: "0.04em",
                     }}
                 >
-                    Total Latency: {fmtMs(totalMs)}
+                    Completed in {fmtMs(totalMs)}
                 </span>
             </div>
 
             {/* ── Stacked Gantt rows ── */}
-            <div style={{ display: "flex", flexDirection: "column", gap: 9 }}>
+            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
                 {timings.map(({ stage, duration_ms }, i) => {
                     const pct = Math.max((duration_ms / totalMs) * 100, 2);
-                    const color = STAGE_COLORS[i % STAGE_COLORS.length];
+                    const color = STAGE_COLOR;
                     const label = STAGE_LABELS[stage.toLowerCase()] ?? stage;
 
                     return (
@@ -157,11 +151,11 @@ export default function ProcessingTimeline({ jobData }) {
                             {/* Stage label */}
                             <span
                                 style={{
-                                    fontFamily: "'IBM Plex Mono', monospace",
+                                    fontFamily: "'Geist Mono', monospace",
                                     fontSize: "10px",
                                     fontWeight: 600,
                                     letterSpacing: "0.06em",
-                                    color: "#c4d8e8",
+                                    color: "rgba(255, 255, 255, 0.82)",
                                     textTransform: "uppercase",
                                     width: 140,
                                     flexShrink: 0,
@@ -198,8 +192,7 @@ export default function ProcessingTimeline({ jobData }) {
                                         background: color,
                                         borderRadius: 3,
                                         transformOrigin: "left",
-                                        boxShadow: `0 0 8px ${color}66`,
-                                        transition: "background 0.2s ease, box-shadow 0.2s ease",
+                                        transition: "background 0.2s ease",
                                     }}
                                 />
                             </div>
@@ -208,16 +201,16 @@ export default function ProcessingTimeline({ jobData }) {
                             <div style={{ display: "flex", alignItems: "center", gap: 6, width: 80, justifyContent: "flex-end", flexShrink: 0 }}>
                                 <span
                                     style={{
-                                        fontFamily: "'IBM Plex Mono', monospace",
+                                        fontFamily: "'Geist Mono', monospace",
                                         fontSize: "9.5px",
-                                        color: "#8faec4",
+                                        color: "rgba(255, 255, 255, 0.45)",
                                     }}
                                 >
                                     {Math.round(pct)}%
                                 </span>
                                 <span
                                     style={{
-                                        fontFamily: "'IBM Plex Mono', monospace",
+                                        fontFamily: "'Geist Mono', monospace",
                                         fontSize: "10px",
                                         fontWeight: 700,
                                         color: color,

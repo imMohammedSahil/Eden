@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 390" width="820" height="390" font-family="Segoe UI, Arial, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b"/>
+    </marker>
+    <style>
+      .title { font-size: 16px; font-weight: 700; fill: #0f172a; }
+      .sub { font-size: 13px; font-weight: 700; fill: #334155; }
+      .box { fill: #f8fafc; stroke: #334155; stroke-width: 1.8; rx: 6; }
+      .box-ssh { fill: #eff6ff; stroke: #2563eb; stroke-width: 1.8; rx: 6; }
+      .tunnel { fill: #dbeafe; stroke: #1d4ed8; stroke-width: 1.8; rx: 14; }
+      .label { font-size: 12px; font-weight: 600; fill: #0f172a; text-anchor: middle; dominant-baseline: central; }
+      .small { font-size: 11px; fill: #334155; text-anchor: middle; }
+      .line { stroke: #1e293b; stroke-width: 1.6; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="820" height="390" fill="#ffffff"/>
+  <text x="410" y="28" class="title" text-anchor="middle">Figure 5.12 — SSH Port Forwarding (Tunneling)</text>
+
+  <!-- (a) Connection via TCP -->
+  <text x="50" y="62" class="sub">(a) Connection via TCP (Unencrypted)</text>
+
+  <rect x="60" y="80" width="120" height="44" class="box"/>
+  <text x="120" y="96" class="label">Client</text>
+  <text x="120" y="112" class="label">Application</text>
+
+  <line x1="180" y1="102" x2="232" y2="102" class="line" marker-end="url(#arrow)"/>
+  <text x="206" y="93" class="small">port x</text>
+
+  <rect x="234" y="80" width="90" height="44" class="box"/>
+  <text x="279" y="102" class="label">TCP Entity</text>
+
+  <line x1="324" y1="102" x2="494" y2="102" class="line" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="410" y="92" class="small">Unsecure TCP connection</text>
+
+  <rect x="496" y="80" width="90" height="44" class="box"/>
+  <text x="541" y="102" class="label">TCP Entity</text>
+
+  <line x1="586" y1="102" x2="638" y2="102" class="line" marker-end="url(#arrow)"/>
+  <text x="612" y="93" class="small">port y</text>
+
+  <rect x="640" y="80" width="120" height="44" class="box"/>
+  <text x="700" y="96" class="label">Server</text>
+  <text x="700" y="112" class="label">Application</text>
+
+  <!-- Divider -->
+  <line x1="50" y1="160" x2="770" y2="160" stroke="#e2e8f0" stroke-width="1.5"/>
+
+  <!-- (b) Connection via SSH Tunnel -->
+  <text x="50" y="192" class="sub">(b) Connection via SSH Tunnel (Encrypted)</text>
+
+  <!-- Client stack -->
+  <rect x="60" y="212" width="120" height="44" class="box"/>
+  <text x="120" y="228" class="label">Client</text>
+  <text x="120" y="244" class="label">Application</text>
+
+  <line x1="120" y1="256" x2="120" y2="278" class="line" marker-end="url(#arrow)"/>
+  <text x="142" y="270" class="small">port x</text>
+
+  <rect x="60" y="280" width="120" height="36" class="box-ssh"/>
+  <text x="120" y="298" class="label">SSH Entity</text>
+
+  <line x1="120" y1="316" x2="120" y2="338" class="line" marker-end="url(#arrow)"/>
+  <text x="142" y="330" class="small">port a</text>
+
+  <rect x="60" y="340" width="120" height="36" class="box"/>
+  <text x="120" y="358" class="label">TCP Entity</text>
+
+  <!-- Server stack -->
+  <rect x="640" y="212" width="120" height="44" class="box"/>
+  <text x="700" y="228" class="label">Server</text>
+  <text x="700" y="244" class="label">Application</text>
+
+  <line x1="700" y1="280" x2="700" y2="258" class="line" marker-end="url(#arrow)"/>
+  <text x="722" y="270" class="small">port y</text>
+
+  <rect x="640" y="280" width="120" height="36" class="box-ssh"/>
+  <text x="700" y="298" class="label">SSH Entity</text>
+
+  <line x1="700" y1="340" x2="700" y2="318" class="line" marker-end="url(#arrow)"/>
+  <text x="722" y="330" class="small">port b</text>
+
+  <rect x="640" y="340" width="120" height="36" class="box"/>
+  <text x="700" y="358" class="label">TCP Entity</text>
+
+  <!-- Secure SSH Tunnel & Unsecure TCP -->
+  <rect x="195" y="284" width="430" height="28" class="tunnel"/>
+  <text x="410" y="298" class="label">Secure SSH Tunnel</text>
+  <line x1="180" y1="298" x2="195" y2="298" class="line"/>
+  <line x1="625" y1="298" x2="640" y2="298" class="line"/>
+
+  <line x1="180" y1="358" x2="638" y2="358" class="line" stroke-dasharray="5,4" marker-end="url(#arrow)"/>
+  <text x="410" y="348" class="small">Unsecure TCP connection</text>
+</svg>

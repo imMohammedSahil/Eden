@@ -8,6 +8,17 @@ import { useState, useEffect, useCallback } from 'react';
 import { calcRiskScore } from '../services/riskScoring';
 import { getJobs } from '../services/api';
 
+const getFullMediaUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith('http')) return url;
+    const cleanPath = url.startsWith('/') ? url : `/${url}`;
+    const mediaPath = cleanPath.startsWith('/media/') ? cleanPath : `/media${cleanPath}`;
+    const apiHost = import.meta.env.VITE_API_BASE_URL
+        ? import.meta.env.VITE_API_BASE_URL.replace('/api', '')
+        : 'http://localhost:8000';
+    return `${apiHost}${mediaPath}`;
+};
+
 const STORAGE_KEY = 'eden:operations';
 const MAX_ENTRIES = 50;
 
@@ -71,14 +82,33 @@ export function useOperationHistory() {
                                 const rawScore = j.report?.report_data?.overall_risk_score ?? null;
                                 const { score, level } = calcRiskScore(claims, rawScore);
                                 const label = j.instagram_url
-                                    ? j.instagram_url.replace(/^https?:\/\//, '').slice(0, 40)
+                                    ? j.instagram_url.replace(/^https?:\/\//, '').replace(/\/$/, '')
                                     : (j.original_filename || 'Local Upload');
+                                const firstClaim = claims[0];
+                                const leadClaim =
+                                    firstClaim?.claim_text ||
+                                    firstClaim?.statement ||
+                                    firstClaim?.claim ||
+                                    firstClaim?.text ||
+                                    j.report?.report_data?.summary ||
+                                    null;
+                                const assets = Array.isArray(j.media_assets) ? j.media_assets : [];
+                                const imageAsset = assets.find((a) => a.asset_type === 'IMAGE');
+                                const videoAsset = assets.find((a) => a.asset_type === 'VIDEO');
+                                const frameAsset = assets.find((a) => a.asset_type === 'FRAME_DIRECTORY');
+                                const rawThumb =
+                                    imageAsset?.file_url ||
+                                    frameAsset?.metadata?.frames?.[0]?.thumbnail_url ||
+                                    null;
                                 opsMap.set(String(j.id), {
                                     id: j.id,
                                     url: j.instagram_url || null,
                                     label,
+                                    leadClaim,
                                     riskLevel: level,
                                     riskScore: score,
+                                    thumbnailUrl: getFullMediaUrl(rawThumb),
+                                    videoUrl: getFullMediaUrl(videoAsset?.file_url || null),
                                     timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
                                 });
                             });
