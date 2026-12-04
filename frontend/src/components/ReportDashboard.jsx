@@ -1535,8 +1535,22 @@ function EditorialSectionBand({
               justifyContent: 'space-between',
               gap: 24,
               minWidth: 0,
+              position: 'relative',
             }}
           >
+            {/* Subtle ambient glow for glassmorphism refraction */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: '-10% -6%',
+                background: isDark
+                  ? 'radial-gradient(circle at 70% 55%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 65%)'
+                  : 'radial-gradient(circle at 70% 55%, rgba(214, 202, 178, 0.50) 0%, rgba(245, 243, 238, 0) 68%)',
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            />
             <p
               style={{
                 margin: 0,
@@ -1591,7 +1605,7 @@ function EditorialSectionBand({
             )}
 
             {(specs.length > 0 || bottomSpec || anchorRows.length > 0) && (
-              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 18 }}>
+              <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 18, position: 'relative', zIndex: 1 }}>
                 {specs.length > 0 && (
                   <div
                     style={{
@@ -1607,15 +1621,17 @@ function EditorialSectionBand({
                         style={{
                           padding: '15px 18px',
                           borderRadius: 16,
-                          background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.58)',
-                          backdropFilter: 'blur(14px) saturate(160%)',
-                          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+                          background: isDark
+                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%)'
+                            : 'linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.44) 100%)',
+                          backdropFilter: 'blur(20px) saturate(180%)',
+                          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
                           border: isDark
-                            ? '1px solid rgba(255, 255, 255, 0.12)'
-                            : '1px solid rgba(255, 255, 255, 0.75)',
+                            ? '1px solid rgba(255, 255, 255, 0.14)'
+                            : '1px solid rgba(255, 255, 255, 0.88)',
                           boxShadow: isDark
-                            ? '0 4px 16px rgba(0, 0, 0, 0.35)'
-                            : '0 4px 16px rgba(17, 17, 17, 0.05)',
+                            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 8px 24px -4px rgba(0, 0, 0, 0.45)'
+                            : 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -4px rgba(17, 17, 17, 0.07)',
                         }}
                       >
                         <div
@@ -1698,15 +1714,17 @@ function EditorialSectionBand({
                           gap: 14,
                           padding: '14px 18px',
                           borderRadius: 16,
-                          background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(255, 255, 255, 0.62)',
-                          backdropFilter: 'blur(14px) saturate(160%)',
-                          WebkitBackdropFilter: 'blur(14px) saturate(160%)',
+                          background: isDark
+                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%)'
+                            : 'linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.48) 100%)',
+                          backdropFilter: 'blur(20px) saturate(180%)',
+                          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
                           border: isDark
-                            ? '1px solid rgba(255, 255, 255, 0.12)'
-                            : '1px solid rgba(255, 255, 255, 0.78)',
+                            ? '1px solid rgba(255, 255, 255, 0.14)'
+                            : '1px solid rgba(255, 255, 255, 0.90)',
                           boxShadow: isDark
-                            ? '0 4px 16px rgba(0, 0, 0, 0.4)'
-                            : '0 4px 16px rgba(17, 17, 17, 0.06)',
+                            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 8px 24px -4px rgba(0, 0, 0, 0.48)'
+                            : 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -4px rgba(17, 17, 17, 0.07)',
                           color: textColor,
                         }}
                       >
