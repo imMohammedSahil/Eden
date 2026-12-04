@@ -1457,40 +1457,10 @@ function normalizeDossierVerdict(raw = '') {
   return 'unverified';
 }
 
-function InlineClaimDossier({ claims = [], claimIndex = 0, onSelectIndex, onBack, isDark = false, isMobile = false }) {
-  const [copiedClaim, setCopiedClaim] = useState(false);
+function InlineClaimDossier({ claims = [], onBack, isDark = false, isMobile = false }) {
+  const [copiedId, setCopiedId] = useState(null);
 
-  const safeIdx = Math.max(0, Math.min(claimIndex, Math.max(claims.length - 1, 0)));
-  const claim = claims[safeIdx];
-  if (!claim) return null;
-
-  const rawVerdict = claim.classification_label ?? claim.verdict ?? claim.label ?? '';
-  const verdictKey = normalizeDossierVerdict(rawVerdict);
-  const cfg = DOSSIER_VERDICT_META[verdictKey] || DOSSIER_VERDICT_META.unverified;
-
-  const rawConf =
-    typeof claim.confidence_score === 'number'
-      ? claim.confidence_score
-      : typeof claim.confidence === 'number'
-      ? claim.confidence
-      : parseFloat(claim.confidence_score || claim.confidence) || 0.85;
-  const confPct = Math.round(rawConf <= 1 ? rawConf * 100 : rawConf);
-  const tierLabel =
-    confPct >= 80 ? 'HIGH CERTAINTY' : confPct >= 50 ? 'MODERATE CONFIDENCE' : 'LOW / TENTATIVE';
-
-  const claimText = claim.claim_text ?? claim.text ?? claim.claim ?? claim.content ?? '';
-  const rationale =
-    claim.contextual_reasoning ?? claim.reasoning ?? claim.rationale ?? claim.explanation ?? null;
-  const sourceOrigin = (claim.detection_source ?? claim.source ?? 'OCR').toString().toUpperCase();
-  const searchQuery = claim.search_query ?? null;
-  const sources = Array.isArray(claim.related_sources)
-    ? claim.related_sources
-    : Array.isArray(claim.sources)
-    ? claim.sources
-    : [];
-
-  const claimRefId = `#CLM-${String(safeIdx + 1).padStart(2, '0')}`;
-  const wordCount = claimText.split(/\s+/).filter(Boolean).length;
+  if (!claims || claims.length === 0) return null;
 
   const textColor = isDark ? '#FFFFFF' : '#111111';
   const mutedColor = isDark ? 'rgba(255, 255, 255, 0.68)' : 'rgba(17, 17, 17, 0.68)';
@@ -1498,18 +1468,11 @@ function InlineClaimDossier({ claims = [], claimIndex = 0, onSelectIndex, onBack
   const cardBg = isDark ? '#0D0D0D' : '#FFFFFF';
   const cardBorder = isDark ? '1px solid #1E1E1E' : '1px solid rgba(17, 17, 17, 0.10)';
   const cardShadow = isDark
-    ? '0 20px 44px -12px rgba(0, 0, 0, 0.65)'
-    : '0 20px 44px -12px rgba(17, 17, 17, 0.08)';
-
-  const handleCopy = () => {
-    navigator.clipboard?.writeText(claimText);
-    setCopiedClaim(true);
-    setTimeout(() => setCopiedClaim(false), 1800);
-  };
+    ? '0 24px 60px rgba(0, 0, 0, 0.5)'
+    : '0 20px 50px rgba(17, 17, 17, 0.08)';
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: isMobile ? 20 : 26 }}>
-      {/* Dossier Header Bar */}
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, width: '100%' }}>
       <div
         style={{
           display: 'flex',
@@ -1523,7 +1486,7 @@ function InlineClaimDossier({ claims = [], claimIndex = 0, onSelectIndex, onBack
           <span
             style={{
               fontFamily: "'Geist Mono', monospace",
-              fontSize: '10.5px',
+              fontSize: '11px',
               fontWeight: 700,
               letterSpacing: '0.14em',
               textTransform: 'uppercase',
@@ -1531,20 +1494,6 @@ function InlineClaimDossier({ claims = [], claimIndex = 0, onSelectIndex, onBack
             }}
           >
             CLAIM VERIFICATION DOSSIER
-          </span>
-          <span
-            style={{
-              fontFamily: "'Geist Mono', monospace",
-              fontSize: '10.5px',
-              fontWeight: 700,
-              letterSpacing: '0.08em',
-              padding: '4px 10px',
-              borderRadius: 999,
-              background: isDark ? '#181818' : 'rgba(17, 17, 17, 0.07)',
-              color: textColor,
-            }}
-          >
-            {claimRefId}
           </span>
           <span
             style={{
@@ -1559,324 +1508,80 @@ function InlineClaimDossier({ claims = [], claimIndex = 0, onSelectIndex, onBack
               color: '#FFFFFF',
             }}
           >
-            DOSSIER
+            {claims.length} {claims.length === 1 ? 'CLAIM' : 'CLAIMS'}
           </span>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          {claims.length > 1 && (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
-              <button
-                type="button"
-                disabled={safeIdx === 0}
-                onClick={() => onSelectIndex(Math.max(0, safeIdx - 1))}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: '50%',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: cardBg,
-                  border: cardBorder,
-                  color: safeIdx === 0 ? labelColor : textColor,
-                  cursor: safeIdx === 0 ? 'not-allowed' : 'pointer',
-                  opacity: safeIdx === 0 ? 0.45 : 1,
-                }}
-                aria-label="Previous claim"
-              >
-                <ChevronLeft size={15} />
-              </button>
-              <span
-                style={{
-                  fontFamily: "'Geist Mono', monospace",
-                  fontSize: '11px',
-                  fontWeight: 600,
-                  color: mutedColor,
-                  minWidth: 44,
-                  textAlign: 'center',
-                }}
-              >
-                {String(safeIdx + 1).padStart(2, '0')} / {String(claims.length).padStart(2, '0')}
-              </span>
-              <button
-                type="button"
-                disabled={safeIdx >= claims.length - 1}
-                onClick={() => onSelectIndex(Math.min(claims.length - 1, safeIdx + 1))}
-                style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: '50%',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  background: cardBg,
-                  border: cardBorder,
-                  color: safeIdx >= claims.length - 1 ? labelColor : textColor,
-                  cursor: safeIdx >= claims.length - 1 ? 'not-allowed' : 'pointer',
-                  opacity: safeIdx >= claims.length - 1 ? 0.45 : 1,
-                }}
-                aria-label="Next claim"
-              >
-                <ChevronRight size={15} />
-              </button>
-            </div>
-          )}
-
-          <button
-            type="button"
-            onClick={onBack}
-            className="group transition-transform duration-150 hover:scale-[1.03] active:scale-[0.97]"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 8,
-              padding: '6px 14px 6px 8px',
-              borderRadius: 999,
-              background: isDark ? '#FFFFFF' : '#111111',
-              border: 'none',
-              color: isDark ? '#111111' : '#FFFFFF',
-              fontFamily: "'Inter', sans-serif",
-              fontSize: '12.5px',
-              fontWeight: 600,
-              cursor: 'pointer',
-            }}
-          >
-            <span
-              className="transition-transform duration-150 group-hover:-translate-x-0.5"
-              style={{
-                width: 24,
-                height: 24,
-                borderRadius: '50%',
-                background: '#FF551A',
-                color: '#111111',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <ArrowLeft size={13} strokeWidth={2.5} />
-            </span>
-            <span>Back to Risk Score</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '8px 14px',
+            borderRadius: 999,
+            background: '#111111',
+            color: '#FFFFFF',
+            border: '1px solid rgba(255,255,255,0.12)',
+            fontFamily: "'Inter', sans-serif",
+            fontSize: '12.5px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <ChevronLeft size={14} style={{ color: '#FF551A' }} />
+          <span>Back to Risk Score</span>
+        </button>
       </div>
 
-      {/* Main 2-Column Editorial Dossier Grid */}
       <div
         style={{
-          display: 'grid',
-          gridTemplateColumns: isMobile ? '1fr' : '1.04fr 0.96fr',
-          gap: isMobile ? 18 : 28,
-          alignItems: 'start',
+          display: 'flex',
+          flexDirection: 'row',
+          gap: 20,
+          overflowX: 'auto',
+          paddingBottom: 14,
+          scrollSnapType: 'x mandatory',
+          WebkitOverflowScrolling: 'touch',
         }}
       >
-        {/* Left Column: Verdict + Claim Statement + Confidence */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {/* Verdict Banner Card */}
-          <div
-            style={{
-              background: cardBg,
-              border: cardBorder,
-              borderRadius: 20,
-              padding: '22px 24px',
-              boxShadow: cardShadow,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 16,
-            }}
-          >
+        {claims.map((claim, idx) => {
+          const rawVerdict = claim.classification_label ?? claim.verdict ?? claim.label ?? '';
+          const verdictKey = normalizeDossierVerdict(rawVerdict);
+          const cfg = DOSSIER_VERDICT_META[verdictKey] || DOSSIER_VERDICT_META.unverified;
+
+          const rawConf =
+            typeof claim.confidence_score === 'number'
+              ? claim.confidence_score
+              : typeof claim.confidence === 'number'
+              ? claim.confidence
+              : parseFloat(claim.confidence_score || claim.confidence) || 0.85;
+          const confPct = Math.round(rawConf <= 1 ? rawConf * 100 : rawConf);
+          const tierLabel =
+            confPct >= 80 ? 'HIGH CERTAINTY' : confPct >= 50 ? 'MODERATE CONFIDENCE' : 'LOW / TENTATIVE';
+
+          const claimText = claim.claim_text ?? claim.text ?? claim.claim ?? claim.content ?? '';
+          const rationale =
+            claim.contextual_reasoning ?? claim.reasoning ?? claim.rationale ?? claim.explanation ?? null;
+          const sourceOrigin = (claim.detection_source ?? claim.source ?? 'OCR').toString().toUpperCase();
+          const sources = Array.isArray(claim.related_sources)
+            ? claim.related_sources
+            : Array.isArray(claim.sources)
+            ? claim.sources
+            : [];
+
+          const claimRefId = '#CLM-' + String(idx + 1).padStart(2, '0');
+          const wordCount = claimText.split(/\s+/).filter(Boolean).length;
+          const isCopied = copiedId === idx;
+
+          return (
             <div
+              key={claim.id ?? idx}
               style={{
-                display: 'flex',
-                alignItems: 'flex-start',
-                justifyContent: 'space-between',
-                flexWrap: 'wrap',
-                gap: 12,
-              }}
-            >
-              <div>
-                <div
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    padding: '6px 14px',
-                    borderRadius: 999,
-                    background: cfg.color,
-                    color: '#111111',
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '12px',
-                    fontWeight: 800,
-                    letterSpacing: '0.1em',
-                    textTransform: 'uppercase',
-                  }}
-                >
-                  {cfg.label}
-                </div>
-                <div
-                  style={{
-                    fontFamily: "'Inter', sans-serif",
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    color: textColor,
-                    marginTop: 10,
-                  }}
-                >
-                  {cfg.sublabel}
-                </div>
-              </div>
-
-              <span
-                style={{
-                  fontFamily: "'Geist Mono', monospace",
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.1em',
-                  padding: '5px 11px',
-                  borderRadius: 999,
-                  background: isDark ? '#181818' : 'rgba(17, 17, 17, 0.06)',
-                  color: mutedColor,
-                }}
-              >
-                ORIGIN: {sourceOrigin}
-              </span>
-            </div>
-
-            {/* Confidence Bar */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-                <span
-                  style={{
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '10px',
-                    letterSpacing: '0.12em',
-                    textTransform: 'uppercase',
-                    color: labelColor,
-                  }}
-                >
-                  VERIFICATION CONFIDENCE · {tierLabel}
-                </span>
-                <span
-                  style={{
-                    fontFamily: "'Unbounded', sans-serif",
-                    fontSize: '16px',
-                    fontWeight: 600,
-                    color: cfg.color,
-                  }}
-                >
-                  {confPct}%
-                </span>
-              </div>
-              <div
-                style={{
-                  height: 7,
-                  borderRadius: 999,
-                  background: isDark ? '#1A1A1A' : 'rgba(17, 17, 17, 0.08)',
-                  overflow: 'hidden',
-                }}
-              >
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  animate={{ scaleX: confPct / 100 }}
-                  transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                  style={{
-                    height: '100%',
-                    borderRadius: 999,
-                    background: cfg.color,
-                    transformOrigin: 'left',
-                  }}
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Extracted Claim Statement Card */}
-          <div
-            style={{
-              background: cardBg,
-              border: cardBorder,
-              borderRadius: 20,
-              padding: '22px 24px',
-              boxShadow: cardShadow,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 14,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-              <span
-                style={{
-                  fontFamily: "'Geist Mono', monospace",
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: labelColor,
-                }}
-              >
-                EXTRACTED CLAIM STATEMENT
-              </span>
-              <button
-                type="button"
-                onClick={handleCopy}
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 5,
-                  padding: '4px 10px',
-                  borderRadius: 999,
-                  border: 'none',
-                  background: isDark ? '#181818' : 'rgba(17, 17, 17, 0.06)',
-                  color: copiedClaim ? '#22C55E' : textColor,
-                  fontFamily: "'Geist Mono', monospace",
-                  fontSize: '10px',
-                  fontWeight: 700,
-                  letterSpacing: '0.08em',
-                  cursor: 'pointer',
-                }}
-              >
-                {copiedClaim ? <Check size={11} /> : <Copy size={11} />}
-                <span>{copiedClaim ? 'COPIED' : 'COPY'}</span>
-              </button>
-            </div>
-
-            <blockquote
-              style={{
-                margin: 0,
-                fontFamily: "'Inter', sans-serif",
-                fontSize: '17px',
-                lineHeight: 1.55,
-                fontWeight: 600,
-                color: textColor,
-              }}
-            >
-              &ldquo;{claimText}&rdquo;
-            </blockquote>
-
-            <div
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                alignItems: 'center',
-                gap: 10,
-                fontFamily: "'Geist Mono', monospace",
-                fontSize: '10.5px',
-                letterSpacing: '0.1em',
-                color: labelColor,
-              }}
-            >
-              <span>WORDS: {wordCount}</span>
-              <span>•</span>
-              <span>MODALITY: MULTI-MODAL EXTRACTION</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Column: Semantic Rationale + Citations */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {rationale && (
-            <div
-              style={{
+                flex: '0 0 auto',
+                width: isMobile ? '88%' : 'min(520px, 78vw)',
+                scrollSnapAlign: 'start',
                 background: cardBg,
                 border: cardBorder,
                 borderRadius: 20,
@@ -1884,139 +1589,223 @@ function InlineClaimDossier({ claims = [], claimIndex = 0, onSelectIndex, onBack
                 boxShadow: cardShadow,
                 display: 'flex',
                 flexDirection: 'column',
-                gap: 10,
+                gap: 16,
               }}
             >
-              <span
-                style={{
-                  fontFamily: "'Geist Mono', monospace",
-                  fontSize: '10.5px',
-                  fontWeight: 700,
-                  letterSpacing: '0.12em',
-                  textTransform: 'uppercase',
-                  color: '#FF551A',
-                }}
-              >
-                SEMANTIC ANALYSIS & VERIFICATION RATIONALE
-              </span>
-              <p
-                style={{
-                  margin: 0,
-                  fontFamily: "'Inter', sans-serif",
-                  fontSize: '14.5px',
-                  lineHeight: 1.65,
-                  color: isDark ? 'rgba(255, 255, 255, 0.86)' : '#262626',
-                  whiteSpace: 'pre-line',
-                }}
-              >
-                {rationale}
-              </p>
-              {searchQuery && (
-                <div
-                  style={{
-                    marginTop: 4,
-                    padding: '8px 12px',
-                    borderRadius: 10,
-                    background: isDark ? '#141414' : 'rgba(17, 17, 17, 0.04)',
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '11px',
-                    color: mutedColor,
-                  }}
-                >
-                  QUERY: &ldquo;{searchQuery}&rdquo;
-                </div>
-              )}
-            </div>
-          )}
-
-          <div
-            style={{
-              background: cardBg,
-              border: cardBorder,
-              borderRadius: 20,
-              padding: '22px 24px',
-              boxShadow: cardShadow,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 12,
-            }}
-          >
-            <span
-              style={{
-                fontFamily: "'Geist Mono', monospace",
-                fontSize: '10.5px',
-                fontWeight: 700,
-                letterSpacing: '0.12em',
-                textTransform: 'uppercase',
-                color: labelColor,
-              }}
-            >
-              SUPPORTING EVIDENCE & CITATIONS ({sources.length})
-            </span>
-
-            {sources.length === 0 ? (
               <div
                 style={{
-                  fontFamily: "'Inter', sans-serif",
-                  fontSize: '13.5px',
-                  lineHeight: 1.55,
-                  color: mutedColor,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
                 }}
               >
-                No external corroborating sources were returned for this statement.
-              </div>
-            ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                {sources.map((src, idx) => (
-                  <a
-                    key={idx}
-                    href={src.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="group transition-transform duration-150 hover:-translate-y-0.5"
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span
                     style={{
-                      display: 'flex',
-                      alignItems: 'flex-start',
-                      justifyContent: 'space-between',
-                      gap: 12,
-                      padding: '12px 14px',
-                      borderRadius: 12,
-                      background: isDark ? '#141414' : '#F5F3EE',
-                      textDecoration: 'none',
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '12px',
+                      fontWeight: 700,
                       color: textColor,
                     }}
                   >
-                    <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
-                      <div
+                    {claimRefId}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: cfg.color,
+                    }}
+                  >
+                    {cfg.label}
+                  </span>
+                </div>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.1em',
+                    color: labelColor,
+                  }}
+                >
+                  ORIGIN: {sourceOrigin} · {confPct}% ({tierLabel})
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: labelColor,
+                    }}
+                  >
+                    EXTRACTED CLAIM STATEMENT
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!claimText) return;
+                      navigator.clipboard?.writeText(claimText);
+                      setCopiedId(idx);
+                      setTimeout(() => setCopiedId(null), 1600);
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      background: isDark ? '#141414' : '#F5F3EE',
+                      border: cardBorder,
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.08em',
+                      color: isCopied ? '#22C55E' : mutedColor,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{isCopied ? 'COPIED' : 'COPY'}</span>
+                  </button>
+                </div>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    lineHeight: 1.45,
+                    color: textColor,
+                    paddingLeft: 14,
+                    borderLeft: `3px solid ${cfg.color}`,
+                  }}
+                >
+                  &ldquo;{claimText}&rdquo;
+                </p>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    letterSpacing: '0.08em',
+                    color: labelColor,
+                  }}
+                >
+                  <span>WORDS: {wordCount}</span>
+                  <span>•</span>
+                  <span>MODALITY: MULTI-MODAL EXTRACTION</span>
+                </div>
+              </div>
+
+              {rationale && (
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: '13.5px',
+                    lineHeight: 1.55,
+                    color: isDark ? 'rgba(255, 255, 255, 0.82)' : '#262626',
+                  }}
+                >
+                  {rationale}
+                </p>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' }}>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: labelColor,
+                  }}
+                >
+                  NEWS ARTICLES &amp; CITATIONS ({sources.length})
+                </span>
+
+                {sources.length === 0 ? (
+                  <div
+                    style={{
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: '13px',
+                      color: mutedColor,
+                    }}
+                  >
+                    No external corroborating sources were returned for this statement.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {sources.map((src, sIdx) => (
+                      <a
+                        key={sIdx}
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group transition-transform duration-150 hover:-translate-y-0.5"
                         style={{
-                          fontFamily: "'Inter', sans-serif",
-                          fontSize: '13.5px',
-                          fontWeight: 600,
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          gap: 10,
+                          padding: '10px 12px',
+                          borderRadius: 12,
+                          background: isDark ? '#141414' : '#F5F3EE',
+                          textDecoration: 'none',
                           color: textColor,
                         }}
                       >
-                        {src.title || src.url}
-                      </div>
-                      {src.snippet && (
-                        <div
-                          style={{
-                            fontFamily: "'Inter', sans-serif",
-                            fontSize: '12.5px',
-                            lineHeight: 1.45,
-                            color: mutedColor,
-                          }}
-                        >
-                          {src.snippet}
+                        <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                          <div
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: '13px',
+                              fontWeight: 600,
+                              color: textColor,
+                            }}
+                          >
+                            {src.title || src.url}
+                          </div>
+                          {src.snippet && (
+                            <div
+                              style={{
+                                fontFamily: "'Inter', sans-serif",
+                                fontSize: '12px',
+                                lineHeight: 1.4,
+                                color: mutedColor,
+                              }}
+                            >
+                              {src.snippet}
+                            </div>
+                          )}
                         </div>
-                      )}
-                    </div>
-                    <ArrowUpRight size={15} style={{ color: '#FF551A', flexShrink: 0, marginTop: 2 }} />
-                  </a>
-                ))}
+                        <ArrowUpRight size={14} style={{ color: '#FF551A', flexShrink: 0, marginTop: 2 }} />
+                      </a>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );
