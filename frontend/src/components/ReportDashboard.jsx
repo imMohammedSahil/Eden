@@ -880,70 +880,16 @@ function IntelligenceSummary({ jobData, claims }) {
 
 /* ─── 4. Claims Breakdown Strip (Full Width) ──────────────────── */
 
-function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollProgress = null, onMaxScrollChange = null }) {
-  const viewportRef = useRef(null);
-  const trackRef = useRef(null);
-  const [maxScrollX, setMaxScrollX] = useState(0);
-
-  useEffect(() => {
-    const measure = () => {
-      const vp = viewportRef.current;
-      const tr = trackRef.current;
-      if (!vp || !tr) return;
-      const delta = Math.max(0, Math.ceil(tr.scrollWidth - vp.clientWidth));
-      setMaxScrollX((prev) => (prev === delta ? prev : delta));
-      onMaxScrollChange?.(delta);
-    };
-    measure();
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
-    if (ro && viewportRef.current) ro.observe(viewportRef.current);
-    if (ro && trackRef.current) ro.observe(trackRef.current);
-    window.addEventListener('resize', measure);
-    return () => {
-      ro?.disconnect();
-      window.removeEventListener('resize', measure);
-    };
-  }, [claims.length, isMobile, isTablet, onMaxScrollChange]);
-
-  const fallbackProgress = useSpring(0);
-  const trackX = useTransform(scrollProgress || fallbackProgress, [0, 1], [0, -maxScrollX]);
-
-  return (
-    <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
-      <CellHeader
-        label={`Claims (${claims.length})`}
-        icon={BarChart2}
-        accentColor="#FF551A"
-        rightContent={
-          <span
-            style={{
-              fontFamily: "'Geist Mono', monospace",
-              fontSize: '10px',
-              color: 'rgba(255,255,255,0.42)',
-            }}
-          >
-            Select a claim to inspect evidence
-          </span>
-        }
-      />
-
-      <div
-        ref={viewportRef}
-        style={{
-          overflow: 'hidden',
-          padding: '18px 20px',
-        }}
-      >
-        <motion.div
-          ref={trackRef}
-          style={{
-            display: 'flex',
-            gap: 12,
-            width: claims.length <= 1 ? '100%' : 'max-content',
-            x: maxScrollX > 0 ? trackX : 0,
-          }}
-        >
-        {claims.length === 0 && (
+function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
+  if (claims.length === 0) {
+    return (
+      <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
+        <CellHeader
+          label="Claims (0)"
+          icon={BarChart2}
+          accentColor="#FF551A"
+        />
+        <div style={{ padding: '20px 22px' }}>
           <span
             style={{
               fontFamily: "'Inter', sans-serif",
@@ -953,39 +899,34 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
           >
             No claims extracted from this source.
           </span>
-        )}
+        </div>
+      </Cell>
+    );
+  }
 
-        {claims.map((claim, i) => {
-          const cfg = getVerdict(claim);
-          const Icon = cfg.icon;
-          const isSelected = claim.id === selectedId || i === selectedId;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%' }}>
+      {claims.map((claim, i) => {
+        const cfg = getVerdict(claim);
+        const Icon = cfg.icon;
+        const isSelected = claim.id === selectedId || i === selectedId;
 
-          return (
-            <motion.button
-              key={claim.id ?? i}
-              onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
-              whileHover={{ y: -2 }}
-              whileTap={{ scale: 0.99 }}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 14,
-                padding: '16px 18px',
-                borderRadius: 16,
-                border: isSelected
-                  ? `1px solid ${cfg.color}`
-                  : '1px solid rgba(255, 255, 255, 0.09)',
-                background: isSelected ? 'rgba(255, 255, 255, 0.06)' : '#121212',
-                cursor: 'pointer',
-                flex: claims.length <= 1 ? '1 1 100%' : '0 0 auto',
-                width: claims.length <= 1 ? '100%' : isMobile ? '280px' : '320px',
-                minWidth: isMobile ? '240px' : '280px',
-                textAlign: 'left',
-                transition: 'border-color 0.2s ease, background 0.2s ease',
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+        return (
+          <Cell
+            key={claim.id ?? i}
+            colSpan={4}
+            isMobile={isMobile}
+            isTablet={isTablet}
+            style={{
+              border: isSelected ? `1px solid ${cfg.color}` : undefined,
+              background: isSelected ? 'rgba(255, 255, 255, 0.05)' : undefined,
+            }}
+          >
+            <CellHeader
+              label={`Claim #${String(i + 1).padStart(2, '0')} of ${claims.length}`}
+              icon={BarChart2}
+              accentColor={cfg.color}
+              rightContent={
                 <span
                   style={{
                     display: 'inline-flex',
@@ -1006,28 +947,34 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                   <Icon size={10} strokeWidth={2.4} />
                   {cfg.label}
                 </span>
-                <span
-                  style={{
-                    fontFamily: "'Geist Mono', monospace",
-                    fontSize: '10px',
-                    color: 'rgba(255,255,255,0.35)',
-                  }}
-                >
-                  #{String(i + 1).padStart(2, '0')}
-                </span>
-              </div>
+              }
+            />
 
+            <motion.button
+              type="button"
+              onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
+              whileHover={{ x: 2 }}
+              whileTap={{ scale: 0.995 }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 16,
+                width: '100%',
+                padding: '20px 22px',
+                background: 'transparent',
+                border: 'none',
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
               <span
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: '13.5px',
+                  fontSize: '14.5px',
                   fontWeight: 500,
-                  lineHeight: 1.5,
+                  lineHeight: 1.55,
                   color: '#FFFFFF',
-                  display: '-webkit-box',
-                  WebkitLineClamp: 3,
-                  WebkitBoxOrient: 'vertical',
-                  overflow: 'hidden',
                 }}
               >
                 {claim.claim_text ?? claim.text ?? claim.claim ?? `Claim ${i + 1}`}
@@ -1041,21 +988,20 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet, scrollP
                   fontFamily: "'Inter', sans-serif",
                   fontSize: '12px',
                   fontWeight: 500,
-                  color: isSelected ? cfg.color : 'rgba(255,255,255,0.65)',
-                  borderBottom: `1px solid ${isSelected ? cfg.color : 'rgba(255,255,255,0.2)'}`,
+                  color: isSelected ? cfg.color : 'rgba(255,255,255,0.68)',
+                  borderBottom: `1px solid ${isSelected ? cfg.color : 'rgba(255,255,255,0.22)'}`,
                   paddingBottom: 2,
                   width: 'fit-content',
                 }}
               >
-                <span>Inspect evidence</span>
+                <span>{isSelected ? 'Hide evidence' : 'Inspect evidence'}</span>
                 <ArrowRight size={12} />
               </div>
             </motion.button>
-          );
-        })}
-        </motion.div>
-      </div>
-    </Cell>
+          </Cell>
+        );
+      })}
+    </div>
   );
 }
 
@@ -3084,7 +3030,6 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
               'Individual factual statements extracted from the post. Select any card to open its full evidence trail, sources, and reasoning.',
             ctaLabel: null,
             onCta: null,
-            stickyRunway: claimsRunway,
             specs: [
               { label: 'EXTRACTED', value: `${claims.length} ${claims.length === 1 ? 'statement' : 'statements'}` },
               { label: 'INTERACTIVE', value: 'Click any claim for sources' },
@@ -3093,15 +3038,13 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
               label: 'VERIFICATION STANDARD',
               value: 'Each claim is evaluated independently rather than judging the entire post by a single line.',
             },
-            card: ({ scrollProgress }) => (
+            card: (
               <ClaimsStrip
                 claims={claims}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
                 isMobile={isMobile}
                 isTablet={isTablet}
-                scrollProgress={scrollProgress}
-                onMaxScrollChange={setClaimsRunway}
               />
             ),
           },
