@@ -1538,19 +1538,42 @@ function EditorialSectionBand({
               position: 'relative',
             }}
           >
-            {/* Subtle ambient glow for glassmorphism refraction */}
+            {/* Soft blurred orbs behind glass cards for real frosted-glass refraction */}
             <div
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                inset: '-10% -6%',
-                background: isDark
-                  ? 'radial-gradient(circle at 70% 55%, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0) 65%)'
-                  : 'radial-gradient(circle at 70% 55%, rgba(214, 202, 178, 0.50) 0%, rgba(245, 243, 238, 0) 68%)',
+                inset: '-4% -2%',
                 pointerEvents: 'none',
                 zIndex: 0,
+                overflow: 'hidden',
               }}
-            />
+            >
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '28%',
+                  left: '8%',
+                  width: 220,
+                  height: 220,
+                  borderRadius: '50%',
+                  background: isDark ? 'rgba(255, 85, 26, 0.16)' : 'rgba(255, 85, 26, 0.14)',
+                  filter: 'blur(48px)',
+                }}
+              />
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '6%',
+                  right: '10%',
+                  width: 260,
+                  height: 220,
+                  borderRadius: '50%',
+                  background: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(196, 182, 154, 0.55)',
+                  filter: 'blur(48px)',
+                }}
+              />
+            </div>
             <p
               style={{
                 margin: 0,
@@ -1622,16 +1645,16 @@ function EditorialSectionBand({
                           padding: '15px 18px',
                           borderRadius: 16,
                           background: isDark
-                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%)'
-                            : 'linear-gradient(135deg, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.44) 100%)',
-                          backdropFilter: 'blur(20px) saturate(180%)',
-                          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
+                            : 'linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.26) 100%)',
+                          backdropFilter: 'blur(22px) saturate(190%)',
+                          WebkitBackdropFilter: 'blur(22px) saturate(190%)',
                           border: isDark
                             ? '1px solid rgba(255, 255, 255, 0.14)'
-                            : '1px solid rgba(255, 255, 255, 0.88)',
+                            : '1px solid rgba(255, 255, 255, 0.78)',
                           boxShadow: isDark
-                            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 8px 24px -4px rgba(0, 0, 0, 0.45)'
-                            : 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -4px rgba(17, 17, 17, 0.07)',
+                            ? 'inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 10px 28px -6px rgba(0, 0, 0, 0.5)'
+                            : 'inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(17, 17, 17, 0.03), 0 10px 28px -6px rgba(17, 17, 17, 0.09)',
                         }}
                       >
                         <div
@@ -1715,16 +1738,16 @@ function EditorialSectionBand({
                           padding: '14px 18px',
                           borderRadius: 16,
                           background: isDark
-                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.03) 100%)'
-                            : 'linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.48) 100%)',
-                          backdropFilter: 'blur(20px) saturate(180%)',
-                          WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                            ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
+                            : 'linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.28) 100%)',
+                          backdropFilter: 'blur(22px) saturate(190%)',
+                          WebkitBackdropFilter: 'blur(22px) saturate(190%)',
                           border: isDark
                             ? '1px solid rgba(255, 255, 255, 0.14)'
-                            : '1px solid rgba(255, 255, 255, 0.90)',
+                            : '1px solid rgba(255, 255, 255, 0.80)',
                           boxShadow: isDark
-                            ? 'inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 8px 24px -4px rgba(0, 0, 0, 0.48)'
-                            : 'inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px -4px rgba(17, 17, 17, 0.07)',
+                            ? 'inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 10px 28px -6px rgba(0, 0, 0, 0.52)'
+                            : 'inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(17, 17, 17, 0.03), 0 10px 28px -6px rgba(17, 17, 17, 0.09)',
                           color: textColor,
                         }}
                       >
