@@ -905,28 +905,61 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16, width: '100%' }}>
-      {claims.map((claim, i) => {
-        const cfg = getVerdict(claim);
-        const Icon = cfg.icon;
-        const isSelected = claim.id === selectedId || i === selectedId;
+    <div
+      className="no-scrollbar"
+      style={{
+        width: '100%',
+        minWidth: 0,
+        overflowX: 'auto',
+        paddingTop: 6,
+        paddingBottom: 14,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'nowrap',
+          gap: 18,
+          width: claims.length === 1 ? '100%' : 'max-content',
+        }}
+      >
+        {claims.map((claim, i) => {
+          const cfg = getVerdict(claim);
+          const Icon = cfg.icon;
+          const isSelected = claim.id === selectedId || i === selectedId;
 
-        return (
-          <Cell
-            key={claim.id ?? i}
-            colSpan={4}
-            isMobile={isMobile}
-            isTablet={isTablet}
-            style={{
-              border: isSelected ? `1px solid ${cfg.color}` : undefined,
-              background: isSelected ? 'rgba(255, 255, 255, 0.05)' : undefined,
-            }}
-          >
-            <CellHeader
-              label={`Claim #${String(i + 1).padStart(2, '0')} of ${claims.length}`}
-              icon={BarChart2}
-              accentColor={cfg.color}
-              rightContent={
+          return (
+            <motion.button
+              key={claim.id ?? i}
+              type="button"
+              onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
+              whileHover={{ y: -6, scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 20,
+                padding: '22px 22px 20px',
+                borderRadius: 18,
+                border: isSelected
+                  ? `1px solid ${cfg.color}`
+                  : '1px solid rgba(255, 255, 255, 0.08)',
+                background: isSelected
+                  ? 'linear-gradient(180deg, #22201E 0%, #161514 100%)'
+                  : 'linear-gradient(180deg, #1A1A1A 0%, #131313 100%)',
+                boxShadow: isSelected
+                  ? '0 22px 48px rgba(0, 0, 0, 0.55)'
+                  : '0 10px 30px rgba(0, 0, 0, 0.3)',
+                cursor: 'pointer',
+                flex: claims.length === 1 ? '1 1 100%' : '0 0 auto',
+                width: claims.length === 1 ? '100%' : isMobile ? 265 : 295,
+                minHeight: 235,
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
                 <span
                   style={{
                     display: 'inline-flex',
@@ -947,34 +980,25 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                   <Icon size={10} strokeWidth={2.4} />
                   {cfg.label}
                 </span>
-              }
-            />
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    color: 'rgba(255,255,255,0.38)',
+                  }}
+                >
+                  #{String(i + 1).padStart(2, '0')}
+                </span>
+              </div>
 
-            <motion.button
-              type="button"
-              onClick={() => onSelect(isSelected ? null : claim.id ?? i)}
-              whileHover={{ x: 2 }}
-              whileTap={{ scale: 0.995 }}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 16,
-                width: '100%',
-                padding: '20px 22px',
-                background: 'transparent',
-                border: 'none',
-                cursor: 'pointer',
-                textAlign: 'left',
-              }}
-            >
               <span
                 style={{
                   fontFamily: "'Inter', sans-serif",
-                  fontSize: '14.5px',
+                  fontSize: '14px',
                   fontWeight: 500,
                   lineHeight: 1.55,
                   color: '#FFFFFF',
+                  flex: 1,
                 }}
               >
                 {claim.claim_text ?? claim.text ?? claim.claim ?? `Claim ${i + 1}`}
@@ -988,7 +1012,7 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                   fontFamily: "'Inter', sans-serif",
                   fontSize: '12px',
                   fontWeight: 500,
-                  color: isSelected ? cfg.color : 'rgba(255,255,255,0.68)',
+                  color: isSelected ? cfg.color : 'rgba(255,255,255,0.7)',
                   borderBottom: `1px solid ${isSelected ? cfg.color : 'rgba(255,255,255,0.22)'}`,
                   paddingBottom: 2,
                   width: 'fit-content',
@@ -998,9 +1022,9 @@ function ClaimsStrip({ claims, selectedId, onSelect, isMobile, isTablet }) {
                 <ArrowRight size={12} />
               </div>
             </motion.button>
-          </Cell>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 }
