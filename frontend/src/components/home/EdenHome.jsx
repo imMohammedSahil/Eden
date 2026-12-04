@@ -886,75 +886,14 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
       </section>
 
       {/* ── SECTION 7: Compact Wordmark Footer ───────────────────── */}
-      <footer className="relative z-10 pt-14 pb-10 px-6 md:px-12 bg-[#111111] border-t border-white/10">
+      <footer className="relative z-10 pt-10 pb-10 px-6 md:px-12 bg-[#111111]">
         <div className="w-full">
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-10 pb-12">
-            <div>
-              <p className="text-[11px] font-mono uppercase tracking-widest text-white/40 mb-4">PLATFORM</p>
-              <ul className="space-y-2.5 text-sm text-white/80 list-none p-0 m-0">
-                <li>
-                  <button onClick={scrollToTerminal} className="bg-transparent border-0 p-0 text-inherit hover:text-white cursor-pointer">
-                    Truth Desk
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => navigate("/operations")} className="bg-transparent border-0 p-0 text-inherit hover:text-white cursor-pointer">
-                    Operations Archive
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => navigate("/library")} className="bg-transparent border-0 p-0 text-inherit hover:text-white cursor-pointer">
-                    Research Library
-                  </button>
-                </li>
-                <li>
-                  <button onClick={() => navigate("/preview")} className="bg-transparent border-0 p-0 text-inherit hover:text-white cursor-pointer">
-                    Pipeline Architecture
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-[11px] font-mono uppercase tracking-widest text-white/40 mb-4">MODALITIES</p>
-              <ul className="space-y-2.5 text-sm text-white/65 list-none p-0 m-0 font-mono text-xs">
-                <li>Instagram Reels & Posts</li>
-                <li>MP4 / MOV / WEBM Video</li>
-                <li>JPG / PNG / WEBP Image</li>
-                <li>Speech & OCR Fusion</li>
-              </ul>
-            </div>
-
-            <div>
-              <p className="text-[11px] font-mono uppercase tracking-widest text-white/40 mb-4">SYSTEM</p>
-              <ul className="space-y-2.5 text-sm text-white/80 list-none p-0 m-0">
-                <li className="flex items-center gap-2 text-xs font-mono text-emerald-400">
-                  <CheckCircle2 size={13} />
-                  <span>PIPELINE ONLINE</span>
-                </li>
-                <li>
-                  <button
-                    onClick={onOpenPalette}
-                    className="bg-transparent border-0 p-0 text-white/70 hover:text-white cursor-pointer text-xs font-mono"
-                  >
-                    Command Palette (Ctrl+K)
-                  </button>
-                </li>
-              </ul>
-            </div>
-          </div>
-
           {/* Giant Wordmark */}
           <div className="flex items-end justify-between select-none py-6 overflow-hidden">
             <span className="text-[clamp(5rem,22vw,16rem)] font-black leading-[0.8] tracking-[-0.05em] text-[#F4F4F0]">
               EDEN
             </span>
             <Starburst size={72} color="#FF551A" className="mb-2 md:mb-6 shrink-0" />
-          </div>
-
-          <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4 text-xs text-white/40">
-            <span>© 2026 Eden Intelligence.</span>
-            <span className="font-mono">MULTIMODAL MISINFORMATION ENGINE</span>
           </div>
         </div>
       </footer>
