@@ -1678,6 +1678,135 @@ function EditorialSectionBand({
   );
 }
 
+/* ─── Adaptive Overlay Scrollbar (Light / Dark Aware) ───────────── */
+
+function EditorialScrollbar({ scrollContainerRef }) {
+  const [metrics, setMetrics] = useState({ top: 0, height: 0, visible: false, overDark: false });
+  const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef({ startY: 0, startScrollTop: 0 });
+
+  useEffect(() => {
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      if (scrollHeight <= clientHeight + 2) {
+        setMetrics((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const pad = 6;
+      const trackH = Math.max(40, clientHeight - pad * 2);
+      const thumbH = Math.max(44, (clientHeight / scrollHeight) * trackH);
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      const thumbTop = (scrollTop / maxScroll) * (trackH - thumbH);
+      const thumbMidY = pad + thumbTop + thumbH / 2;
+
+      let overDark = false;
+      const bands = el.querySelectorAll('[data-band-theme]');
+      for (const band of bands) {
+        const rect = band.getBoundingClientRect();
+        if (rect.top <= thumbMidY && rect.bottom > thumbMidY) {
+          overDark = band.getAttribute('data-band-theme') === 'dark';
+          break;
+        }
+      }
+
+      setMetrics({ top: pad + thumbTop, height: thumbH, visible: true, overDark });
+    };
+
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [scrollContainerRef]);
+
+  useEffect(() => {
+    if (!dragging) return;
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+
+    const onMove = (e) => {
+      const { scrollHeight, clientHeight } = el;
+      const pad = 6;
+      const trackH = Math.max(40, clientHeight - pad * 2);
+      const thumbH = Math.max(44, (clientHeight / scrollHeight) * trackH);
+      const maxThumbTravel = Math.max(1, trackH - thumbH);
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      const deltaY = e.clientY - dragRef.current.startY;
+      el.scrollTop = dragRef.current.startScrollTop + (deltaY / maxThumbTravel) * maxScroll;
+    };
+
+    const onUp = () => setDragging(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [dragging, scrollContainerRef]);
+
+  if (!metrics.visible) return null;
+
+  const thumbColor = hovered || dragging ? '#FF551A' : metrics.overDark ? '#FFFFFF' : '#111111';
+
+  return (
+    <div
+      className="no-print"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onPointerDown={(e) => {
+        const el = scrollContainerRef?.current;
+        if (!el || e.target !== e.currentTarget) return;
+        const { scrollHeight, clientHeight } = el;
+        const pad = 6;
+        const trackH = Math.max(40, clientHeight - pad * 2);
+        const ratio = Math.max(0, Math.min(1, (e.clientY - pad) / trackH));
+        el.scrollTo({ top: ratio * (scrollHeight - clientHeight), behavior: 'smooth' });
+      }}
+      style={{
+        position: 'fixed',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        width: 14,
+        zIndex: 45,
+        cursor: 'pointer',
+        userSelect: 'none',
+      }}
+    >
+      <div
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          const el = scrollContainerRef?.current;
+          if (!el) return;
+          dragRef.current = { startY: e.clientY, startScrollTop: el.scrollTop };
+          setDragging(true);
+        }}
+        style={{
+          position: 'absolute',
+          right: 4,
+          top: metrics.top,
+          width: hovered || dragging ? 7 : 5,
+          height: metrics.height,
+          borderRadius: 999,
+          background: thumbColor,
+          transition: 'background 0.2s ease, width 0.15s ease',
+          cursor: dragging ? 'grabbing' : 'grab',
+        }}
+      />
+    </div>
+  );
+}
+
 /* ─── Main ReportDashboard Component ───────────────────────────── */
 
 export default function ReportDashboard({ onReset, onOpenPalette }) {
@@ -1838,6 +1967,9 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
         flexDirection: 'column',
       }}
     >
+      {/* Adaptive overlay scrollbar */}
+      <EditorialScrollbar scrollContainerRef={scrollContainerRef} />
+
       {/* Click-outside overlay for claim drawer */}
       <AnimatePresence>
         {selectedClaim && (
