@@ -2466,9 +2466,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
           {
             id: 'section-risk',
             title: 'Risk Score',
-            description:
-              mergedData?.risk_explanation ||
-              `An overall ${level.toLowerCase()} risk rating (${score}/100) calculated from the severity and confidence of each checked claim.`,
+            description: `An overall ${level.toLowerCase()} risk rating (${score}/100) calculated from the severity and confidence of each checked claim.`,
             ctaLabel: claims.length > 0 ? 'Inspect claims' : null,
             onCta: claims.length > 0 ? () => setSelectedId(claims[0].id ?? 0) : null,
             specs: [
