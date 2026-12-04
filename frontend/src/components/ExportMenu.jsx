@@ -245,7 +245,7 @@ function MenuItem({ title, desc, onClick, confirmed, first }) {
                     transition: "color 0.15s ease",
                 }}
             >
-                {confirmed ? "✓ Exported" : title}
+                {confirmed ? "Saved" : title}
             </span>
             <span
                 style={{
@@ -395,7 +395,7 @@ export default function ExportMenu({ jobId, jobData }) {
                                     color: "rgba(255, 255, 255, 0.42)",
                                     marginBottom: 8,
                                 }}>
-                                    DOSSIER
+                                    EDITORIAL
                                 </div>
                                 <div style={{
                                     fontFamily: "'Unbounded', sans-serif",
@@ -405,7 +405,7 @@ export default function ExportMenu({ jobId, jobData }) {
                                     lineHeight: 1.2,
                                     color: "#FFFFFF",
                                 }}>
-                                    Export check <span style={{ color: "#FF551A" }}>✳</span>
+                                    Save or print <span style={{ color: "#FF551A" }}>✳</span>
                                 </div>
                             </div>
                             <button
@@ -427,7 +427,7 @@ export default function ExportMenu({ jobId, jobData }) {
                                     cursor: "pointer",
                                 }}
                             >
-                                <span>Print report</span>
+                                <span>Print PDF</span>
                                 <span style={{ fontSize: 13, color: "#FF551A" }}>→</span>
                             </button>
                         </div>
@@ -435,20 +435,20 @@ export default function ExportMenu({ jobId, jobData }) {
                         <div style={{ display: "flex", flexDirection: "column" }}>
                             <MenuItem
                                 first
-                                title="Raw Data · JSON"
-                                desc="Complete machine-readable dossier"
+                                title="JSON"
+                                desc="Full structured check data"
                                 onClick={handleJson}
                                 confirmed={confirmed === "json"}
                             />
                             <MenuItem
-                                title="Summary · Markdown"
-                                desc="Formatted claims & verdict notes"
+                                title="Markdown"
+                                desc="Clean notes & source links"
                                 onClick={handleMarkdown}
                                 confirmed={confirmed === "md"}
                             />
                             <MenuItem
-                                title="Report · PDF"
-                                desc="Print-ready editorial dossier"
+                                title="PDF"
+                                desc="Editorial print layout"
                                 onClick={handlePrint}
                                 confirmed={confirmed === "pdf"}
                             />
