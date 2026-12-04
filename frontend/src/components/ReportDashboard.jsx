@@ -1786,20 +1786,15 @@ function EditorialSectionBand({
                         <span
                           className="inline-flex items-center justify-center transition-transform duration-200 group-hover:rotate-90"
                           style={{
-                            width: 30,
-                            height: 30,
+                            width: 34,
+                            height: 34,
                             borderRadius: '50%',
-                            border: isDark
-                              ? '1px solid rgba(255, 85, 26, 0.45)'
-                              : '1px solid rgba(255, 85, 26, 0.38)',
-                            background: isDark
-                              ? 'rgba(255, 85, 26, 0.10)'
-                              : 'rgba(255, 85, 26, 0.08)',
+                            background: '#FF551A',
                             fontFamily: "'Geist Mono', monospace",
-                            fontSize: '15px',
-                            fontWeight: 600,
+                            fontSize: '18px',
+                            fontWeight: 700,
                             lineHeight: 1,
-                            color: '#FF551A',
+                            color: '#111111',
                             flexShrink: 0,
                           }}
                         >
