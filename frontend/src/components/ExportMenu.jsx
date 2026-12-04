@@ -207,38 +207,57 @@ function buildMarkdown(jobId, rawJobData) {
 }
 
 // ─── Menu Item ────────────────────────────────────────────────────────────────
-function MenuItem({ icon, label, onClick, confirmed }) {
+function MenuItem({ title, desc, onClick, confirmed, first }) {
     return (
-        <div
+        <button
+            type="button"
             onClick={onClick}
             style={{
                 display: "flex",
-                alignItems: "center",
-                gap: 10,
-                padding: "8px 12px",
-                cursor: "pointer",
-                borderRadius: 5,
-                transition: "all 0.15s ease",
-                userSelect: "none",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                gap: 3,
+                width: "100%",
+                padding: first ? "0 0 11px 0" : "11px 0",
                 background: "transparent",
+                border: "none",
+                borderTop: first ? "none" : "1px solid #181818",
+                cursor: "pointer",
+                textAlign: "left",
             }}
-            onMouseEnter={e => e.currentTarget.style.background = "rgba(255, 85, 26, 0.12)"}
-            onMouseLeave={e => e.currentTarget.style.background = "transparent"}
+            onMouseEnter={(e) => {
+                const t = e.currentTarget.querySelector("[data-export-title]");
+                if (t && !confirmed) t.style.color = "#FF551A";
+            }}
+            onMouseLeave={(e) => {
+                const t = e.currentTarget.querySelector("[data-export-title]");
+                if (t && !confirmed) t.style.color = "#FFFFFF";
+            }}
         >
-            <span style={{ flexShrink: 0, display: "flex", alignItems: "center", width: 14 }}>
-                {confirmed ? <CheckIcon /> : icon}
+            <span
+                data-export-title
+                style={{
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: 13.5,
+                    fontWeight: 600,
+                    letterSpacing: "-0.01em",
+                    color: confirmed ? "#22C55E" : "#FFFFFF",
+                    transition: "color 0.15s ease",
+                }}
+            >
+                {confirmed ? "✓ Exported" : title}
             </span>
-            <span style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 11,
-                fontWeight: 600,
-                color: confirmed ? "#3cb878" : "#ffffff",
-                transition: "color 0.15s",
-                flex: 1,
-            }}>
-                {confirmed ? "Exported" : label}
+            <span
+                style={{
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: 11.5,
+                    color: "rgba(255, 255, 255, 0.44)",
+                    lineHeight: 1.35,
+                }}
+            >
+                {desc}
             </span>
-        </div>
+        </button>
     );
 }
 
@@ -317,38 +336,27 @@ export default function ExportMenu({ jobId, jobData }) {
                 style={{
                     display: "inline-flex",
                     alignItems: "center",
-                    gap: 6,
-                    padding: "6px 4px",
+                    gap: 5,
+                    padding: "7px 12px",
                     border: "none",
+                    borderRadius: 999,
                     background: "transparent",
                     cursor: "pointer",
-                    transition: "color 0.15s ease",
+                    position: "relative",
                 }}
             >
                 <span style={{
                     fontFamily: "'Inter', sans-serif",
-                    fontSize: 13.5,
+                    fontSize: 13,
                     fontWeight: 500,
                     letterSpacing: "-0.01em",
-                    color: isActive ? "#FF551A" : "#111111",
-                    transition: "color 0.15s",
+                    color: "#FFFFFF",
+                    paddingBottom: 2,
+                    borderBottom: isActive ? "1.5px solid #FFFFFF" : "1.5px solid transparent",
+                    transition: "border-color 0.15s ease",
                 }}>
                     Export
                 </span>
-                <motion.span
-                    animate={{ rotate: isOpen ? 180 : 0 }}
-                    transition={{ duration: 0.2 }}
-                    style={{
-                        display: "flex",
-                        alignItems: "center",
-                        color: "#FF551A",
-                        fontSize: 12,
-                        fontWeight: 600,
-                        lineHeight: 1,
-                    }}
-                >
-                    ↓
-                </motion.span>
             </button>
 
             {/* ── Dropdown ── */}
@@ -356,42 +364,95 @@ export default function ExportMenu({ jobId, jobData }) {
                 {isOpen && (
                     <motion.div
                         key="export-dropdown"
-                        initial={{ opacity: 0, y: -6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -4 }}
-                        transition={{ duration: 0.15, ease: "easeOut" }}
+                        initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 6, scale: 0.98 }}
+                        transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                         style={{
                             position: "absolute",
-                            top: "calc(100% + 8px)",
-                            right: 0,
-                            minWidth: 210,
+                            top: "calc(100% + 10px)",
+                            right: -70,
+                            minWidth: 420,
                             background: "#0D0D0D",
                             border: "1px solid #222222",
                             borderRadius: 16,
                             boxShadow: "0 24px 60px rgba(0, 0, 0, 0.48)",
                             zIndex: 300,
-                            overflow: "hidden",
-                            padding: "10px",
+                            padding: "20px 22px",
+                            display: "grid",
+                            gridTemplateColumns: "0.9fr 1.1fr",
+                            gap: 20,
+                            alignItems: "stretch",
                         }}
                     >
-                        <MenuItem
-                            icon={<JsonIcon />}
-                            label="Raw Data · JSON"
-                            onClick={handleJson}
-                            confirmed={confirmed === "json"}
-                        />
-                        <MenuItem
-                            icon={<MarkdownIcon />}
-                            label="Summary · Markdown"
-                            onClick={handleMarkdown}
-                            confirmed={confirmed === "md"}
-                        />
-                        <MenuItem
-                            icon={<PrintIcon />}
-                            label="Report · PDF"
-                            onClick={handlePrint}
-                            confirmed={confirmed === "pdf"}
-                        />
+                        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 16 }}>
+                            <div>
+                                <div style={{
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: 10,
+                                    letterSpacing: "0.14em",
+                                    textTransform: "uppercase",
+                                    color: "rgba(255, 255, 255, 0.42)",
+                                    marginBottom: 8,
+                                }}>
+                                    DOSSIER
+                                </div>
+                                <div style={{
+                                    fontFamily: "'Unbounded', sans-serif",
+                                    fontSize: 17,
+                                    fontWeight: 600,
+                                    letterSpacing: "-0.02em",
+                                    lineHeight: 1.2,
+                                    color: "#FFFFFF",
+                                }}>
+                                    Export check <span style={{ color: "#FF551A" }}>✳</span>
+                                </div>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={handlePrint}
+                                style={{
+                                    alignSelf: "flex-start",
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 8,
+                                    padding: "0 0 4px 0",
+                                    background: "transparent",
+                                    border: "none",
+                                    borderBottom: "1px solid #2A2A2A",
+                                    color: "#FFFFFF",
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: 12,
+                                    fontWeight: 500,
+                                    cursor: "pointer",
+                                }}
+                            >
+                                <span>Print report</span>
+                                <span style={{ fontSize: 13, color: "#FF551A" }}>→</span>
+                            </button>
+                        </div>
+
+                        <div style={{ display: "flex", flexDirection: "column" }}>
+                            <MenuItem
+                                first
+                                title="Raw Data · JSON"
+                                desc="Complete machine-readable dossier"
+                                onClick={handleJson}
+                                confirmed={confirmed === "json"}
+                            />
+                            <MenuItem
+                                title="Summary · Markdown"
+                                desc="Formatted claims & verdict notes"
+                                onClick={handleMarkdown}
+                                confirmed={confirmed === "md"}
+                            />
+                            <MenuItem
+                                title="Report · PDF"
+                                desc="Print-ready editorial dossier"
+                                onClick={handlePrint}
+                                confirmed={confirmed === "pdf"}
+                            />
+                        </div>
                     </motion.div>
                 )}
             </AnimatePresence>
