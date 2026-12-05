@@ -253,4 +253,89 @@ body {
     transform: scale(0.97) translateY(4px);
   }
 
+  10% {
+    opacity: 1;
+    filter: brightness(1) blur(0px);
+    transform: scale(1) translateY(0);
+  }
+
+  90% {
+    opacity: 1;
+    filter: brightness(1) blur(0px);
+    transform: scale(1) translateY(0);
+  }
+
+  100% {
+    opacity: 0.25;
+    filter: brightness(0.65) blur(0.5px);
+    transform: scale(0.97) translateY(-4px);
+  }
+}
+
+/* Scroll Snap Containers */
+.eden-log-scroll {
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+
+.mission-log-scroll {
+  scroll-snap-type: y proximity;
+  scroll-behavior: smooth;
+}
+
+/* Scroll Snap Rows */
+.eden-log-line {
+  scroll-snap-align: start;
+}
+
+.mission-log-row {
+  scroll-snap-align: start;
+}
+
+/* Scroll-Driven Animations - Enabled via Feature Query */
+@supports (animation-timeline: view()) {
+  .eden-log-line {
+    animation: eden-log-fade linear both;
+    animation-timeline: view();
+  }
+
+  .mission-log-row {
+    animation: mission-log-fade linear both;
+    animation-timeline: view();
+  }
+}
+
+/* Premium Scrollbars matching the cyber-intelligence theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 85, 26, 0.38) rgba(0, 0, 0, 0.4);
+}
+
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(74, 184, 232, 0.35) rgba(0, 0, 0, 0.4);
+}
+
+.custom-scrollbar::-webkit-scrollbar,
+.eden-log-scroll::-webkit-scrollbar,
+.mission-log-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track,
+.eden-log-scroll::-webkit-scrollbar-track,
+.mission-log-scroll::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.35);
+  border-radius: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb,
+.eden-log-scroll::-webkit-scrollbar-thumb,
+.mission-log-scroll::-webkit-scrollbar-thumb {
+  background: rgba(74, 184, 232, 0.35);
+  border-radius: 4px;
+  border: 1px solid rgba(74, 184, 232, 0.15);
+  transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
 }
