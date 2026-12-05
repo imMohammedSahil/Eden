@@ -83,3 +83,88 @@ const ERROR_TYPES = {
     color: "#e8c84a",
   },
   RATE_LIMIT_OR_LOGIN: {
+    icon: Lock,
+    code: "ERR-429-RATELIMIT",
+    title: "ACCESS GATE TRIGGERED",
+    subtitle: "Rate Limit / Login Wall Detected",
+    body: "The target has rate-limited or blocked the analysis agent. The platform requires a logged-in session or has detected automated access.",
+    hint: "Wait before retrying, or supply authenticated credentials for this platform.",
+    color: "#e8c84a",
+  },
+  PRIVATE_CONTENT: {
+    icon: EyeOff,
+    code: "ERR-403-PRIVATE",
+    title: "CONTENT ACCESS DENIED",
+    subtitle: "Private or Restricted Content",
+    body: "The target content is gated behind a private account or restricted audience setting. The agent cannot access non-public intelligence.",
+    hint: "Verify that the target content is publicly accessible, or provide session credentials.",
+    color: "#ff3b5c",
+  },
+  CONTENT_NOT_FOUND: {
+    icon: Search,
+    code: "ERR-404-NOTFOUND",
+    title: "TARGET NOT FOUND",
+    subtitle: "Content Removed or Invalid",
+    body: "The specified target URL returned no content. The post may have been deleted, the URL is invalid, or the content has been taken down.",
+    hint: "Verify the target URL is correct and the content is still live.",
+    color: "#ff3b5c",
+  },
+  UNKNOWN: {
+    icon: ShieldOff,
+    code: "ERR-500-UNKNOWN",
+    title: "SYSTEM FAILURE",
+    subtitle: "Unclassified Error",
+    body: "An unclassified error occurred during intelligence processing. The pipeline encountered an unexpected failure state.",
+    hint: "Review the error trace and retry. If the issue persists, contact system administration.",
+    color: "#ff3b5c",
+  },
+};
+
+function parseErrorType(errorMessage) {
+  if (!errorMessage) return "UNKNOWN";
+  if (errorMessage.includes("COOKIES_REQUIRED")) return "COOKIES_REQUIRED";
+  if (errorMessage.includes("RATE_LIMIT_OR_LOGIN")) return "RATE_LIMIT_OR_LOGIN";
+  if (errorMessage.includes("PRIVATE_CONTENT")) return "PRIVATE_CONTENT";
+  if (errorMessage.includes("CONTENT_NOT_FOUND")) return "CONTENT_NOT_FOUND";
+  return "UNKNOWN";
+}
+
+/* ─── Visual atoms ────────────────────────────────────────────── */
+
+function ScanlineOverlay({ opacity = 0.022, color = "74,184,232" }) {
+  return (
+    <div
+      aria-hidden
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        background: `repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(${color},${opacity}) 2px,rgba(${color},${opacity}) 4px)`,
+        zIndex: 0,
+      }}
+    />
+  );
+}
+
+function RedScanningLine() {
+  return (
+    <div
+      aria-hidden
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        height: 2,
+        background:
+          "linear-gradient(90deg,transparent 0%,rgba(255,59,92,0.6) 40%,rgba(255,59,92,0.9) 50%,rgba(255,59,92,0.6) 60%,transparent 100%)",
+        animation: "js-scanline 3s ease-in-out infinite",
+        zIndex: 2,
+        pointerEvents: "none",
+        boxShadow: "0 0 12px rgba(255,59,92,0.5)",
+      }}
+    />
+  );
+}
+
+function GridBg({ animated = false }) {
+  return (
