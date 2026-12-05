@@ -253,3 +253,88 @@ function ErrorView({ errorMessage, onStartOver }) {
   const cfg = ERROR_TYPES[errType];
   const Icon = cfg.icon;
   const isRed = cfg.color === "#ff3b5c";
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      style={{
+        width: "100%",
+        maxWidth: 860,
+        margin: "0 auto",
+        animation: "js-flicker 6s infinite",
+      }}
+    >
+      {/* ── System failure header ── */}
+      <div
+        style={{
+          background: isRed ? "rgba(255,59,92,0.08)" : "rgba(232,200,74,0.06)",
+          border: `1px solid ${isRed ? "rgba(255,59,92,0.35)" : "rgba(232,200,74,0.3)"}`,
+          borderBottom: "none",
+          borderRadius: "10px 10px 0 0",
+          padding: "12px 24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <ScanlineOverlay opacity={0.025} color={isRed ? "255,59,92" : "232,200,74"} />
+        <div style={{ display: "flex", alignItems: "center", gap: 10, position: "relative", zIndex: 1 }}>
+          <motion.div
+            animate={{ opacity: [1, 0.3, 1] }}
+            transition={{ duration: 0.8, repeat: Infinity }}
+          >
+            <AlertTriangle
+              size={14}
+              color={cfg.color}
+              style={{ filter: `drop-shadow(0 0 6px ${cfg.color})` }}
+            />
+          </motion.div>
+          <span
+            style={{
+              fontFamily: "'Barlow Condensed', sans-serif",
+              fontSize: 15,
+              fontWeight: 800,
+              letterSpacing: "0.22em",
+              color: cfg.color,
+              textShadow: `0 0 12px ${cfg.color}66`,
+            }}
+          >
+            OPERATION FAILURE
+          </span>
+        </div>
+        <div
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: 9,
+            letterSpacing: "0.14em",
+            color: `${cfg.color}88`,
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
+          {cfg.code}
+        </div>
+      </div>
+
+      {/* ── Main error card ── */}
+      <motion.div
+        animate={{ x: [0, -3, 3, -2, 2, 0] }}
+        transition={{ duration: 0.4, delay: 0.3, ease: "easeInOut" }}
+        style={{
+          background: "rgba(8,11,15,0.98)",
+          border: `1px solid ${isRed ? "rgba(255,59,92,0.28)" : "rgba(232,200,74,0.24)"}`,
+          borderTop: "none",
+          borderBottom: "none",
+          padding: "36px 32px 32px",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <GridBg />
+        {isRed && <RedScanningLine />}
+        <ScanlineOverlay opacity={0.018} color={isRed ? "255,59,92" : "232,200,74"} />
+
+        {/* Corner brackets */}
