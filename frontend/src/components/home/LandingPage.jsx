@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 
-const LINE_ONE = 'TRUTH MEETS';
-const LINE_TWO = 'CLARITY';
+const LINE_ONE = 'BEYOND THE';
+const LINE_TWO = 'HEADLINE';
 
 function Starburst({ className = '' }) {
   return (
