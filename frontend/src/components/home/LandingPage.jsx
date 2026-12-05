@@ -665,6 +665,176 @@ function CapabilitiesSection() {
                 <div>
                   <p
                     className="text-[11px] font-semibold tracking-[0.16em] uppercase text-white/75"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {activeItem.tag}
+                  </p>
+                  <h3
+                    className="mt-1.5 text-2xl md:text-3xl font-semibold tracking-[-0.02em] text-white"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {activeItem.cardTitle}
+                  </h3>
+                </div>
+
+                <Link
+                  to="/app"
+                  aria-label={`Open ${activeItem.cardTitle} in Eden`}
+                  className="w-11 h-11 rounded-full bg-white text-[#111111] flex items-center justify-center shrink-0 hover:bg-[#FF5A26] hover:text-white transition-colors"
+                >
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                    <path
+                      d="M4.5 11.5L11.5 4.5M11.5 4.5H5.5M11.5 4.5V10.5"
+                      stroke="currentColor"
+                      strokeWidth="1.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const FLOW_STEPS = [
+  {
+    number: '01',
+    chapter: 'INGEST',
+    bg: '#D9F99D',
+    title: 'Drop a link or raw file',
+    description:
+      'Bring any public URL, clip, recording, or still frame. Eden isolates clean audio and key visual moments automatically.',
+    meta: 'Video · Audio · Image',
+  },
+  {
+    number: '02',
+    chapter: 'READ',
+    bg: '#FBCFE8',
+    title: 'Post images & spoken cues indexed',
+    description:
+      'Single post images, captions, and spoken audio are read cleanly—turning a pasted link or screenshot into structured text.',
+    meta: 'Image OCR · Transcript',
+  },
+  {
+    number: '03',
+    chapter: 'CHECK',
+    bg: '#FF5A26',
+    title: 'Claims tested in context',
+    description:
+      'Key assertions are extracted, scored on a 0–100 scale, and cross-checked with automatic backup review if a primary engine stalls.',
+    meta: '0–100 Scale · 25s Failover',
+  },
+  {
+    number: '04',
+    chapter: 'PUBLISH',
+    bg: '#C4B5FD',
+    title: 'One clear editorial story',
+    description:
+      'Explore the interactive source map and timeline, then export clean JSON, Markdown, or print-ready briefings.',
+    meta: 'Source Map · JSON / MD',
+  },
+];
+
+function HorizontalFlowSection({ scrollContainerRef, active }) {
+  const sectionRef = useRef(null);
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const progressBarRef = useRef(null);
+  const [maxShift, setMaxShift] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      if (!viewportRef.current || !trackRef.current) return;
+      const shift = Math.max(
+        0,
+        trackRef.current.scrollWidth - viewportRef.current.clientWidth
+      );
+      setMaxShift(shift);
+    };
+
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (viewportRef.current) ro.observe(viewportRef.current);
+    if (trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener('resize', measure);
+
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, []);
+
+  useEffect(() => {
+    const scroller = scrollContainerRef?.current;
+    const section = sectionRef.current;
+    const track = trackRef.current;
+    if (!active || !scroller || !section || !track || maxShift <= 0) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: section,
+          scroller,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 1.35,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      tl.fromTo(track, { x: 0 }, { x: -maxShift, ease: 'none' }, 0);
+      if (progressBarRef.current) {
+        tl.fromTo(
+          progressBarRef.current,
+          { scaleX: 0 },
+          { scaleX: 1, ease: 'none' },
+          0
+        );
+      }
+    }, sectionRef);
+
+    ScrollTrigger.refresh();
+
+    return () => ctx.revert();
+  }, [scrollContainerRef, active, maxShift]);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative z-40 h-[360vh] w-full bg-[#0A0A0A] text-white border-t border-white/10"
+    >
+      <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between px-6 sm:px-10 md:px-16 lg:px-24 py-12 md:py-16">
+        {/* Top header */}
+        <div className="max-w-[1280px] w-full mx-auto flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <p
+              className="text-xs font-semibold tracking-[0.18em] uppercase text-[#FF5A26]"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              The Editorial Flow
+            </p>
+            <h2
+              className="mt-3 font-semibold tracking-[-0.03em] leading-[1.06] text-white"
+              style={{
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 'clamp(2rem, 4.5vw, 3.85rem)',
+              }}
+            >
+              From raw clip to{' '}
+              <span
+                className="font-normal tracking-[0.01em] text-[1.04em]"
+                style={{ fontFamily: "'Spicy Rice', serif" }}
+              >
+                verified record
+              </span>
+              <Starburst className="inline-block w-[0.26em] h-[0.26em] text-[#FF5A26] ml-2 align-baseline" />
+            </h2>
+          </div>
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
