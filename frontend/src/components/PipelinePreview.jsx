@@ -248,86 +248,121 @@ export default function PipelinePreview() {
               paddingRight: 4,
             }}
           >
-            INTERACTIVE PREVIEW
+            Editorial Preview
           </span>
         </div>
       </div>
 
-      {/* Main Stepper Component Under Test */}
-      <div style={{ width: "100%", maxWidth: 860 }}>
-        <PipelineStepper
-          processingPhase={current.phase}
-          jobId="EDEN-IEEE-PREVIEW"
-          activeStageIndex={stageIdx}
-        />
-      </div>
-
-      {/* Design System Verification Panel */}
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 860,
-          marginTop: 24,
-          padding: "16px 22px",
-          background: "#000000",
-          border: "1px solid rgba(74,184,232,0.25)",
-          borderRadius: 8,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          flexWrap: "wrap",
-          gap: 16,
-        }}
-      >
-        <div>
-          <div
-            style={{
-              fontFamily: "'Barlow Condensed', sans-serif",
-              fontSize: 14,
-              fontWeight: 700,
-              letterSpacing: "0.12em",
-              color: "#ffffff",
-            }}
-          >
-            UPGRADED PALETTE AUDIT
+      {/* Main Editorial Pipeline Card or Truth Desk Cutoff-Line Swap Preview */}
+      {previewView === "truth-desk" ? (
+        <div
+          style={{
+            width: "100%",
+            maxWidth: 880,
+            background: "#FFFFFF",
+            borderRadius: 32,
+            padding: "44px 28px 40px",
+            border: "1px solid rgba(17,17,17,0.08)",
+            boxShadow: "0 20px 50px rgba(17,17,17,0.06)",
+          }}
+        >
+          <div className="text-center mb-8">
+            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#FF551A] mb-3">
+              TRUTH DESK · SAMPLE PREVIEW
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111111] m-0">
+              {demoActive ? "Running verification pipeline." : "Drop a link or media file to verify."}
+            </h2>
           </div>
-          <div
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 9,
-              color: "rgba(255,255,255,0.5)",
-              letterSpacing: "0.08em",
-              marginTop: 2,
-            }}
-          >
-            High-contrast obsidian black, cyber cyan glow, verified emerald & zero visual overdumping
-          </div>
-        </div>
 
-        <div style={{ display: "flex", gap: 10 }}>
-          {[
-            { name: "Obsidian", color: "#000000", border: "rgba(74,184,232,0.3)" },
-            { name: "Cyber Cyan", color: "#4ab8e8", border: "#4ab8e8" },
-            { name: "Emerald", color: "#3cb878", border: "#3cb878" },
-            { name: "High White", color: "#ffffff", border: "#ffffff" },
-          ].map((c) => (
-            <div key={c.name} style={{ display: "flex", alignItems: "center", gap: 6 }}>
-              <div
+          <AnimatePresence mode="wait">
+            {!demoActive ? (
+              <motion.div
+                key="preview-truth-desk-input"
+                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                exit={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
+                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-[32px] p-5 md:p-6 border border-white/80 text-left bg-gradient-to-b from-[#FFFFFF] to-[#F3F3EE]"
                 style={{
-                  width: 14,
-                  height: 14,
-                  borderRadius: 3,
-                  background: c.color,
-                  border: `1px solid ${c.border}`,
+                  boxShadow:
+                    "0 28px 60px -14px rgba(0, 0, 0, 0.16), 0 10px 24px -8px rgba(0, 0, 0, 0.08), inset 0 4px 10px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(0, 0, 0, 0.06)",
                 }}
-              />
-              <span style={{ fontFamily: "'IBM Plex Mono', monospace", fontSize: 9, color: "rgba(255,255,255,0.6)" }}>
-                {c.name}
-              </span>
-            </div>
-          ))}
+              >
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-black/10">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-black/50">
+                    Instagram / Media URL
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-mono uppercase tracking-wider text-black/40 hidden sm:inline">
+                      Mode:
+                    </span>
+                    <LiquidTabSwitch
+                      options={MODE_OPTIONS}
+                      activeTab={demoMode}
+                      onChange={setDemoMode}
+                      size="sm"
+                      accent="orange"
+                    />
+                  </div>
+                </div>
+
+                <form onSubmit={handleRunDemo} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <input
+                    type="url"
+                    value={demoUrl}
+                    onChange={(e) => setDemoUrl(e.target.value)}
+                    placeholder="https://instagram.com/reel/..."
+                    className="flex-1 bg-[#ECECE7] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-[22px] border border-black/[0.06] focus:border-[#FF551A]/60 focus:bg-[#F6F6F2] focus:outline-none transition-all font-mono"
+                    style={{
+                      boxShadow:
+                        "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all active:translate-y-[1px] shrink-0 bg-gradient-to-b from-[#FF6E3B] to-[#EE4409]"
+                    style={{
+                      boxShadow:
+                        "0 10px 22px -4px rgba(255, 85, 26, 0.45), 0 4px 8px rgba(0, 0, 0, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.42), inset 0 -4px 7px rgba(155, 35, 0, 0.38)",
+                    }}
+                  >
+                    <span>Run Analysis</span>
+                    <span className="w-9 h-9 rounded-full bg-gradient-to-b from-[#2A2A2E] to-[#0D0D0F] flex items-center justify-center transition-transform group-hover:translate-x-0.5">
+                      <ArrowRight size={15} className="text-white" />
+                    </span>
+                  </button>
+                </form>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="preview-truth-desk-pipeline"
+                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                exit={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className="border-t border-black/10 pt-5 text-left"
+              >
+                <PipelineStepper
+                  key={resetKey}
+                  processingPhase={current.phase}
+                  jobId="2026-PREVIEW"
+                  activeStageIndex={stageIdx}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
-      </div>
-    </TubesBackground>
+      ) : (
+        <div style={{ width: "100%", maxWidth: 880 }}>
+          <PipelineStepper
+            key={resetKey}
+            processingPhase={current.phase}
+            jobId="2026-PREVIEW"
+            activeStageIndex={stageIdx}
+          />
+        </div>
+      )}
+    </div>
   );
 }
