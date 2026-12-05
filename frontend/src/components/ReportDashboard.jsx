@@ -2463,3 +2463,258 @@ function EditorialScrollbar({ scrollContainerRef }) {
     <div
       className="no-print"
       onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onPointerDown={(e) => {
+        const el = scrollContainerRef?.current;
+        if (!el || e.target !== e.currentTarget) return;
+        const { scrollHeight, clientHeight } = el;
+        const pad = 6;
+        const trackH = Math.max(40, clientHeight - pad * 2);
+        const ratio = Math.max(0, Math.min(1, (e.clientY - pad) / trackH));
+        el.scrollTo({ top: ratio * (scrollHeight - clientHeight), behavior: 'smooth' });
+      }}
+      style={{
+        position: 'fixed',
+        top: 0,
+        right: 0,
+        bottom: 0,
+        width: 14,
+        zIndex: 45,
+        cursor: 'pointer',
+        userSelect: 'none',
+      }}
+    >
+      <div
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          const el = scrollContainerRef?.current;
+          if (!el) return;
+          dragRef.current = { startY: e.clientY, startScrollTop: el.scrollTop };
+          setDragging(true);
+        }}
+        style={{
+          position: 'absolute',
+          right: 4,
+          top: metrics.top,
+          width: hovered || dragging ? 7 : 5,
+          height: metrics.height,
+          borderRadius: 999,
+          background: thumbColor,
+          transition: 'background 0.2s ease, width 0.15s ease',
+          cursor: dragging ? 'grabbing' : 'grab',
+        }}
+      />
+    </div>
+  );
+}
+
+/* ─── Main ReportDashboard Component ───────────────────────────── */
+
+export default function ReportDashboard({ onReset, onOpenPalette }) {
+  const { id: jobId } = useParams();
+  const navigate = useNavigate();
+  const isMobile = useMediaQuery('(max-width: 639px)');
+  const isTablet = useMediaQuery('(max-width: 1023px)');
+  const [homeBriefOpen, setHomeBriefOpen] = useState(false);
+  const [navOverDark, setNavOverDark] = useState(false);
+  const homeBriefTimerRef = useRef(null);
+  const scrollContainerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+    };
+  }, []);
+
+  const openHomeBrief = () => {
+    if (homeBriefTimerRef.current) {
+      clearTimeout(homeBriefTimerRef.current);
+      homeBriefTimerRef.current = null;
+    }
+    setHomeBriefOpen(true);
+  };
+
+  const closeHomeBriefSoon = () => {
+    if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+    homeBriefTimerRef.current = setTimeout(() => setHomeBriefOpen(false), 140);
+  };
+  const [jobData, setJobData] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [selectedId, setSelectedId] = useState(null);
+  const [inspectRiskClaims, setInspectRiskClaims] = useState(false);
+  const [inspectedClaimIdx, setInspectedClaimIdx] = useState(0);
+  const [claimsRunway, setClaimsRunway] = useState(0);
+
+  useEffect(() => {
+    if (!jobId) return;
+    setLoading(true);
+    getJob(jobId)
+      .then(setJobData)
+      .catch((e) => setError(e.message))
+      .finally(() => setLoading(false));
+  }, [jobId]);
+
+  if (loading) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+          minHeight: '100dvh',
+          background: '#111111',
+        }}
+      >
+        <motion.div
+          animate={{ opacity: [0.35, 1, 0.35] }}
+          transition={{ duration: 1.4, repeat: Infinity }}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 10,
+            fontFamily: "'Geist Mono', monospace",
+            fontSize: '12px',
+            color: 'rgba(255,255,255,0.75)',
+            letterSpacing: '0.08em',
+            textTransform: 'uppercase',
+          }}
+        >
+          <Starburst size={14} color="#FF551A" />
+          <span>Assembling forensic dossier…</span>
+        </motion.div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 16,
+          minHeight: '100dvh',
+          background: '#111111',
+        }}
+      >
+        <span style={{ fontFamily: "'Geist Mono', monospace", fontSize: '12px', color: '#FF551A' }}>
+          Error loading dossier: {error}
+        </span>
+        <button
+          onClick={() => navigate('/')}
+          style={{
+            padding: '8px 18px',
+            borderRadius: 999,
+            background: '#FF551A',
+            color: '#111111',
+            fontWeight: 600,
+            fontSize: '13px',
+            border: 'none',
+            cursor: 'pointer',
+          }}
+        >
+          Return Home
+        </button>
+      </div>
+    );
+  }
+
+  const reportData = jobData?.report?.report_data ?? {};
+  const mergedData = { ...reportData, ...jobData };
+
+  const claims = mergedData?.claims ?? reportData?.claims ?? [];
+  const transcript = mergedData?.transcript_text ?? reportData?.transcript_text ?? jobData?.transcript_text ?? [];
+  const ocrAsset = jobData?.media_assets?.find((a) => a.asset_type === 'OCR_RESULTS')?.metadata;
+  const ocrResults =
+    reportData?.ocr_results &&
+      (reportData.ocr_results.frames_ocr?.length > 0 || reportData.ocr_results.unified_transcript)
+      ? reportData.ocr_results
+      : ocrAsset || mergedData?.ocr_results || null;
+  const ocrText = reportData?.ocr_text || mergedData?.ocr_text || ocrAsset?.unified_transcript || mergedData?.ocr || [];
+
+  const selectedClaim =
+    selectedId !== null ? claims.find((c, i) => (c.id ?? i) === selectedId) ?? null : null;
+
+  const { level: riskLevel } = calcRiskScore(claims);
+  const instagramUrl = mergedData?.instagram_url ?? mergedData?.url ?? mergedData?.input_url ?? null;
+  const sourceHost = (() => {
+    if (!instagramUrl) return 'Local Upload';
+    try {
+      const raw = instagramUrl.startsWith('http') ? instagramUrl : `https://${instagramUrl}`;
+      return new URL(raw).hostname.replace(/^www\./, '');
+    } catch {
+      return 'Media Source';
+    }
+  })();
+
+  return (
+    <div
+      ref={scrollContainerRef}
+      className="eden-report-scroll"
+      onScroll={(e) => {
+        const bands = e.currentTarget.querySelectorAll('[data-band-theme]');
+        let overDark = false;
+        for (const band of bands) {
+          const rect = band.getBoundingClientRect();
+          if (rect.top <= 36 && rect.bottom > 36) {
+            overDark = band.getAttribute('data-band-theme') === 'dark';
+            break;
+          }
+        }
+        setNavOverDark(overDark);
+      }}
+      style={{
+        height: '100dvh',
+        width: '100%',
+        overflowY: 'auto',
+        overflowX: 'hidden',
+        background: '#FFFFFF',
+        color: '#111111',
+        display: 'flex',
+        flexDirection: 'column',
+      }}
+    >
+      {/* Adaptive overlay scrollbar */}
+      <EditorialScrollbar scrollContainerRef={scrollContainerRef} />
+
+      {/* ── Bitwip-Style Floating Header ── */}
+      <header className="no-print contents">
+        <button
+          onClick={() => navigate('/')}
+          className="fixed top-6 left-6 md:left-12 z-40 inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase"
+          style={{
+            fontFamily: "'Unbounded', sans-serif",
+            color: navOverDark ? '#FFFFFF' : '#111111',
+            transition: 'color 0.2s ease',
+          }}
+        >
+          <span>EDEN</span>
+          <Starburst size={11} color={navOverDark ? '#FF551A' : '#3B7312'} className="translate-y-[1px]" />
+        </button>
+
+        <nav
+          className="fixed top-5 right-6 md:right-12 z-40 flex items-center gap-2.5 md:gap-4 pl-1.5 md:pl-5 pr-1.5 py-1.5 rounded-full"
+          style={{
+            background: 'rgba(72, 72, 70, 0.78)',
+            backdropFilter: 'blur(20px) saturate(160%)',
+            WebkitBackdropFilter: 'blur(20px) saturate(160%)',
+            border: 'none',
+            boxShadow: '0 8px 28px rgba(0, 0, 0, 0.14)',
+          }}
+        >
+          {!isMobile && (
+            <div
+              className="relative"
+              onMouseEnter={openHomeBrief}
+              onMouseLeave={closeHomeBriefSoon}
+            >
+              <button
+                onClick={() => {
+                  if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+                  setHomeBriefOpen(false);
+                  navigate('/');
+                }}
+                className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors bg-transparent border-0 cursor-pointer"
