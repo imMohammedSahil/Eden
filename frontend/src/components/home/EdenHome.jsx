@@ -763,3 +763,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                       {isSubmitting ? (
                         <Loader2 size={15} className="animate-spin text-white" />
                       ) : (
+                        <ArrowRight size={15} className="text-white" />
+                      )}
+                    </span>
+                  </button>
+                </form>
+              ) : (
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setIsDragging(false);
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) handleFileProcess(file);
+                  }}
+                  onClick={() => !uploadProgress && !activeJobId && fileInputRef.current?.click()}
+                  className={`relative rounded-[22px] border border-dashed px-5 py-3.5 min-h-[76px] flex items-center justify-center transition-all cursor-pointer ${isDragging
+                      ? "border-[#FF551A] bg-[#FF551A]/10"
+                      : "border-black/15 bg-[#ECECE7] hover:border-black/35"
+                    }`}
+                  style={{
+                    boxShadow:
+                      "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                  }}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept={ACCEPTED_EXTS.join(",")}
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleFileProcess(file);
+                      e.target.value = "";
+                    }}
+                  />
+
+                  {uploadProgress !== null ? (
+                    <div className="space-y-2 w-full max-w-md mx-auto">
+                      <div className="flex items-center justify-between text-xs font-mono text-black/80">
+                        <span className="truncate max-w-[220px]">{selectedFile?.name}</span>
+                        <span className="text-[#FF551A]">{uploadProgress}%</span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-black/10 overflow-hidden">
+                        <div
+                          className="h-full rounded-full transition-all duration-200"
+                          style={{ width: `${uploadProgress}%`, background: "#FF551A" }}
+                        />
+                      </div>
+                      <p className="text-[11px] font-mono text-black/50 text-center">
+                        Uploading {selectedFile ? formatBytes(selectedFile.size) : ""} to forensic pipeline...
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-3.5 text-left">
+                      <div className="w-10 h-10 rounded-full bg-black/5 border border-black/10 flex items-center justify-center shrink-0">
+                        <Film size={17} className="text-[#FF551A]" />
+                      </div>
+                      <div>
+                        <p className="text-sm font-medium text-[#111111]">
+                          Drop video or image here, or <span className="text-[#FF551A] underline underline-offset-4">browse files</span>
+                        </p>
+                        <p className="text-xs font-mono text-black/45">
+                          MP4, MOV, AVI, MKV, WEBM, JPG, PNG, WEBP · Max 500 MB
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Error Banner */}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  className="mt-4 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 text-xs font-mono"
+                >
+                  <AlertCircle size={15} className="shrink-0" />
