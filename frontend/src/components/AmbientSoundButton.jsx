@@ -322,3 +322,111 @@ export function AmbientSoundProvider({ children }) {
           transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
           will-change: transform, opacity;
         }
+        .eden-audio-cursor-pill.is-visible {
+          opacity: 1;
+        }
+        .eden-audio-cursor-dot {
+          width: 7px;
+          height: 7px;
+          border-radius: 50%;
+          background: #FF5A26;
+          flex-shrink: 0;
+          animation: edenCursorPulse 1.4s infinite ease-in-out;
+        }
+        @keyframes edenCursorPulse {
+          0%, 100% {
+            transform: scale(0.85);
+            opacity: 0.65;
+          }
+          50% {
+            transform: scale(1.2);
+            opacity: 1;
+          }
+        }
+        .eden-audio-cursor-text {
+          font-family: 'Plus Jakarta Sans', sans-serif;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          line-height: 1;
+          white-space: nowrap;
+          color: #F4F3EE;
+        }
+        @media (max-width: 768px) {
+          .eden-audio-cursor-pill {
+            display: none;
+          }
+        }
+      `}</style>
+    </AmbientSoundContext.Provider>
+  );
+}
+
+export function AmbientSoundPill({ variant = "floating", placement = "top-right" }) {
+  const ctx = useAmbientSound();
+  if (!ctx) return null;
+
+  const { isPlaying, isBuffering, toggleSound } = ctx;
+  const isNavbar = variant === "navbar";
+
+  const positionClass = isNavbar
+    ? "relative shrink-0"
+    : placement === "beside-app-nav"
+    ? "fixed top-5 right-[136px] md:right-[164px] z-[80]"
+    : "fixed top-5 right-6 md:right-12 z-[80]";
+
+  return (
+    <div
+      className={`${positionClass} flex items-center rounded-full transition-colors duration-200`}
+      style={{
+        background: isPlaying ? "#FF5A26" : "#111111",
+        border: isPlaying ? "1px solid #FF5A26" : "1px solid #262624",
+        boxShadow: isNavbar ? "none" : "0 8px 24px rgba(0, 0, 0, 0.22)",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+      }}
+    >
+      <button
+        type="button"
+        data-eden-sound-toggle="true"
+        onClick={toggleSound}
+        title={
+          isPlaying
+            ? 'Pause ambient music — Nils Frahm "Says"'
+            : 'Play ambient music — Nils Frahm "Says"'
+        }
+        className={`flex items-center gap-2 ${
+          isNavbar ? "px-3 py-1.5 text-[12px]" : "px-3.5 py-2 text-[12.5px]"
+        } font-semibold tracking-[-0.01em] text-white transition-colors bg-transparent border-0 cursor-pointer`}
+      >
+        {isPlaying ? (
+          <span className="inline-flex items-end gap-[2px] h-3" aria-hidden="true">
+            <span
+              className="w-[2px] rounded-full bg-white animate-pulse"
+              style={{ height: "65%", animationDuration: "0.9s" }}
+            />
+            <span
+              className="w-[2px] rounded-full bg-white animate-pulse"
+              style={{ height: "100%", animationDuration: "0.65s" }}
+            />
+            <span
+              className="w-[2px] rounded-full bg-white animate-pulse"
+              style={{ height: "50%", animationDuration: "1.1s" }}
+            />
+          </span>
+        ) : (
+          <VolumeX size={isNavbar ? 13 : 14} className="text-white/85" />
+        )}
+
+        <span>
+          {isBuffering && !isPlaying
+            ? "Loading…"
+            : isPlaying
+            ? "Says · On"
+            : "Sound"}
+        </span>
+      </button>
+    </div>
+  );
+}
+
