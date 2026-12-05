@@ -83,11 +83,11 @@ function HeroLockup({
   const textFade = useTransform(progress, [0.18, 0.34], [1, 0]);
   const textScale = useTransform(progress, [0, 0.34], [1, 1.08]);
 
-  // Native-resolution card deck: renders at full 100vmax so zoomed background stays crisp with zero visible edges
-  const cardScale = useTransform(progress, [0, 0.48], [0.105, 1.18]);
+  // Native-size expansion (width/height in vmax, no scale down-rasterization) so image stays 1:1 razor-sharp
+  const cardSize = useTransform(progress, [0, 0.48], ['10.5vmax', '114vmax']);
   const cardRotate = useTransform(progress, [0, 0.36], [-5, 0]);
-  const cardRadius = useTransform(progress, [0, 0.44], [200, 0]);
-  const cardBorder = useTransform(progress, [0, 0.42], [14, 0]);
+  const cardRadius = useTransform(progress, [0, 0.44], ['22px', '0px']);
+  const cardBorder = useTransform(progress, [0, 0.42], ['2px', '0px']);
   const cardX = useTransform(progress, [0, 0.44], [0, -110]);
   const cardY = useTransform(progress, [0, 0.44], [0, 65]);
   const bgScrimOpacity = useTransform(progress, [0.3, 0.48], [0, 0.48]);
@@ -196,12 +196,13 @@ function HeroLockup({
               >
                 <motion.div
                   style={{
-                    scale: cardScale,
+                    width: cardSize,
+                    height: cardSize,
                     rotate: cardRotate,
                     x: cardX,
                     y: cardY,
                   }}
-                  className="relative w-[100vmax] h-[100vmax] origin-center will-change-transform"
+                  className="relative origin-center"
                 >
                   {HERO_CARDS.map((card, idx) => {
                     const depth =
@@ -213,8 +214,8 @@ function HeroLockup({
                         key={card.src}
                         initial={false}
                         animate={{
-                          x: depth * 44,
-                          y: depth * 44,
+                          x: depth * 5,
+                          y: depth * 5,
                           scale: 1 - depth * 0.015,
                           rotate: depth * 1.4,
                           zIndex: HERO_CARDS.length - depth,
@@ -228,7 +229,7 @@ function HeroLockup({
                           borderRadius: cardRadius,
                           borderWidth: cardBorder,
                         }}
-                        className="absolute inset-0 overflow-hidden shadow-2xl bg-[#111111] will-change-transform"
+                        className="absolute inset-0 overflow-hidden shadow-2xl bg-[#111111]"
                       >
                         <img
                           src={card.src}
