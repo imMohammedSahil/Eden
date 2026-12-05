@@ -168,4 +168,89 @@ class HuggingFaceProvider(BaseAnalysisProvider):
         self.api_key = os.environ.get("HUGGINGFACE_API_KEY")
 
     def name(self) -> str:
+        return f"HuggingFace ({self.model_id.split('/')[-1]})"
+
+    def analyze(self, ocr_text: str, transcript_text: str, analysis_type: str = 'FULL') -> AnalysisProviderResult:
+        if not self.api_key:
+            return AnalysisProviderResult(False, {}, self.name(), "HUGGINGFACE_API_KEY missing in .env", is_recoverable=False)
+
+        import requests
+        
+        mode_instruction = ""
+        if analysis_type == 'TEXT':
+            mode_instruction = "TEXT ONLY mode. Focus EXCLUSIVELY on evaluating the provided visual OCR text."
+        elif analysis_type == 'AUDIO':
+            mode_instruction = "AUDIO ONLY mode. Focus EXCLUSIVELY on evaluating the provided audio transcript."
+
+        sys_prompt = f"""You are an expert fact-checking AI. Extract factual claims from the text.
+{mode_instruction}
+IMPORTANT: If a claim is an absolute undeniable factual truth (like 'water is wet' or 'the sun rises in the east'), state it explicitly as an ABSOLUTE FACT in the summary.
+
+You MUST reply with ONLY a valid raw JSON object matching this exact schema:
+{{
+  "claims": [
+    {{
+      "claim_text": "...",
+      "detection_source": "OCR or TRANSCRIPT",
+      "classification_label": "VERIFIED_LIKELY_TRUE or PLAUSIBLE or UNVERIFIED or LIKELY_FALSE",
+      "confidence_score": 0.8,
+      "contextual_reasoning": "...",
+      "transcript_reference": "...",
+      "ocr_reference": "...",
+      "search_query": "..."
+    }}
+  ],
+  "summary": "...",
+  "overall_risk_score": 0.5,
+  "risk_explanation": "..."
+}}
+Do NOT output any markdown blocks (like ```json), DO NOT output any conversational text. ONLY raw JSON.
+"""
+        
+        user_prompt = f"OCR Text: {ocr_text}\nTranscript: {transcript_text}"
+        
+        # Format for instruction-tuned models
+        combined_prompt = f"[INST] {sys_prompt}\n\n{user_prompt} [/INST]"
+
+        try:
+            url = f"https://api-inference.huggingface.co/models/{self.model_id}"
+            headers = {
+                "Authorization": f"Bearer {self.api_key}",
+                "Content-Type": "application/json"
+            }
+            payload = {
+                "inputs": combined_prompt,
+                "parameters": {
+                    "max_new_tokens": 1500,
+                    "return_full_text": False,
+                    "temperature": 0.1
+                }
+            }
+            
+            response = requests.post(url, headers=headers, json=payload, timeout=25)
+            
+            if response.status_code != 200:
+                is_recoverable = response.status_code in [503, 429]
+                return AnalysisProviderResult(False, {}, self.name(), f"HF HTTP {response.status_code}: {response.text}", is_recoverable)
+            
+            out_text = response.json()[0]['generated_text'].strip()
+            
+            # Strip markdown if the model hallucinated it anyway
+            if out_text.startswith("```json"):
+                out_text = out_text.replace("```json", "", 1)
+            if out_text.endswith("```"):
+                out_text = out_text[:-3]
+            out_text = out_text.strip()
+            
+            data = json.loads(out_text)
+            
+            # Ensure required schema fields exist to prevent app crashes
+            if "claims" not in data: data["claims"] = []
+            if "summary" not in data: data["summary"] = "Analysis complete."
+            if "overall_risk_score" not in data: data["overall_risk_score"] = 0.5
+            if "risk_explanation" not in data: data["risk_explanation"] = "No explanation provided."
+            if "editorial_copy" not in data: data["editorial_copy"] = {}
+            
+            return AnalysisProviderResult(True, data, self.name())
+            
 # Playwright support initialization added.
