@@ -338,3 +338,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const smoothGyroY = useSpring(gyroY, { stiffness: 130, damping: 18, mass: 0.55 });
   const gyroRotateX = useTransform(smoothGyroY, [-0.5, 0.5], [15, -15]);
   const gyroRotateY = useTransform(smoothGyroX, [-0.5, 0.5], [-18, 18]);
+  const topLayerX = useTransform(smoothGyroX, [-0.5, 0.5], [-10, 10]);
+  const topLayerY = useTransform(smoothGyroY, [-0.5, 0.5], [-6, 6]);
+  const bottomLayerX = useTransform(smoothGyroX, [-0.5, 0.5], [-18, 18]);
+  const bottomLayerY = useTransform(smoothGyroY, [-0.5, 0.5], [-11, 11]);
+  const starRotate = useTransform(smoothGyroX, [-0.5, 0.5], [-24, 24]);
+
+  const handleHeroMouseMove = useCallback(
+    (e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const nx = Math.max(-0.5, Math.min(0.5, (e.clientX - rect.left) / rect.width - 0.5));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.clientY - rect.top) / rect.height - 0.5));
+      gyroX.set(nx);
+      gyroY.set(ny);
+    },
+    [gyroX, gyroY]
+  );
+
+  const handleHeroMouseLeave = useCallback(() => {
+    gyroX.set(0);
+    gyroY.set(0);
+  }, [gyroX, gyroY]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+  }, []);
+
+  useEffect(() => {
+    const onOrientation = (e) => {
+      if (typeof e.gamma !== "number" || typeof e.beta !== "number") return;
+      const nx = Math.max(-0.5, Math.min(0.5, e.gamma / 45));
+      const ny = Math.max(-0.5, Math.min(0.5, (e.beta - 35) / 45));
+      gyroX.set(nx);
+      gyroY.set(ny);
+    };
+    window.addEventListener("deviceorientation", onOrientation);
+    return () => window.removeEventListener("deviceorientation", onOrientation);
+  }, [gyroX, gyroY]);
+
+  const scrollToTerminal = useCallback(() => {
+    inputSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => urlInputRef.current?.focus(), 450);
+  }, []);
+
+  const scrollToId = useCallback((id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const handleSubmit = async (e) => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (!url.trim() || !selectedMode || isSubmitting) return;
+    setErrorMsg(null);
+    setIsSubmitting(true);
+    try {
+      const job = await createJob(url.trim(), selectedMode);
+      if (job.error) {
+        setErrorMsg(job.error);
+      } else {
+        const label = url.trim().replace(/^https?:\/\//, "").slice(0, 40) || "Pending Target";
+        addOperation({
+          id: job.id,
+          url: url.trim(),
+          label,
+          riskLevel: "pending",
+          riskScore: null,
+          timestamp: Date.now(),
+        });
+        setActiveJobId(job.id);
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMsg("Failed to submit URL for analysis. Please verify the link and backend connection.");
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleFileProcess = async (file) => {
+    if (!file) return;
+    setErrorMsg(null);
+    const ext = "." + (file.name.split(".").pop() || "").toLowerCase();
