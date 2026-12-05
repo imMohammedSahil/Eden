@@ -301,9 +301,9 @@ export default function PipelinePreview() {
             {!demoActive ? (
               <motion.div
                 key="preview-truth-desk-input"
-                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
-                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
-                exit={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
                 className="rounded-[32px] p-5 md:p-6 border border-white/80 text-left bg-gradient-to-b from-[#FFFFFF] to-[#F3F3EE]"
                 style={{
