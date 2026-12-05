@@ -1,16 +1,26 @@
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useScroll, useTransform } from 'framer-motion';
+import {
+  motion,
+  useMotionValue,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
+
+import heroCard4 from '../../assets/landing/hero-card-4.jpg';
+import heroKeyboard from '../../assets/landing/hero-keyboard.png';
+import heroKeyhole from '../../assets/landing/hero-keyhole.png';
+import heroCrowd from '../../assets/landing/hero-crowd.png';
 
 const WORD_BEFORE = 'BEYOND';
 const WORD_AFTER = 'THE';
 const LINE_TWO = 'HEADLINE';
 
-const STACK_LAYERS = [
-  { color: '#D8B4FE', x: 20, y: 20 },
-  { color: '#38BDF8', x: 16, y: 16 },
-  { color: '#4ADE80', x: 12, y: 12 },
-  { color: '#FDE047', x: 8, y: 8 },
-  { color: '#FF5A26', x: 4, y: 4 },
+const HERO_CARDS = [
+  { src: heroCard4, alt: 'Investigator monitoring encrypted records', rim: '#38BDF8' },
+  { src: heroKeyboard, alt: 'Control key uncovering hidden access', rim: '#FF5A26' },
+  { src: heroKeyhole, alt: 'Peering behind the curtain of secrecy', rim: '#FDE047' },
+  { src: heroCrowd, alt: 'Spotting the signal in the crowd', rim: '#4ADE80' },
 ];
 
 const STATEMENT_TOKENS = [
@@ -42,66 +52,6 @@ function Starburst({ className = '' }) {
   );
 }
 
-function CardArtwork() {
-  return (
-    <svg
-      viewBox="0 0 220 220"
-      className="w-full h-full"
-      aria-hidden="true"
-    >
-      <defs>
-        <linearGradient id="edenCardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#6EC1FF" />
-          <stop offset="55%" stopColor="#3B9EFF" />
-          <stop offset="100%" stopColor="#1D6BE8" />
-        </linearGradient>
-        <radialGradient id="edenGlow" cx="35%" cy="28%" r="65%">
-          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.34" />
-          <stop offset="100%" stopColor="#1D6BE8" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-
-      <rect width="220" height="220" fill="url(#edenCardGrad)" />
-      <rect width="220" height="220" fill="url(#edenGlow)" />
-
-      {/* Subtle architectural dossier grid */}
-      <g stroke="#FFFFFF" strokeOpacity="0.14" strokeWidth="1">
-        <line x1="0" y1="55" x2="220" y2="55" />
-        <line x1="0" y1="110" x2="220" y2="110" />
-        <line x1="0" y1="165" x2="220" y2="165" />
-        <line x1="55" y1="0" x2="55" y2="220" />
-        <line x1="110" y1="0" x2="110" y2="220" />
-        <line x1="165" y1="0" x2="165" y2="220" />
-      </g>
-
-      {/* Radar / investigative rings */}
-      <circle cx="110" cy="108" r="66" fill="none" stroke="#FFFFFF" strokeOpacity="0.22" strokeWidth="1.5" strokeDasharray="4 4" />
-      <circle cx="110" cy="108" r="42" fill="none" stroke="#FFFFFF" strokeOpacity="0.3" strokeWidth="1.5" />
-
-      {/* Mini editorial dossier card silhouette */}
-      <g transform="translate(50 48) rotate(-4 60 62)">
-        <rect x="0" y="0" width="120" height="124" rx="14" fill="#0F2A6B" fillOpacity="0.72" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.5" />
-        <rect x="14" y="16" width="44" height="8" rx="4" fill="#6EC1FF" />
-        <rect x="14" y="34" width="92" height="5" rx="2.5" fill="#FFFFFF" fillOpacity="0.75" />
-        <rect x="14" y="45" width="78" height="5" rx="2.5" fill="#FFFFFF" fillOpacity="0.55" />
-        <rect x="14" y="56" width="64" height="5" rx="2.5" fill="#FFFFFF" fillOpacity="0.4" />
-
-        {/* Evidence connection graph inside mini dossier */}
-        <line x1="30" y1="96" x2="62" y2="78" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.8" />
-        <line x1="62" y1="78" x2="92" y2="98" stroke="#FFFFFF" strokeOpacity="0.6" strokeWidth="1.8" />
-        <circle cx="30" cy="96" r="5.5" fill="#4ADE80" />
-        <circle cx="62" cy="78" r="6.5" fill="#FF5A26" />
-        <circle cx="92" cy="98" r="5.5" fill="#FDE047" />
-      </g>
-
-      {/* Corner pill badge */}
-      <rect x="18" y="176" width="76" height="22" rx="11" fill="#111111" fillOpacity="0.72" />
-      <circle cx="31" cy="187" r="4" fill="#FF5A26" />
-      <rect x="41" y="184.5" width="40" height="5" rx="2.5" fill="#FFFFFF" fillOpacity="0.9" />
-    </svg>
-  );
-}
-
 function HeroLockup({
   textColor,
   starColor,
@@ -112,15 +62,33 @@ function HeroLockup({
   const fallbackScroll = useMotionValue(0);
   const progress = scrollYProgress || fallbackScroll;
 
+  const [activeCard, setActiveCard] = useState(0);
+  const [hasScrolled, setHasScrolled] = useState(false);
+
+  useMotionValueEvent(progress, 'change', (latest) => {
+    const scrolled = latest > 0.03;
+    if (scrolled !== hasScrolled) {
+      setHasScrolled(scrolled);
+    }
+  });
+
+  useEffect(() => {
+    if (!withCard || !isZoomed || hasScrolled) return;
+    const interval = setInterval(() => {
+      setActiveCard((prev) => (prev + 1) % HERO_CARDS.length);
+    }, 2400);
+    return () => clearInterval(interval);
+  }, [withCard, isZoomed, hasScrolled]);
+
   const textFade = useTransform(progress, [0.2, 0.36], [1, 0]);
   const textScale = useTransform(progress, [0, 0.36], [1, 1.08]);
 
-  // Expanding stacked blue card choreography (anchored cleanly between BEYOND and THE)
+  // Expanding stacked card deck choreography (anchored cleanly between BEYOND and THE)
   const cardScale = useTransform(progress, [0, 0.48], [1, 24]);
   const cardRotate = useTransform(progress, [0, 0.34], [-5, 0]);
   const cardX = useTransform(progress, [0, 0.4], [0, -90]);
   const cardY = useTransform(progress, [0, 0.4], [0, 55]);
-  const bgWashOpacity = useTransform(progress, [0.26, 0.46], [0, 1]);
+  const bgScrimOpacity = useTransform(progress, [0.26, 0.46], [0, 0.62]);
 
   return (
     <motion.div
@@ -160,7 +128,7 @@ function HeroLockup({
         </p>
       )}
 
-      {/* Line 1: BEYOND [inline expanding blue stacked card] THE */}
+      {/* Line 1: BEYOND [inline swapping 4-card deck] THE */}
       <div
         className={`relative leading-[0.95] pb-[0.06em] ${
           isZoomed ? 'overflow-visible' : 'overflow-hidden'
@@ -196,11 +164,11 @@ function HeroLockup({
             ))}
           </motion.span>
 
-          {/* Inline stacked blue card slot (sits behind text z-10 so text stays crisp in front when scaling) */}
+          {/* Inline 4-card swapping deck slot (sits behind text z-10 so text stays crisp in front when scaling) */}
           <motion.span
             initial={false}
             animate={{
-              width: isZoomed ? '1.46em' : '0.32em',
+              width: isZoomed ? '1.48em' : '0.32em',
               marginLeft: isZoomed ? '0.16em' : '0em',
               marginRight: isZoomed ? '0.2em' : '0em',
             }}
@@ -233,28 +201,47 @@ function HeroLockup({
                   }}
                   className="relative w-[1.48em] h-[1.48em] origin-center will-change-transform"
                 >
-                  {/* 5 stepped colorful card layers behind the blue card */}
-                  {STACK_LAYERS.map((layer, idx) => (
-                    <div
-                      key={idx}
-                      className="absolute inset-0 rounded-[0.22em]"
-                      style={{
-                        backgroundColor: layer.color,
-                        transform: `translate(${layer.x}px, ${layer.y}px)`,
-                      }}
-                    />
-                  ))}
+                  {HERO_CARDS.map((card, idx) => {
+                    const depth =
+                      (idx - activeCard + HERO_CARDS.length) % HERO_CARDS.length;
+                    const isTop = depth === 0;
 
-                  {/* Main rounded blue card -> scales into full-screen background */}
-                  <div className="relative w-full h-full rounded-[0.22em] overflow-hidden shadow-2xl">
-                    <CardArtwork />
-
-                    {/* Smooth deep cobalt wash that fades in as card becomes full-screen background */}
-                    <motion.div
-                      style={{ opacity: bgWashOpacity }}
-                      className="absolute inset-0 bg-gradient-to-br from-[#1646A8] via-[#113583] to-[#0B235B]"
-                    />
-                  </div>
+                    return (
+                      <motion.div
+                        key={card.src}
+                        initial={false}
+                        animate={{
+                          x: depth * 5,
+                          y: depth * 5,
+                          scale: 1 - depth * 0.015,
+                          rotate: depth * 1.4,
+                          zIndex: HERO_CARDS.length - depth,
+                        }}
+                        transition={{
+                          duration: 0.65,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                        style={{
+                          borderColor: card.rim,
+                        }}
+                        className="absolute inset-0 rounded-[0.22em] overflow-hidden border-[2px] shadow-2xl bg-[#111111] will-change-transform"
+                      >
+                        <img
+                          src={card.src}
+                          alt={card.alt}
+                          className="w-full h-full object-cover"
+                          draggable={false}
+                        />
+                        {/* Readability scrim fades in only on the top card as it becomes full-screen bg */}
+                        {isTop && (
+                          <motion.div
+                            style={{ opacity: bgScrimOpacity }}
+                            className="absolute inset-0 bg-[#080B14]"
+                          />
+                        )}
+                      </motion.div>
+                    );
+                  })}
                 </motion.div>
               </motion.div>
             )}
@@ -396,7 +383,7 @@ export default function LandingPage() {
     offset: ['start start', 'end end'],
   });
 
-  // Statement container enters cleanly as the deep cobalt bg fills the screen
+  // Statement container enters cleanly as the active card fills the screen
   const statementOpacity = useTransform(scrollYProgress, [0.4, 0.5], [0, 1]);
   const statementY = useTransform(scrollYProgress, [0.4, 0.54], [30, 0]);
 
@@ -416,7 +403,7 @@ export default function LandingPage() {
         />
       </div>
 
-      {/* Scroll-driven hero + inline stacked blue card expansion track */}
+      {/* Scroll-driven hero + inline 4-card swapping deck expansion track */}
       <div ref={trackRef} className="relative z-10 h-[300vh] w-full">
         <motion.div
           initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
@@ -431,7 +418,7 @@ export default function LandingPage() {
           }}
           className="sticky top-0 h-screen w-full overflow-hidden bg-[#111111] flex items-center justify-center"
         >
-          {/* Hero lockup with inline stacked blue card */}
+          {/* Hero lockup with inline swapping 4-card deck */}
           <div className="relative z-10 flex items-center justify-center">
             <HeroLockup
               textColor="#FFFFFF"
@@ -442,7 +429,7 @@ export default function LandingPage() {
             />
           </div>
 
-          {/* First statement text appearing over the enlarged blue background */}
+          {/* First statement text appearing over the enlarged card background */}
           <motion.div
             style={{
               opacity: statementOpacity,
