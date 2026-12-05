@@ -1545,6 +1545,101 @@ export default function LandingPage() {
           </motion.div>
         </motion.div>
       </div>
+
+      {/* Rounded-top light editorial section rising over the green statement */}
+      <section className="relative z-20 -mt-12 md:-mt-16 w-full rounded-t-[36px] md:rounded-t-[52px] bg-[#FAF6F0] text-[#111111] px-6 sm:px-10 md:px-16 lg:px-24 pt-20 md:pt-28 pb-24 md:pb-32 shadow-[0_-24px_60px_rgba(0,0,0,0.16)]">
+        <div className="max-w-[1280px] mx-auto">
+          <h2
+            className="font-semibold tracking-[-0.03em] leading-[1.08] text-[#111111]"
+            style={{
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontSize: 'clamp(2.25rem, 5vw, 4.5rem)',
+            }}
+          >
+            We believe in{' '}
+            <span
+              className="font-normal tracking-[0.01em] text-[1.04em]"
+              style={{ fontFamily: "'Spicy Rice', serif" }}
+            >
+              transparent
+            </span>
+            <br />
+            investigations
+            <Starburst className="inline-block w-[0.26em] h-[0.26em] text-[#FF5A26] ml-2 align-baseline" />
+          </h2>
+
+          <div className="mt-14 md:mt-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-stretch">
+            {/* Left narrative copy */}
+            <div
+              className="lg:col-span-5 flex flex-col justify-between space-y-6 text-[#1E1E1E] text-lg md:text-[1.2rem] leading-[1.68]"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              <p>
+                Built as an independent intelligence workspace, Eden turns raw
+                video, audio, and image uploads into structured, verifiable
+                dossiers.
+              </p>
+              <p className="text-[#1E1E1E]/80">
+                Each submission runs through automated media decoding, Whisper
+                speech transcription, frame-by-frame OCR, and claim-level risk
+                scoring—keeping every verdict anchored to primary evidence.
+              </p>
+              <p className="text-[#1E1E1E]/75">
+                With multi-engine AI failover and instant JSON, Markdown, and
+                print-ready exports, findings stay reproducible from raw source
+                to final report.
+              </p>
+            </div>
+
+            {/* Right metrics 2x2 grid (truthful to Eden's implemented architecture) */}
+            <div className="lg:col-span-7 border-t border-[#111111]/12 pt-8 md:pt-10 grid grid-cols-1 sm:grid-cols-2 gap-y-10 sm:gap-y-0">
+              <CountUpStat
+                target={85}
+                suffix="%"
+                label="Keyframe compute & API savings"
+                className="sm:pr-8 sm:pb-10"
+              />
+              <CountUpStat
+                target={16}
+                suffix="kHz"
+                label="Whisper mono audio sampling"
+                className="sm:border-l sm:border-[#111111]/12 sm:pl-10 sm:pb-10"
+              />
+              <CountUpStat
+                target={25}
+                suffix="s"
+                label="AI engine failover timeout"
+                className="border-t border-[#111111]/12 pt-8 sm:pt-10 sm:pr-8"
+              />
+              <CountUpStat
+                target={100}
+                suffix="pt"
+                label="Claim risk scoring scale"
+                className="border-t border-[#111111]/12 pt-8 sm:pt-10 sm:border-l sm:border-[#111111]/12 sm:pl-10"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Dark interactive capabilities accordion */}
+      <CapabilitiesSection />
+
+      {/* Black horizontal scroll-driven flow (scroll down -> move right -> continue down) */}
+      <HorizontalFlowSection scrollContainerRef={scrollRef} active={isHero} />
+
+      {/* White interactive live output / briefing preview */}
+      <LiveOutputSection />
+
+      {/* Dark closing CTA + minimal editorial footer */}
+      <ClosingCtaSection
+        onBackToTop={() => {
+          scrollToTopRef.current?.();
+        }}
+      />
+
+      {/* Adaptive overlay scrollbar thumb (no track gutter) */}
+      <LandingScrollbar scrollContainerRef={scrollRef} active={isHero} />
     </div>
   );
 }
