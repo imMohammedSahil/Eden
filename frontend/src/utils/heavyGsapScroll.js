@@ -206,3 +206,107 @@ export function attachHeavyGsapScroll(
   eventTarget.addEventListener('touchstart', onTouchStart, { passive: true });
   eventTarget.addEventListener('touchmove', onTouchMove, { passive: false });
   eventTarget.addEventListener('scroll', onNativeScroll, { passive: true });
+  keyTarget.addEventListener('keydown', onKeyDown);
+  gsap.ticker.add(tick);
+
+  return {
+    scrollToTop: (duration = 1.45) => {
+      killTween();
+      state.tween = gsap.to(state, {
+        target: 0,
+        duration,
+        ease: 'power3.inOut',
+        onComplete: () => {
+          state.tween = null;
+        },
+      });
+    },
+    destroy: () => {
+      killTween();
+      gsap.ticker.remove(tick);
+      eventTarget.removeEventListener('wheel', onWheel);
+      eventTarget.removeEventListener('touchstart', onTouchStart);
+      eventTarget.removeEventListener('touchmove', onTouchMove);
+      eventTarget.removeEventListener('scroll', onNativeScroll);
+      if (onScroll) eventTarget.removeEventListener('scroll', onScroll);
+      keyTarget.removeEventListener('keydown', onKeyDown);
+    },
+  };
+}
+
+function findScrollableContainer(target, deltaY = 0) {
+  let node = target instanceof Element ? target : null;
+  const docEl = document.scrollingElement || document.documentElement;
+
+  while (node && node !== document.body && node !== docEl) {
+    const style = window.getComputedStyle(node);
+    const overflowY = style.overflowY;
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      node.scrollHeight > node.clientHeight + 2
+    ) {
+      if (deltaY === 0) return node;
+      const atTop = node.scrollTop <= 0;
+      const atBottom =
+        node.scrollTop + node.clientHeight >= node.scrollHeight - 1;
+      if ((deltaY < 0 && !atTop) || (deltaY > 0 && !atBottom)) {
+        return node;
+      }
+    }
+    node = node.parentElement;
+  }
+
+  if (docEl && docEl.scrollHeight > docEl.clientHeight + 2) {
+    return docEl;
+  }
+  return null;
+}
+
+/**
+ * Attaches heavy, acceleration-free GSAP scroll physics globally across all
+ * scrollable containers in the app (since `#root` uses `overflow: hidden` and
+ * routes like `/app`, `/operation/:id`, and `AppShell` scroll inside their own
+ * `overflow-y: auto` containers).
+ *
+ * Skips any event already handled (`e.defaultPrevented`), such as `LandingPage`.
+ */
+export function attachGlobalHeavyGsapScroll(configOverrides = {}) {
+  const config = { ...HEAVY_SCROLL_CONFIG, ...configOverrides };
+  const prefersReducedMotion = window.matchMedia(
+    '(prefers-reduced-motion: reduce)'
+  ).matches;
+  if (prefersReducedMotion) return () => {};
+
+  const states = new WeakMap();
+  const activeEls = new Set();
+  let lastTouchY = 0;
+  let activeTouchEl = null;
+
+  const getState = (el) => {
+    let state = states.get(el);
+    if (!state) {
+      state = {
+        current: el.scrollTop,
+        target: el.scrollTop,
+        lastAppliedTop: el.scrollTop,
+      };
+      states.set(el, state);
+    } else if (
+      !activeEls.has(el) &&
+      Math.abs(el.scrollTop - state.lastAppliedTop) > 4
+    ) {
+      state.current = el.scrollTop;
+      state.target = el.scrollTop;
+      state.lastAppliedTop = el.scrollTop;
+    }
+    return state;
+  };
+
+  const clampForEl = (el, val) => {
+    const max = Math.max(0, el.scrollHeight - el.clientHeight);
+    return Math.max(0, Math.min(max, val));
+  };
+
+  const onWheel = (e) => {
+    if (e.defaultPrevented || e.ctrlKey) return;
+    let delta = e.deltaY;
