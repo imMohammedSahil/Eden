@@ -80,14 +80,14 @@ function HeroLockup({
     return () => clearInterval(interval);
   }, [withCard, isZoomed, hasScrolled]);
 
-  const textFade = useTransform(progress, [0.1, 0.26], [1, 0]);
-  const textScale = useTransform(progress, [0, 0.28], [1, 1.08]);
+  const textFade = useTransform(progress, [0, 0.08], [1, 0], { clamp: true });
+  const textScale = useTransform(progress, [0, 0.12], [1, 1.06], { clamp: true });
 
   // Native-size expansion (width/height in vmax, no scale down-rasterization) so image stays 1:1 razor-sharp
-  const cardSize = useTransform(progress, [0, 0.42], ['10.5vmax', '118vmax']);
+  const cardSize = useTransform(progress, [0, 0.42], ['10.5vmax', '128vmax']);
   const cardRotate = useTransform(progress, [0, 0.34], [-5, 0]);
   const cardRadius = useTransform(progress, [0, 0.4], ['22px', '0px']);
-  const cardBorder = useTransform(progress, [0, 0.38], ['2.5px', '0px']);
+  const cardBorder = useTransform(progress, [0, 0.42], ['2.5px', '22px']);
   const cardX = useTransform(progress, [0, 0.4], [0, -110]);
   const cardY = useTransform(progress, [0, 0.4], [0, 65]);
   const bgScrimOpacity = useTransform(progress, [0.28, 0.42], [0, 0.35]);
