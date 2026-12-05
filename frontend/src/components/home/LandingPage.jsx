@@ -348,10 +348,10 @@ function StatementToken({ token, scrollYProgress }) {
   });
 
   const y = useTransform(scrollYProgress, (p) => {
-    if (p <= previewStart) return '115%';
+    if (p <= previewStart) return '100%';
     if (p < token.start) {
       const t = (p - previewStart) / (token.start - previewStart);
-      return `${(1 - t) * 115}%`;
+      return `${(1 - t) * 100}%`;
     }
     return '0%';
   });
@@ -360,7 +360,7 @@ function StatementToken({ token, scrollYProgress }) {
 
   return (
     <>
-      <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] mr-[0.26em]">
+      <span className="inline-block overflow-hidden align-baseline leading-[1.05] mr-[0.26em]">
         <motion.span
           style={{
             opacity,
