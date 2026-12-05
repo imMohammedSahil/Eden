@@ -85,7 +85,11 @@ function HeroLockup({
     return () => clearInterval(interval);
   }, [withCard, isZoomed, hasScrolled]);
 
-  const textFade = useTransform(progress, [0, 0.16], [1, 0], { clamp: true });
+  const textFade = useTransform(progress, (p) => {
+    if (p <= 0) return 1;
+    if (p >= 0.16) return 0;
+    return 1 - p / 0.16;
+  });
   const textScale = useTransform(progress, [0, 0.12], [1, 1.06], { clamp: true });
 
   // Native-size expansion (width/height in vmax, no scale down-rasterization) so image stays 1:1 razor-sharp
@@ -331,12 +335,16 @@ function HeroLockup({
 
 function StatementToken({ token, scrollYProgress }) {
   const previewStart = Math.max(0.45, token.start - 0.1);
-  const opacity = useTransform(
-    scrollYProgress,
-    [previewStart, token.start, token.end],
-    [0, 0.38, 1],
-    { clamp: true }
-  );
+  const opacity = useTransform(scrollYProgress, (p) => {
+    if (p <= previewStart) return 0;
+    if (p < token.start) {
+      return ((p - previewStart) / (token.start - previewStart)) * 0.38;
+    }
+    if (p < token.end) {
+      return 0.38 + ((p - token.start) / (token.end - token.start)) * 0.62;
+    }
+    return 1;
+  });
 
   const isDisplay = token.font === 'display';
 
@@ -399,7 +407,11 @@ export default function LandingPage() {
   });
 
   // Statement container enters cleanly over the green background
-  const statementOpacity = useTransform(scrollYProgress, [0.52, 0.59], [0, 1]);
+  const statementOpacity = useTransform(scrollYProgress, (p) => {
+    if (p <= 0.52) return 0;
+    if (p >= 0.59) return 1;
+    return (p - 0.52) / (0.59 - 0.52);
+  });
   const statementY = useTransform(scrollYProgress, [0.52, 0.61], [28, 0]);
 
   return (
