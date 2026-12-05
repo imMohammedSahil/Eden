@@ -1698,3 +1698,258 @@ function InlineClaimDossier({ claims = [], onBack, isDark = false, isMobile = fa
               <div
                 style={{
                   display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 10,
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '12px',
+                      fontWeight: 700,
+                      color: textColor,
+                    }}
+                  >
+                    {claimRefId}
+                  </span>
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10.5px',
+                      fontWeight: 700,
+                      letterSpacing: '0.08em',
+                      textTransform: 'uppercase',
+                      color: cfg.color,
+                    }}
+                  >
+                    {cfg.label}
+                  </span>
+                </div>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 600,
+                    letterSpacing: '0.1em',
+                    color: labelColor,
+                  }}
+                >
+                  ORIGIN: {sourceOrigin} · {confPct}% ({tierLabel})
+                </span>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.1em',
+                      textTransform: 'uppercase',
+                      color: labelColor,
+                    }}
+                  >
+                    EXTRACTED CLAIM STATEMENT
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!claimText) return;
+                      navigator.clipboard?.writeText(claimText);
+                      setCopiedId(idx);
+                      setTimeout(() => setCopiedId(null), 1600);
+                    }}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 5,
+                      padding: '4px 10px',
+                      borderRadius: 999,
+                      background: isDark ? '#141414' : '#F5F3EE',
+                      border: cardBorder,
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '10px',
+                      fontWeight: 600,
+                      letterSpacing: '0.08em',
+                      color: isCopied ? '#22C55E' : mutedColor,
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                    <span>{isCopied ? 'COPIED' : 'COPY'}</span>
+                  </button>
+                </div>
+
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: '16px',
+                    fontWeight: 600,
+                    lineHeight: 1.45,
+                    color: textColor,
+                    paddingLeft: 14,
+                    borderLeft: `3px solid ${cfg.color}`,
+                  }}
+                >
+                  &ldquo;{claimText}&rdquo;
+                </p>
+
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 8,
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    letterSpacing: '0.08em',
+                    color: labelColor,
+                  }}
+                >
+                  <span>WORDS: {wordCount}</span>
+                  <span>•</span>
+                  <span>MODALITY: MULTI-MODAL EXTRACTION</span>
+                </div>
+              </div>
+
+              {rationale && (
+                <p
+                  style={{
+                    margin: 0,
+                    fontFamily: "'Inter', sans-serif",
+                    fontSize: '13.5px',
+                    lineHeight: 1.55,
+                    color: isDark ? 'rgba(255, 255, 255, 0.82)' : '#262626',
+                  }}
+                >
+                  {rationale}
+                </p>
+              )}
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 'auto' }}>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10px',
+                    fontWeight: 700,
+                    letterSpacing: '0.12em',
+                    textTransform: 'uppercase',
+                    color: labelColor,
+                  }}
+                >
+                  NEWS ARTICLES &amp; CITATIONS ({sources.length})
+                </span>
+
+                {sources.length === 0 ? (
+                  <div
+                    style={{
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: '13px',
+                      color: mutedColor,
+                    }}
+                  >
+                    No external corroborating sources were returned for this statement.
+                  </div>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {sources.map((src, sIdx) => (
+                      <a
+                        key={sIdx}
+                        href={src.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group transition-transform duration-150 hover:-translate-y-0.5"
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          justifyContent: 'space-between',
+                          gap: 10,
+                          padding: '10px 12px',
+                          borderRadius: 12,
+                          background: isDark ? '#141414' : '#F5F3EE',
+                          textDecoration: 'none',
+                          color: textColor,
+                        }}
+                      >
+                        <div style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                          <div
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: '13px',
+                              fontWeight: 600,
+                              color: textColor,
+                            }}
+                          >
+                            {src.title || src.url}
+                          </div>
+                          {src.snippet && (
+                            <div
+                              style={{
+                                fontFamily: "'Inter', sans-serif",
+                                fontSize: '12px',
+                                lineHeight: 1.4,
+                                color: mutedColor,
+                              }}
+                            >
+                              {src.snippet}
+                            </div>
+                          )}
+                        </div>
+                        <ArrowUpRight size={14} style={{ color: '#FF551A', flexShrink: 0, marginTop: 2 }} />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ─── Alternating Editorial Section Band (Bitwip Tools Pattern) ──── */
+
+function EditorialSectionBand({
+  id,
+  title,
+  description,
+  ctaLabel,
+  onCta,
+  specs = [],
+  bottomSpec,
+  anchorRows = [],
+  card,
+  cardWidth = null,
+  activeView = 'default',
+  altContent = null,
+  reverse = false,
+  theme = 'dark',
+  isMobile = false,
+  scrollContainerRef = null,
+  stickyRunway = 0,
+}) {
+  const sectionRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    container: scrollContainerRef,
+    offset: ['start 0.92', 'end 0.14'],
+  });
+  const { scrollYProgress: stickyScrollProgress } = useScroll({
+    target: sectionRef,
+    container: scrollContainerRef,
+    offset: ['start start', 'end end'],
+  });
+  const smoothStickyProgress = useSpring(stickyScrollProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001,
+  });
+  const rawWaveProgress = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [0, 1, 1, 0]);
+  const waveProgress = useSpring(rawWaveProgress, {
