@@ -6,8 +6,26 @@
  */
 import { useState, useEffect, useCallback } from 'react';
 import { calcRiskScore } from '../services/riskScoring';
-import { getJobs } from '../services/api';
-import EXAMPLE_DOSSIERS from '../data/exampleDossiers.json';
+import { getJobs, DEMO_DOSSIERS } from '../services/api';
+
+const isValidOpId = (id) => {
+    const s = String(id);
+    if (s.startsWith('demo-')) return true;
+    const n = Number(id);
+    return Number.isFinite(n) && n >= 19 && s !== '20';
+};
+
+const opSortKey = (id) => {
+    const s = String(id);
+    if (s.startsWith('demo-')) return [0, -(Number(s.replace('demo-', '')) || 0)];
+    return [1, -(Number(id) || 0)];
+};
+
+const compareOps = (a, b) => {
+    const [ga, na] = opSortKey(a.id);
+    const [gb, nb] = opSortKey(b.id);
+    return ga !== gb ? ga - gb : na - nb;
+};
 
 const getFullMediaUrl = (url) => {
     if (!url) return null;
@@ -28,9 +46,9 @@ function readStorage() {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return [];
         const parsed = JSON.parse(raw);
-        // Only keep verified operations (#19, #21, #22) and purge everything older
+        // Keep bundled demo dossiers and verified operations (#19+, excluding #20)
         const filtered = Array.isArray(parsed)
-            ? parsed.filter((o) => Number(o.id) >= 19 && o.id !== 20 && String(o.id) !== '20')
+            ? parsed.filter((o) => isValidOpId(o.id))
             : [];
         if (filtered.length !== parsed.length) {
             writeStorage(filtered);
@@ -91,7 +109,7 @@ export function useOperationHistory() {
     const [operations, setOperations] = useState(() => {
         const stored = readStorage();
         if (stored.length > 0) return stored;
-        return EXAMPLE_DOSSIERS.map(mapBackendJobToOp).sort((a, b) => Number(b.id) - Number(a.id));
+        return DEMO_DOSSIERS.map(mapBackendJobToOp).sort(compareOps);
     });
 
     // Sync across tabs
@@ -118,9 +136,9 @@ export function useOperationHistory() {
                         const opsMap = new Map();
                         const backendAllIds = new Set(backendJobs.map((j) => String(j.id)));
 
-                        // 1. Populate from backend completed jobs with accurate calculated risk levels
+                        // 1. Populate from backend completed jobs + bundled demo dossiers
                         backendJobs
-                            .filter((j) => j.status === 'COMPLETED' && Number(j.id) >= 19 && j.id !== 20 && String(j.id) !== '20')
+                            .filter((j) => j.status === 'COMPLETED' && isValidOpId(j.id))
                             .forEach((j) => {
                                 opsMap.set(String(j.id), mapBackendJobToOp(j));
                             });
@@ -128,7 +146,7 @@ export function useOperationHistory() {
                         // 2. Preserve any local custom metadata, but ensure completed backend status ALWAYS WINS over stale 'pending'
                         prev.forEach((o) => {
                             const idStr = String(o.id);
-                            if (Number(o.id) >= 19 && o.id !== 20 && String(o.id) !== '20') {
+                            if (isValidOpId(o.id)) {
                                 if (opsMap.has(idStr)) {
                                     const backendOp = opsMap.get(idStr);
                                     opsMap.set(idStr, {
@@ -145,9 +163,9 @@ export function useOperationHistory() {
                             }
                         });
 
-                        // 3. Sort newest first (highest ID first)
+                        // 3. Keep bundled demo dossiers first, then newest backend jobs
                         const merged = Array.from(opsMap.values())
-                            .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
+                            .sort(compareOps)
                             .slice(0, MAX_ENTRIES);
 
                         writeStorage(merged);

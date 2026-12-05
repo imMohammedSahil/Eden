@@ -2,8 +2,17 @@ import EXAMPLE_DOSSIERS from '../data/exampleDossiers.json';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
 
-const findExampleDossier = (jobId) =>
-  EXAMPLE_DOSSIERS.find((d) => String(d.id) === String(jobId)) || null;
+export const DEMO_DOSSIERS = EXAMPLE_DOSSIERS.map((d) => ({
+  ...d,
+  id: `demo-${d.id}`,
+}));
+
+const findExampleDossier = (jobId) => {
+  const key = String(jobId);
+  return (
+    DEMO_DOSSIERS.find((d) => String(d.id) === key || String(d.id) === `demo-${key}`) || null
+  );
+};
 
 export const createJob = async (instagramUrl, analysisMode = 'text') => {
   const response = await fetch(`${API_BASE}/jobs/`, {
@@ -16,6 +25,10 @@ export const createJob = async (instagramUrl, analysisMode = 'text') => {
 };
 
 export const getJob = async (jobId) => {
+  if (String(jobId).startsWith('demo-')) {
+    const demo = findExampleDossier(jobId);
+    if (demo) return demo;
+  }
   try {
     const response = await fetch(`${API_BASE}/jobs/${jobId}/`);
     if (response.ok) return response.json();
@@ -32,15 +45,13 @@ export const getJobs = async () => {
     const response = await fetch(`${API_BASE}/jobs/`);
     if (response.ok) {
       const jobs = await response.json();
-      if (!Array.isArray(jobs)) return EXAMPLE_DOSSIERS;
-      const existingIds = new Set(jobs.map((j) => String(j.id)));
-      const missingExamples = EXAMPLE_DOSSIERS.filter((d) => !existingIds.has(String(d.id)));
-      return [...jobs, ...missingExamples];
+      if (!Array.isArray(jobs)) return DEMO_DOSSIERS;
+      return [...DEMO_DOSSIERS, ...jobs];
     }
   } catch {
     // Fall back to bundled example dossiers when backend is offline
   }
-  return EXAMPLE_DOSSIERS;
+  return DEMO_DOSSIERS;
 };
 
 export const getJobStatus = async (jobId) => {

@@ -15,7 +15,7 @@ export default function OperationsDirectory({ operations = [] }) {
       .then((jobs) => {
         if (!mounted || !Array.isArray(jobs)) return;
         const valid = jobs
-          .filter((j) => j.status === 'COMPLETED' && Number(j.id) >= 19 && j.id !== 20 && String(j.id) !== '20')
+          .filter((j) => j.status === 'COMPLETED' && (String(j.id).startsWith('demo-') || (Number(j.id) >= 19 && String(j.id) !== '20')))
           .map((j) => {
             const claims = j.claims?.length ? j.claims : (j.report?.report_data?.claims || []);
             const rawScore = j.report?.report_data?.overall_risk_score ?? null;
