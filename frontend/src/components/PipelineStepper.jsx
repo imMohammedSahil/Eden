@@ -468,54 +468,34 @@ export default function PipelineStepper({ processingPhase, jobId, activeStageInd
                   <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                     {stage.short}
                   </span>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
-      {/* Structured Label Card */}
+      {/* ── Compact Split Body: Active Focus + Live Notes ── */}
       <div
+        className="grid grid-cols-1 md:grid-cols-12"
         style={{
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "center",
-          textAlign: "center",
-          padding: "6px 8px 8px",
-          borderRadius: 6,
-          background: isActive ? "rgba(74,184,232,0.06)" : "transparent",
-          border: isActive ? "1px solid rgba(74,184,232,0.25)" : "1px solid transparent",
-          width: "100%",
-          boxSizing: "border-box",
-          transition: "all 0.25s",
+          background: "#FFFFFF",
         }}
       >
+        {/* Left: Active Stage Editorial Focus */}
         <div
+          className="md:col-span-5"
           style={{
-            fontFamily: "'Barlow Condensed', sans-serif",
-            fontSize: 14.5,
-            fontWeight: 700,
-            letterSpacing: "0.14em",
-            color: titleColor,
-            lineHeight: 1.1,
-            textShadow: isActive ? "0 0 10px rgba(74,184,232,0.5)" : "none",
+            padding: "16px 22px",
+            borderBottom: "1px solid rgba(17, 17, 17, 0.06)",
+            borderRight: "1px solid rgba(17, 17, 17, 0.06)",
+            display: "flex",
+            flexDirection: "column",
+            justifyContent: "space-between",
+            gap: 10,
           }}
         >
-          {stage.label}
-        </div>
-        <div
-          style={{
-            fontFamily: "'IBM Plex Mono', monospace",
-            fontSize: 8.5,
-            letterSpacing: "0.08em",
-            color: sublabelColor,
-            marginTop: 3,
-            lineHeight: 1.2,
-          }}
-        >
-          {stage.sublabel}
-        </div>
-
-        {/* Unified Status Pill — fixed height to prevent layout jumps */}
-        <div style={{ marginTop: 6, minHeight: 18, display: "flex", alignItems: "center" }}>
-          {isDone ? (
+          <div>
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
