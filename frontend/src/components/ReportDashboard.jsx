@@ -2809,7 +2809,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
                         },
                         {
                           title: 'Landing Page',
-                          desc: 'Explore Eden overview & dossiers',
+                          desc: 'About Eden & how it works',
                           onClick: () => navigate('/'),
                         },
                       ].map((item) => (
