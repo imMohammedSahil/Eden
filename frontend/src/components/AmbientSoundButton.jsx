@@ -430,3 +430,4 @@ export function AmbientSoundPill({ variant = "floating", placement = "top-right"
   );
 }
 
+export default AmbientSoundPill;
