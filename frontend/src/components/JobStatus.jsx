@@ -593,3 +593,88 @@ function ErrorView({ errorMessage, onStartOver }) {
           <RotateCcw
             size={13}
             color="#4ab8e8"
+            style={{ filter: "drop-shadow(0 0 4px rgba(74,184,232,0.8))" }}
+          />
+          <span
+            style={{
+              fontFamily: "'Barlow Condensed', sans-serif",
+              fontSize: 14,
+              fontWeight: 700,
+              letterSpacing: "0.18em",
+              color: "#4ab8e8",
+            }}
+          >
+            START OVER
+          </span>
+        </motion.button>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ─── Main Component ──────────────────────────────────────────── */
+
+export default function JobStatus({ jobId, onComplete, onReset }) {
+  const [status, setStatus] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Polling logic — Patched: Restored onComplete invocation on status transition to COMPLETED
+  useEffect(() => {
+    if (!jobId) return;
+    let cancelled = false;
+
+    const poll = async () => {
+      try {
+        const result = await getJobStatus(jobId);
+        if (!cancelled) {
+          setStatus(result);
+          setLoading(false);
+
+          if (result.status === "COMPLETED") {
+            clearInterval(interval);
+            onComplete?.(result.id, result);
+          } else if (result.status === "FAILED") {
+            clearInterval(interval);
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setStatus({ status: "FAILED", error_message: err.message || "UNKNOWN" });
+          setLoading(false);
+          clearInterval(interval);
+        }
+      }
+    };
+
+    poll();
+    const interval = setInterval(poll, 1000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [jobId, onComplete]);
+
+  return (
+    <div
+      style={{
+        width: "100%",
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        padding: 0,
+      }}
+    >
+      {/* Main content area */}
+      <div style={{ width: "100%" }}>
+        <AnimatePresence mode="wait">
+          {status?.status === "FAILED" ? (
+            <motion.div
+              key="error"
+              initial={{ opacity: 0, scale: 0.98 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <ErrorView
+                errorMessage={status.error_message}
+                onStartOver={onReset}
