@@ -1018,3 +1018,258 @@ function ClaimsStrip({ claims, isMobile, isTablet, scrollProgress = null, onMaxS
                     padding: '4px 11px',
                   }}
                 >
+                  <Icon size={11} strokeWidth={2.4} />
+                  {cfg.label}
+                </span>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '11.5px',
+                    color: 'rgba(255,255,255,0.38)',
+                  }}
+                >
+                  #{String(i + 1).padStart(2, '0')}
+                </span>
+              </div>
+
+              <span
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '16px',
+                  fontWeight: 500,
+                  lineHeight: 1.58,
+                  color: '#FFFFFF',
+                  flex: 1,
+                }}
+              >
+                {claim.claim_text ?? claim.text ?? claim.claim ?? `Claim ${i + 1}`}
+              </span>
+
+              <div
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '13px',
+                  fontWeight: 500,
+                  color: sourceUrl ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.35)',
+                  borderBottom: sourceUrl
+                    ? '1px solid rgba(255,255,255,0.22)'
+                    : '1px solid transparent',
+                  paddingBottom: 2,
+                  width: 'fit-content',
+                }}
+              >
+                <span>{sourceUrl ? 'Inspect evidence' : 'No external article'}</span>
+                {sourceUrl && <ArrowRight size={12} />}
+              </div>
+            </CardTag>
+          );
+        })}
+      </motion.div>
+    </div>
+  );
+}
+
+/* ─── 5. Forensic Transcript Panel ────────────────────────────── */
+
+function TranscriptPanel({
+  transcript,
+  selectedClaim,
+  analysisType,
+  mediaAssets,
+  isMobile,
+  isTablet,
+  colSpan,
+}) {
+  const containerRef = useRef(null);
+  const claimText = selectedClaim
+    ? selectedClaim.claim_text ?? selectedClaim.text ?? selectedClaim.claim ?? ''
+    : '';
+
+  const lines = Array.isArray(transcript)
+    ? transcript
+    : typeof transcript === 'string'
+      ? transcript.split('\n').filter(Boolean).map((t, i) => ({ text: t, timestamp: null, id: i }))
+      : [];
+
+  const isImageOrTextOnly =
+    analysisType === 'TEXT' ||
+    (mediaAssets?.some((a) => a.asset_type === 'IMAGE') &&
+      !mediaAssets?.some((a) => a.asset_type === 'AUDIO' || a.asset_type === 'VIDEO'));
+
+  const reason = isImageOrTextOnly
+    ? 'No spoken audio in this media. Claims are checked from on-screen text and visuals.'
+    : 'No spoken dialogue detected in this media.';
+
+  useEffect(() => {
+    if (!selectedClaim && containerRef.current) {
+      containerRef.current.scrollTop = 0;
+    }
+  }, [selectedClaim]);
+
+  const effectiveColSpan = colSpan ?? (isMobile ? 1 : lines.length > 0 ? 2 : 1);
+
+  return (
+    <Cell colSpan={effectiveColSpan} isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader
+        label="Spoken Words"
+        icon={FileText}
+        accentColor="#7CE87E"
+        rightContent={
+          lines.length === 0 ? (
+            <span
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.45)',
+                padding: '3px 9px',
+                borderRadius: 999,
+                background: 'rgba(255, 255, 255, 0.04)',
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+              }}
+            >
+              NO AUDIO
+            </span>
+          ) : null
+        }
+      />
+      <div
+        ref={containerRef}
+        className="custom-scrollbar"
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '16px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: lines.length === 0 ? 'center' : 'flex-start',
+          gap: 8,
+          maxHeight: '280px',
+          scrollbarWidth: 'thin',
+        }}
+      >
+        {lines.length === 0 && (
+          <div
+            style={{
+              padding: '14px 16px',
+              background: '#121212',
+              border: '1px solid rgba(255, 255, 255, 0.07)',
+              borderRadius: 12,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '12.5px',
+                fontWeight: 600,
+                color: '#FFFFFF',
+              }}
+            >
+              No Speech Track Detected
+            </div>
+            <div
+              style={{
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '12px',
+                color: 'rgba(255,255,255,0.52)',
+                lineHeight: 1.55,
+              }}
+            >
+              {reason}
+            </div>
+          </div>
+        )}
+        {lines.map((item, i) => {
+          const text = typeof item === 'string' ? item : item.text;
+          const ts = typeof item === 'string' ? null : item.timestamp;
+          const isMatch = claimText && text && text.toLowerCase().includes(claimText.slice(0, 24).toLowerCase());
+
+          return (
+            <div
+              key={i}
+              style={{
+                fontFamily: "'Inter', sans-serif",
+                fontSize: '12.5px',
+                lineHeight: 1.65,
+                color: isMatch ? '#FFFFFF' : 'rgba(255, 255, 255, 0.72)',
+                background: isMatch ? 'rgba(255, 85, 26, 0.12)' : 'transparent',
+                borderLeft: isMatch ? '2px solid #FF551A' : '2px solid transparent',
+                padding: '5px 10px',
+                borderRadius: 6,
+                display: 'flex',
+                gap: 10,
+              }}
+            >
+              {ts != null && (
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    color: '#FF551A',
+                    fontSize: '11px',
+                    flexShrink: 0,
+                    marginTop: 2,
+                  }}
+                >
+                  [{Math.floor(ts / 60)}:{String(Math.floor(ts % 60)).padStart(2, '0')}]
+                </span>
+              )}
+              <span>{text}</span>
+            </div>
+          );
+        })}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 6. Signal Distribution Cell ─────────────────────────────── */
+
+function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
+  const counts = claims.reduce((acc, c) => {
+    const v = getVerdict(c);
+    acc[v.label] = (acc[v.label] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const CATEGORIES = [
+    { label: 'Verified', cfg: VERDICT.verified, match: (l) => l === 'Verified' },
+    { label: 'Plausible', cfg: VERDICT.plausible, match: (l) => l === 'Plausible' },
+    { label: 'Unverified', cfg: VERDICT.unverified, match: (l) => l === 'Unverified' || l === 'Unverifiable' || l === 'Satire' },
+    { label: 'Misleading', cfg: VERDICT.misleading, match: (l) => l === 'Misleading' },
+    { label: 'False', cfg: VERDICT.false, match: (l) => l === 'False' || l === 'Likely False' || l === 'High Risk' },
+  ];
+
+  const rows = CATEGORIES.map(({ label, cfg, match }) => {
+    const count = Object.entries(counts).reduce((sum, [l, c]) => (match(l) ? sum + c : sum), 0);
+    return { label, count, cfg };
+  });
+
+  const max = Math.max(...rows.map((r) => r.count), 1);
+  const effectiveColSpan = colSpan ?? (isMobile ? 1 : 1);
+  const totalClaims = claims.length;
+
+  return (
+    <Cell colSpan={effectiveColSpan} isMobile={isMobile} isTablet={isTablet}>
+      <CellHeader
+        label="Verdict Breakdown"
+        icon={BarChart2}
+        accentColor="#BFA3FF"
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              color: 'rgba(255,255,255,0.48)',
+            }}
+          >
+            {totalClaims} {totalClaims === 1 ? 'CLAIM' : 'CLAIMS'}
+          </span>
+        }
+      />
+      <div
+        style={{
