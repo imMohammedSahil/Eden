@@ -763,3 +763,258 @@ function IntelligenceSummary({ jobData, claims }) {
               fontWeight: 600,
               color: hasUnverified ? '#FF551A' : '#7CE87E',
               letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+            }}
+          >
+            {hasUnverified ? 'Disputed Claims' : 'Verified'}
+          </span>
+        }
+      />
+      <div
+        style={{
+          padding: '22px 24px 20px',
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 18,
+        }}
+      >
+        <p
+          style={{
+            fontFamily: "'Inter', sans-serif",
+            fontSize: '15px',
+            lineHeight: 1.65,
+            color: 'rgba(255, 255, 255, 0.92)',
+            fontWeight: 400,
+            margin: 0,
+          }}
+        >
+          {summary || autoSummary}
+        </p>
+
+        {/* Hairline 3-stat footer strip */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(3, 1fr)',
+            gap: 12,
+            paddingTop: 14,
+            borderTop: '1px solid #1C1C1C',
+            marginTop: 'auto',
+          }}
+        >
+          <div>
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.42)',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Claims Checked
+            </div>
+            <div
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '18px',
+                fontWeight: 600,
+                color: '#FFFFFF',
+                marginTop: 4,
+              }}
+            >
+              {claims.length}
+            </div>
+          </div>
+          <div>
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.42)',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Trust Rate
+            </div>
+            <div
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '18px',
+                fontWeight: 600,
+                color: verifiedRate >= 70 ? '#7CE87E' : verifiedRate >= 40 ? '#FBBF24' : '#FF551A',
+                marginTop: 4,
+              }}
+            >
+              {verifiedRate}%
+            </div>
+          </div>
+          <div>
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '9.5px',
+                color: 'rgba(255,255,255,0.42)',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+              }}
+            >
+              Consistency
+            </div>
+            <div
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '16px',
+                fontWeight: 600,
+                color: '#FFFFFF',
+                marginTop: 5,
+              }}
+            >
+              {hasUnverified ? 'Disputed' : 'High Match'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 4. Claims Breakdown Strip (Full Width) ──────────────────── */
+
+function ClaimsStrip({ claims, isMobile, isTablet, scrollProgress = null, onMaxScrollChange = null }) {
+  const viewportRef = useRef(null);
+  const trackRef = useRef(null);
+  const [maxScrollX, setMaxScrollX] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      const vp = viewportRef.current;
+      const tr = trackRef.current;
+      if (!vp || !tr) return;
+      const innerWidth = Math.max(0, vp.clientWidth - 48);
+      const delta = Math.max(0, Math.ceil(tr.scrollWidth - innerWidth));
+      setMaxScrollX((prev) => (prev === delta ? prev : delta));
+      onMaxScrollChange?.(delta);
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    if (ro && viewportRef.current) ro.observe(viewportRef.current);
+    if (ro && trackRef.current) ro.observe(trackRef.current);
+    window.addEventListener('resize', measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [claims.length, isMobile, isTablet, onMaxScrollChange]);
+
+  const fallbackProgress = useSpring(0);
+  const trackX = useTransform(scrollProgress || fallbackProgress, [0, 1], [0, -maxScrollX]);
+
+  if (claims.length === 0) {
+    return (
+      <Cell colSpan={4} isMobile={isMobile} isTablet={isTablet}>
+        <CellHeader
+          label="Claims (0)"
+          icon={BarChart2}
+          accentColor="#FF551A"
+        />
+        <div style={{ padding: '20px 22px' }}>
+          <span
+            style={{
+              fontFamily: "'Inter', sans-serif",
+              fontSize: '13px',
+              color: 'rgba(255,255,255,0.45)',
+            }}
+          >
+            No claims extracted from this source.
+          </span>
+        </div>
+      </Cell>
+    );
+  }
+
+  return (
+    <div
+      ref={viewportRef}
+      style={{
+        width: 'calc(100% + 48px)',
+        minWidth: 0,
+        overflow: 'hidden',
+        margin: '-24px -24px -44px',
+        padding: '24px 24px 44px',
+      }}
+    >
+      <motion.div
+        ref={trackRef}
+        style={{
+          display: 'flex',
+          flexWrap: 'nowrap',
+          gap: 22,
+          width: claims.length === 1 ? '100%' : 'max-content',
+          x: maxScrollX > 0 ? trackX : 0,
+        }}
+      >
+        {claims.map((claim, i) => {
+          const cfg = getVerdict(claim);
+          const Icon = cfg.icon;
+          const sources = Array.isArray(claim.related_sources)
+            ? claim.related_sources
+            : Array.isArray(claim.sources)
+              ? claim.sources
+              : [];
+          const topSource = sources[0] ?? null;
+          const sourceUrl =
+            typeof topSource === 'string'
+              ? topSource
+              : topSource?.url || topSource?.link || null;
+
+          const CardTag = sourceUrl ? motion.a : motion.div;
+          const cardLinkProps = sourceUrl
+            ? { href: sourceUrl, target: '_blank', rel: 'noopener noreferrer' }
+            : {};
+
+          return (
+            <CardTag
+              key={claim.id ?? i}
+              {...cardLinkProps}
+              whileHover={sourceUrl ? { y: -6, scale: 1.015 } : undefined}
+              whileTap={sourceUrl ? { scale: 0.985 } : undefined}
+              transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 24,
+                padding: '26px 26px 24px',
+                borderRadius: 20,
+                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: 'linear-gradient(180deg, #1A1A1A 0%, #131313 100%)',
+                boxShadow: '0 10px 30px rgba(0, 0, 0, 0.3)',
+                cursor: sourceUrl ? 'pointer' : 'default',
+                flex: claims.length === 1 ? '1 1 100%' : '0 0 auto',
+                width: claims.length === 1 ? '100%' : isMobile ? 295 : 350,
+                minHeight: 285,
+                textAlign: 'left',
+                textDecoration: 'none',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+                <span
+                  style={{
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: 6,
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    fontWeight: 600,
+                    textTransform: 'uppercase',
+                    letterSpacing: '0.08em',
+                    color: cfg.color,
+                    background: cfg.bg,
+                    border: `1px solid ${cfg.border}`,
+                    borderRadius: 999,
+                    padding: '4px 11px',
+                  }}
+                >
