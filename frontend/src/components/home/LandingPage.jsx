@@ -23,10 +23,10 @@ function HeroLockup({ textColor, starColor, isZoomed }) {
       initial={{ scale: 0.44 }}
       animate={{ scale: isZoomed ? 1 : 0.44 }}
       transition={{
-        duration: 0.9,
-        ease: [0.16, 1, 0.3, 1],
+        duration: 1.35,
+        ease: [0.22, 1, 0.36, 1],
       }}
-      className="select-none text-center px-4 origin-center"
+      className="select-none text-center px-4 origin-center will-change-transform"
     >
       {/* Line 1: rises up from center cutoff */}
       <div className="overflow-hidden leading-[0.95] pb-[0.06em]">
@@ -111,7 +111,7 @@ export default function LandingPage() {
 
     const heroTimer = setTimeout(() => {
       setPhase('hero');
-    }, 2200);
+    }, 2050);
 
     return () => {
       clearTimeout(sweepTimer);
