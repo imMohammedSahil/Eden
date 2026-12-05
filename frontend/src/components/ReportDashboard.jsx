@@ -2208,3 +2208,258 @@ function EditorialSectionBand({
                                 borderRadius: 16,
                                 background: isDark
                                   ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
+                                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.26) 100%)',
+                                backdropFilter: 'blur(22px) saturate(190%)',
+                                WebkitBackdropFilter: 'blur(22px) saturate(190%)',
+                                border: isDark
+                                  ? '1px solid rgba(255, 255, 255, 0.14)'
+                                  : '1px solid rgba(255, 255, 255, 0.78)',
+                                boxShadow: isDark
+                                  ? 'inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 10px 28px -6px rgba(0, 0, 0, 0.5)'
+                                  : 'inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(17, 17, 17, 0.03), 0 10px 28px -6px rgba(17, 17, 17, 0.09)',
+                              }}
+                            >
+                              <div
+                                style={{
+                                  fontFamily: "'Geist Mono', monospace",
+                                  fontSize: '10.5px',
+                                  letterSpacing: '0.12em',
+                                  textTransform: 'uppercase',
+                                  color: labelColor,
+                                  marginBottom: 5,
+                                }}
+                              >
+                                {spec.label}
+                              </div>
+                              <div
+                                style={{
+                                  fontFamily: "'Inter', sans-serif",
+                                  fontSize: '15px',
+                                  lineHeight: 1.4,
+                                  color: textColor,
+                                  fontWeight: 600,
+                                }}
+                              >
+                                {spec.value}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {bottomSpec && (
+                        <div
+                          style={{
+                            paddingLeft: 14,
+                            borderLeft: '2px solid #FF551A',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: 4,
+                          }}
+                        >
+                          <div
+                            style={{
+                              fontFamily: "'Geist Mono', monospace",
+                              fontSize: '10.5px',
+                              letterSpacing: '0.12em',
+                              textTransform: 'uppercase',
+                              color: labelColor,
+                            }}
+                          >
+                            {bottomSpec.label}
+                          </div>
+                          <div
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: '14.5px',
+                              lineHeight: 1.55,
+                              color: mutedColor,
+                            }}
+                          >
+                            {bottomSpec.value}
+                          </div>
+                        </div>
+                      )}
+
+                      {anchorRows.length > 0 && (
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 2 }}>
+                          {anchorRows.map((row) => (
+                            <button
+                              key={row.label}
+                              type="button"
+                              onClick={() => {
+                                const el = document.getElementById(row.targetId);
+                                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                              }}
+                              className="group w-full text-left cursor-pointer transition-transform duration-150 hover:-translate-y-0.5"
+                              style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: 14,
+                                padding: '14px 18px',
+                                borderRadius: 16,
+                                background: isDark
+                                  ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
+                                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.28) 100%)',
+                                backdropFilter: 'blur(22px) saturate(190%)',
+                                WebkitBackdropFilter: 'blur(22px) saturate(190%)',
+                                border: isDark
+                                  ? '1px solid rgba(255, 255, 255, 0.14)'
+                                  : '1px solid rgba(255, 255, 255, 0.80)',
+                                boxShadow: isDark
+                                  ? 'inset 0 1px 1px rgba(255, 255, 255, 0.16), 0 10px 28px -6px rgba(0, 0, 0, 0.52)'
+                                  : 'inset 0 1px 1px rgba(255, 255, 255, 0.95), inset 0 -1px 1px rgba(17, 17, 17, 0.03), 0 10px 28px -6px rgba(17, 17, 17, 0.09)',
+                                color: textColor,
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                                <span
+                                  style={{
+                                    fontFamily: "'Geist Mono', monospace",
+                                    fontSize: '10.5px',
+                                    letterSpacing: '0.12em',
+                                    textTransform: 'uppercase',
+                                    color: labelColor,
+                                    padding: '4px 8px',
+                                    width: 78,
+                                    textAlign: 'center',
+                                    borderRadius: 6,
+                                    background: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(17, 17, 17, 0.05)',
+                                    flexShrink: 0,
+                                  }}
+                                >
+                                  {row.label}
+                                </span>
+                                <span
+                                  style={{
+                                    fontFamily: "'Inter', sans-serif",
+                                    fontSize: '14.5px',
+                                    fontWeight: 600,
+                                    color: row.accentColor || textColor,
+                                    overflow: 'hidden',
+                                    textOverflow: 'ellipsis',
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  {row.value}
+                                </span>
+                              </div>
+                              <span
+                                className="inline-flex items-center justify-center transition-transform duration-200 group-hover:rotate-90"
+                                style={{
+                                  width: 34,
+                                  height: 34,
+                                  borderRadius: '50%',
+                                  background: '#FF551A',
+                                  fontFamily: "'Geist Mono', monospace",
+                                  fontSize: '18px',
+                                  fontWeight: 700,
+                                  lineHeight: 1,
+                                  color: '#111111',
+                                  flexShrink: 0,
+                                }}
+                              >
+                                →
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      </div>
+    </section>
+  );
+}
+
+/* ─── Adaptive Overlay Scrollbar (Light / Dark Aware) ───────────── */
+
+function EditorialScrollbar({ scrollContainerRef }) {
+  const [metrics, setMetrics] = useState({ top: 0, height: 0, visible: false, overDark: false });
+  const [hovered, setHovered] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const dragRef = useRef({ startY: 0, startScrollTop: 0 });
+
+  useEffect(() => {
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      if (scrollHeight <= clientHeight + 2) {
+        setMetrics((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const pad = 6;
+      const trackH = Math.max(40, clientHeight - pad * 2);
+      const thumbH = Math.max(44, (clientHeight / scrollHeight) * trackH);
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      const thumbTop = (scrollTop / maxScroll) * (trackH - thumbH);
+      const thumbMidY = pad + thumbTop + thumbH / 2;
+
+      let overDark = false;
+      const bands = el.querySelectorAll('[data-band-theme]');
+      for (const band of bands) {
+        const rect = band.getBoundingClientRect();
+        if (rect.top <= thumbMidY && rect.bottom > thumbMidY) {
+          overDark = band.getAttribute('data-band-theme') === 'dark';
+          break;
+        }
+      }
+
+      setMetrics({ top: pad + thumbTop, height: thumbH, visible: true, overDark });
+    };
+
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    window.addEventListener('resize', update);
+
+    return () => {
+      el.removeEventListener('scroll', update);
+      ro.disconnect();
+      window.removeEventListener('resize', update);
+    };
+  }, [scrollContainerRef]);
+
+  useEffect(() => {
+    if (!dragging) return;
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+
+    const onMove = (e) => {
+      const { scrollHeight, clientHeight } = el;
+      const pad = 6;
+      const trackH = Math.max(40, clientHeight - pad * 2);
+      const thumbH = Math.max(44, (clientHeight / scrollHeight) * trackH);
+      const maxThumbTravel = Math.max(1, trackH - thumbH);
+      const maxScroll = Math.max(1, scrollHeight - clientHeight);
+      const deltaY = e.clientY - dragRef.current.startY;
+      el.scrollTop = dragRef.current.startScrollTop + (deltaY / maxThumbTravel) * maxScroll;
+    };
+
+    const onUp = () => setDragging(false);
+    window.addEventListener('pointermove', onMove);
+    window.addEventListener('pointerup', onUp);
+    return () => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+    };
+  }, [dragging, scrollContainerRef]);
+
+  if (!metrics.visible) return null;
+
+  const thumbColor = hovered || dragging ? '#FF551A' : metrics.overDark ? '#FFFFFF' : '#111111';
+
+  return (
+    <div
+      className="no-print"
+      onMouseEnter={() => setHovered(true)}
