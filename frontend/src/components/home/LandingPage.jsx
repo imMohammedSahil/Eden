@@ -87,7 +87,7 @@ function HeroLockup({
   const cardSize = useTransform(progress, [0, 0.48], ['10.5vmax', '114vmax']);
   const cardRotate = useTransform(progress, [0, 0.36], [-5, 0]);
   const cardRadius = useTransform(progress, [0, 0.44], ['22px', '0px']);
-  const cardBorder = useTransform(progress, [0, 0.42], ['2px', '0px']);
+  const cardBorder = useTransform(progress, [0, 0.42], ['2.5px', '0px']);
   const cardX = useTransform(progress, [0, 0.44], [0, -110]);
   const cardY = useTransform(progress, [0, 0.44], [0, 65]);
   const bgScrimOpacity = useTransform(progress, [0.3, 0.48], [0, 0.48]);
@@ -132,9 +132,8 @@ function HeroLockup({
 
       {/* Line 1: BEYOND [inline swapping 4-card deck] THE */}
       <div
-        className={`relative leading-[0.95] pb-[0.06em] ${
-          isZoomed ? 'overflow-visible' : 'overflow-hidden'
-        }`}
+        className={`relative leading-[0.95] pb-[0.06em] ${isZoomed ? 'overflow-visible' : 'overflow-hidden'
+          }`}
       >
         <div
           className="relative inline-flex items-center whitespace-nowrap justify-center tracking-[-0.03em] font-black uppercase"
@@ -225,7 +224,8 @@ function HeroLockup({
                           ease: [0.22, 1, 0.36, 1],
                         }}
                         style={{
-                          borderColor: card.rim,
+                          borderColor: '#FFFFFF',
+                          borderStyle: 'solid',
                           borderRadius: cardRadius,
                           borderWidth: cardBorder,
                         }}
@@ -279,9 +279,8 @@ function HeroLockup({
       {/* Line 2: HEADLINE + starburst */}
       <motion.div
         style={withCard ? { opacity: textFade, scale: textScale } : undefined}
-        className={`relative z-20 leading-[0.92] pt-[0.04em] pb-[0.08em] ${
-          isZoomed ? 'overflow-visible' : 'overflow-hidden'
-        }`}
+        className={`relative z-20 leading-[0.92] pt-[0.04em] pb-[0.08em] ${isZoomed ? 'overflow-visible' : 'overflow-hidden'
+          }`}
       >
         <div
           className="inline-flex items-baseline justify-center tracking-[0.01em] uppercase"
@@ -343,11 +342,10 @@ function StatementToken({ token, scrollYProgress }) {
             ? "'Spicy Rice', serif"
             : "'Plus Jakarta Sans', sans-serif",
         }}
-        className={`relative inline-block mr-[0.26em] ${
-          isDisplay
+        className={`relative inline-block mr-[0.26em] ${isDisplay
             ? 'font-normal tracking-[0.01em] text-[1.06em] align-baseline'
             : 'font-medium tracking-[-0.025em]'
-        }`}
+          }`}
       >
         {token.star && (
           <Starburst className="w-[0.34em] h-[0.34em] text-[#FF5A26] absolute -top-[0.18em] left-[46%] pointer-events-none" />
@@ -395,9 +393,8 @@ export default function LandingPage() {
   return (
     <div
       ref={scrollRef}
-      className={`relative h-screen w-full overflow-x-hidden bg-[#111111] ${
-        isHero ? 'overflow-y-auto' : 'overflow-y-hidden'
-      }`}
+      className={`relative h-screen w-full overflow-x-hidden bg-[#111111] ${isHero ? 'overflow-y-auto' : 'overflow-y-hidden'
+        }`}
     >
       {/* Intro base layer (pinkish-cream bg + dark ink text) */}
       <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5EAE4] flex items-center justify-center">
