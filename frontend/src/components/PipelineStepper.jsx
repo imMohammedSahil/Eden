@@ -345,57 +345,129 @@ export default function PipelineStepper({ processingPhase, jobId, activeStageInd
         {/* Top Meta Row */}
         <div
           style={{
-            width: 40,
-            height: 40,
-            borderRadius: "50%",
-            border: `1.5px solid ${nodeBorder}`,
-            background: nodeBg,
             display: "flex",
             alignItems: "center",
-            justifyContent: "center",
-            boxShadow: isDone
-              ? "0 0 16px rgba(60,184,120,0.3)"
-              : isActive
-              ? "0 0 20px rgba(74,184,232,0.4)"
-              : "none",
-            transition: "all 0.3s ease",
-            position: "relative",
-            zIndex: 1,
+            justifyContent: "space-between",
+            gap: 12,
+            marginBottom: 14,
+            flexWrap: "wrap",
           }}
         >
-          {isDone ? (
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ type: "spring", stiffness: 400, damping: 20 }}
+          <div style={{ display: "flex", alignItems: "center", gap: 9 }}>
+            <span
               style={{
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                width: "100%",
-                height: "100%",
-                lineHeight: 0,
+                width: 8,
+                height: 8,
+                borderRadius: "50%",
+                background: "#FF5A26",
+                animation: "eden-pulse-dot 1.4s ease-in-out infinite",
+                flexShrink: 0,
+              }}
+            />
+            <span
+              style={{
+                fontSize: 13.5,
+                fontWeight: 700,
+                letterSpacing: "-0.01em",
+                color: "#111111",
               }}
             >
-              <Check size={18} strokeWidth={2.8} color="#3cb878" style={{ display: "block", filter: "drop-shadow(0 0 6px rgba(60,184,120,0.8))" }} />
-            </motion.div>
-          ) : isActive ? (
-            <div style={{ animation: "eden-spin 1.2s linear infinite" }}>
-              <Loader2 size={17} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 6px rgba(74,184,232,0.9))" }} />
-            </div>
-          ) : (
+              Verification Desk
+            </span>
             <span
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 11,
-                fontWeight: 600,
-                color: "rgba(255,255,255,0.35)",
-                letterSpacing: "0.05em",
+                fontSize: 10,
+                color: "rgba(17, 17, 17, 0.45)",
               }}
             >
-              {String(index + 1).padStart(2, "0")}
+              · #{jobId ? String(jobId).toUpperCase().slice(0, 12) : "LIVE"}
             </span>
-          )}
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+            {processingPhase && (
+              <span
+                style={{
+                  fontSize: 11.5,
+                  fontWeight: 500,
+                  color: "rgba(17, 17, 17, 0.72)",
+                  background: "rgba(17, 17, 17, 0.05)",
+                  borderRadius: 999,
+                  padding: "4px 11px",
+                  maxWidth: 320,
+                  whiteSpace: "nowrap",
+                  overflow: "hidden",
+                  textOverflow: "ellipsis",
+                }}
+              >
+                {processingPhase}
+              </span>
+            )}
+            <span
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#111111",
+                fontVariantNumeric: "tabular-nums",
+              }}
+            >
+              {formatTime(elapsed)}
+            </span>
+          </div>
+        </div>
+
+        {/* 5-Segment Horizontal Progress Rail */}
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(5, minmax(0, 1fr))",
+            gap: 8,
+          }}
+        >
+          {STAGES.map((stage, i) => {
+            const isDone = i < activeStageIndex;
+            const isActive = i === activeStageIndex;
+
+            return (
+              <div key={stage.key} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                <div
+                  style={{
+                    height: 4,
+                    borderRadius: 999,
+                    background: "rgba(17, 17, 17, 0.08)",
+                    overflow: "hidden",
+                  }}
+                >
+                  <motion.div
+                    initial={false}
+                    animate={{
+                      width: isDone ? "100%" : isActive ? "65%" : "0%",
+                      backgroundColor: isDone ? "#1F7A4C" : "#FF5A26",
+                    }}
+                    transition={{ duration: 0.45, ease: "easeOut" }}
+                    style={{ height: "100%", borderRadius: 999 }}
+                  />
+                </div>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 4,
+                    fontSize: 11,
+                    fontWeight: isActive ? 700 : 500,
+                    color: isDone
+                      ? "#1F7A4C"
+                      : isActive
+                      ? "#111111"
+                      : "rgba(17, 17, 17, 0.4)",
+                  }}
+                >
+                  {isDone && <Check size={11} strokeWidth={2.7} />}
+                  <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    {stage.short}
+                  </span>
         </div>
       </div>
 
