@@ -214,3 +214,111 @@ export function AmbientSoundProvider({ children }) {
         initialized = true;
         cursorPosRef.current.x = e.clientX;
         cursorPosRef.current.y = e.clientY;
+        setCursorMoved(true);
+      }
+      cursorTargetRef.current.x = e.clientX;
+      cursorTargetRef.current.y = e.clientY;
+    };
+
+    const handleGlobalClick = (e) => {
+      setHasInteracted(true);
+      // If user clicked the Sound pill itself, toggleSound handles it
+      if (e.target && e.target.closest && e.target.closest("[data-eden-sound-toggle]")) {
+        return;
+      }
+      startPlayback();
+    };
+
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("click", handleGlobalClick, { once: true });
+    window.addEventListener("touchstart", handleGlobalClick, { once: true });
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("click", handleGlobalClick);
+      window.removeEventListener("touchstart", handleGlobalClick);
+      if (cursorAnimRef.current) {
+        cancelAnimationFrame(cursorAnimRef.current);
+      }
+    };
+  }, [hasInteracted, startPlayback]);
+
+  const toggleSound = useCallback(() => {
+    setHasInteracted(true);
+    const player = playerRef.current;
+    if (!player || !readyRef.current) {
+      pendingPlayRef.current = !pendingPlayRef.current;
+      setIsBuffering(pendingPlayRef.current);
+      return;
+    }
+
+    if (isPlaying) {
+      cancelFade();
+      player.pauseVideo();
+      setIsPlaying(false);
+    } else {
+      startPlayback();
+    }
+  }, [cancelFade, isPlaying, startPlayback]);
+
+  return (
+    <AmbientSoundContext.Provider
+      value={{
+        isPlaying,
+        isBuffering,
+        toggleSound,
+      }}
+    >
+      {children}
+
+      {/* Hidden YouTube audio-only IFrame host */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          left: -9999,
+          top: -9999,
+          width: 1,
+          height: 1,
+          opacity: 0,
+          pointerEvents: "none",
+          overflow: "hidden",
+        }}
+      >
+        <div ref={playerContainerRef} />
+      </div>
+
+      {/* Floating Cursor Auto-Pill (before first click) */}
+      {!hasInteracted && (
+        <div
+          ref={cursorPillRef}
+          aria-hidden="true"
+          className={`eden-audio-cursor-pill ${cursorMoved ? "is-visible" : ""}`}
+        >
+          <span className="eden-audio-cursor-dot" />
+          <span className="eden-audio-cursor-text">CLICK — TO ENABLE MUSIC</span>
+        </div>
+      )}
+
+      <style>{`
+        .eden-audio-cursor-pill {
+          position: fixed;
+          top: 0;
+          left: 0;
+          z-index: 999999;
+          pointer-events: none;
+          user-select: none;
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 15px;
+          background: #111111;
+          color: #F4F3EE;
+          border-radius: 999px;
+          border: 1px solid rgba(255, 255, 255, 0.16);
+          box-shadow: 0 12px 30px rgba(0, 0, 0, 0.32);
+          opacity: 0;
+          transform: translate3d(-9999px, -9999px, 0);
+          transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+          will-change: transform, opacity;
+        }
