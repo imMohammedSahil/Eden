@@ -310,3 +310,107 @@ export function attachGlobalHeavyGsapScroll(configOverrides = {}) {
   const onWheel = (e) => {
     if (e.defaultPrevented || e.ctrlKey) return;
     let delta = e.deltaY;
+    if (e.deltaMode === 1) delta *= 36;
+    else if (e.deltaMode === 2) delta *= window.innerHeight * 0.85;
+
+    const el = findScrollableContainer(e.target, delta);
+    if (!el) return;
+
+    e.preventDefault();
+    const state = getState(el);
+    const clampedDelta = Math.max(
+      -config.maxImpulse,
+      Math.min(config.maxImpulse, delta)
+    );
+    const nextTarget = state.target + clampedDelta * config.wheelMultiplier;
+    state.target = clampForEl(
+      el,
+      Math.max(
+        state.current - config.maxLead,
+        Math.min(state.current + config.maxLead, nextTarget)
+      )
+    );
+    activeEls.add(el);
+  };
+
+  const onTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    lastTouchY = e.touches[0].clientY;
+    activeTouchEl = findScrollableContainer(e.target, 0);
+  };
+
+  const onTouchMove = (e) => {
+    if (e.defaultPrevented || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY;
+    const delta = (lastTouchY - y) * config.touchMultiplier;
+    lastTouchY = y;
+
+    const el = activeTouchEl || findScrollableContainer(e.target, delta);
+    if (!el) return;
+
+    e.preventDefault();
+    const state = getState(el);
+    state.target = clampForEl(el, state.target + delta);
+    activeEls.add(el);
+  };
+
+  const onTouchEnd = () => {
+    activeTouchEl = null;
+  };
+
+  const tick = () => {
+    if (activeEls.size === 0) return;
+    const dt = gsap.ticker.deltaRatio(60);
+    const alpha = 1 - Math.pow(1 - config.alpha, dt);
+
+    activeEls.forEach((el) => {
+      if (!el.isConnected) {
+        activeEls.delete(el);
+        return;
+      }
+      const state = states.get(el);
+      if (!state) {
+        activeEls.delete(el);
+        return;
+      }
+
+      const max = Math.max(0, el.scrollHeight - el.clientHeight);
+      if (state.target > max) state.target = max;
+
+      const diff = state.target - state.current;
+      if (Math.abs(diff) < 0.08) {
+        state.current = state.target;
+        el.scrollTop = state.current;
+        state.lastAppliedTop = el.scrollTop;
+        activeEls.delete(el);
+        return;
+      }
+
+      const dt = gsap.ticker.deltaRatio(60);
+      const alpha = 1 - Math.pow(1 - config.alpha, dt);
+      const maxStep = config.maxStepPerFrame * dt;
+      let step = diff * alpha;
+      if (Math.abs(step) > maxStep) {
+        step = Math.sign(step) * maxStep;
+      }
+      state.current += step;
+      el.scrollTop = state.current;
+      state.lastAppliedTop = el.scrollTop;
+    });
+  };
+
+  window.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('touchstart', onTouchStart, { passive: true });
+  window.addEventListener('touchmove', onTouchMove, { passive: false });
+  window.addEventListener('touchend', onTouchEnd, { passive: true });
+  gsap.ticker.add(tick);
+
+  return () => {
+    gsap.ticker.remove(tick);
+    window.removeEventListener('wheel', onWheel);
+    window.removeEventListener('touchstart', onTouchStart);
+    window.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onTouchEnd);
+    activeEls.clear();
+  };
+}
