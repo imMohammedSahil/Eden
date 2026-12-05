@@ -508,3 +508,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     window.addEventListener("resize", measure);
     return () => {
       ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [recentOps.length]);
+
+  return (
+    <div
+      ref={scrollContainerRef}
+      className="scrollbar-hide"
+      style={{
+        position: "relative",
+        isolation: "isolate",
+        height: "100dvh",
+        overflowY: "auto",
+        overflowX: "hidden",
+        overscrollBehavior: "none",
+        background: "#111111",
+        color: "#F4F4F0",
+        fontFamily: "'Plus Jakarta Sans', 'Geist', sans-serif",
+      }}
+    >
+      <HomeScrollbar scrollContainerRef={scrollContainerRef} />
+      {/* ── Radial White Flood Overlay (Bottom Center -> Outward) ── */}
+      <motion.div
+        aria-hidden="true"
+        className="fixed inset-0 bg-white pointer-events-none z-0"
+        style={{ clipPath: whiteFloodClip }}
+      />
+      {/* ── Top Navigation Bar ────────────────────────────────────── */}
+      <header className="contents">
+        {/* Top-Left Brand Wordmark (Bitwip style) */}
+        <button
+          onClick={() => scrollContainerRef.current?.scrollTo({ top: 0, behavior: "smooth" })}
+          className="fixed top-6 left-6 md:left-12 z-40 inline-flex items-baseline gap-0.5 font-extrabold tracking-[-0.04em] text-xl md:text-2xl leading-none cursor-pointer bg-transparent border-0 p-0 uppercase mix-blend-difference text-white"
+          style={{ fontFamily: "'Unbounded', sans-serif" }}
+        >
+          <span>EDEN</span>
+          <Starburst size={11} color="#FF551A" className="translate-y-[1px]" />
+        </button>
+
+        {/* Right Nav Pill (Glassmorphism matching results navbar) */}
+        <nav
+          className="fixed top-5 right-6 md:right-12 z-40 flex items-center px-4 md:px-5 py-2 rounded-full"
+          style={{
+            background: "rgba(72, 72, 70, 0.78)",
+            backdropFilter: "blur(20px) saturate(160%)",
+            WebkitBackdropFilter: "blur(20px) saturate(160%)",
+            border: "none",
+            boxShadow: "0 8px 28px rgba(0, 0, 0, 0.14)",
+          }}
+        >
+          <button
+            onClick={scrollToTerminal}
+            className="px-1 py-0.5 text-[13px] font-medium tracking-[-0.01em] text-white/92 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+          >
+            Truth Desk
+          </button>
+        </nav>
+      </header>
+
+      {/* ── SECTION 1: Pinned Hero Fill Sequence ─────────────────── */}
+      <div ref={heroPinRef} className="relative z-10 h-[165dvh] w-full mix-blend-difference">
+        <section
+          onMouseMove={handleHeroMouseMove}
+          onMouseLeave={handleHeroMouseLeave}
+          className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center py-8 px-6 md:px-12"
+        >
+          <div
+            className="w-full flex flex-col items-center justify-center text-center"
+            style={{ perspective: "1100px" }}
+          >
+            {/* Giant Editorial Headline (3D Gyroscope) */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.08 }}
+              style={{
+                rotateX: gyroRotateX,
+                rotateY: gyroRotateY,
+                transformStyle: "preserve-3d",
+              }}
+              className="relative flex flex-col items-center select-none will-change-transform"
+            >
+              <motion.div
+                style={{
+                  x: topLayerX,
