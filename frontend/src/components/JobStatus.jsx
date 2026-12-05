@@ -168,3 +168,88 @@ function RedScanningLine() {
 
 function GridBg({ animated = false }) {
   return (
+    <div
+      aria-hidden
+      style={{
+        position: "absolute",
+        inset: 0,
+        backgroundImage:
+          "linear-gradient(rgba(74,184,232,0.035) 1px,transparent 1px),linear-gradient(90deg,rgba(74,184,232,0.035) 1px,transparent 1px)",
+        backgroundSize: "44px 44px",
+        animation: animated ? "js-grid-scroll 3s linear infinite" : "none",
+        opacity: 0.6,
+        pointerEvents: "none",
+      }}
+    />
+  );
+}
+
+/* ─── Loading / polling view ──────────────────────────────────── */
+
+function AnalyzingView() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 10,
+        padding: "40px 0 24px",
+      }}
+    >
+      <div style={{ position: "relative" }}>
+        {[0, 1].map((i) => (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              inset: 0,
+              borderRadius: "50%",
+              border: "1.5px solid rgba(74,184,232,0.4)",
+              animation: `js-pulse-ring 1.9s ease-out ${i * 0.95}s infinite`,
+            }}
+          />
+        ))}
+        <div
+          style={{
+            width: 52,
+            height: 52,
+            borderRadius: "50%",
+            background: "rgba(74,184,232,0.07)",
+            border: "1px solid rgba(74,184,232,0.35)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "0 0 24px rgba(74,184,232,0.2)",
+          }}
+        >
+          <div style={{ animation: "js-spin 1.4s linear infinite" }}>
+            <Loader2 size={22} color="#4ab8e8" style={{ filter: "drop-shadow(0 0 5px rgba(74,184,232,0.9))" }} />
+          </div>
+        </div>
+      </div>
+
+      <div style={{ textAlign: "center" }}>
+        <div
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: 10,
+            letterSpacing: "0.18em",
+            color: "#2a4050",
+          }}
+        >
+          ESTABLISHING PIPELINE...
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Error state ─────────────────────────────────────────────── */
+
+function ErrorView({ errorMessage, onStartOver }) {
+  const errType = parseErrorType(errorMessage);
+  const cfg = ERROR_TYPES[errType];
+  const Icon = cfg.icon;
+  const isRed = cfg.color === "#ff3b5c";
