@@ -19,8 +19,12 @@ body {
   overflow: hidden;
 }
 
-.eden-landing-scroll {
+.eden-landing-scroll,
+.eden-report-scroll {
   overscroll-behavior: none;
+}
+
+.eden-landing-scroll {
   scrollbar-width: none;
 }
 

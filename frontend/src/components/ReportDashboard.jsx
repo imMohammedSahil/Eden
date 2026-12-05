@@ -2670,7 +2670,8 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
         width: '100%',
         overflowY: 'auto',
         overflowX: 'hidden',
-        background: '#FFFFFF',
+        overscrollBehavior: 'none',
+        background: '#050505',
         color: '#111111',
         display: 'flex',
         flexDirection: 'column',
@@ -2898,8 +2899,9 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
       </header>
 
       {/* ── Editorial Dossier Header ── */}
+      <div className="no-print w-full" style={{ background: '#FFFFFF' }}>
       <div
-        className="no-print w-full mx-auto px-6 md:px-12 pt-28 pb-6"
+        className="w-full mx-auto px-6 md:px-12 pt-28 pb-6"
         style={{ maxWidth: 1400, boxSizing: 'border-box' }}
       >
         <div
@@ -2952,6 +2954,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
             <Starburst size={isMobile ? 16 : 22} color="#FF551A" className="ml-1 -translate-y-1" />
           </h1>
         </div>
+      </div>
       </div>
 
       {/* ── Alternating Editorial Sections ── */}
