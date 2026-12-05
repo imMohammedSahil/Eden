@@ -2,23 +2,34 @@ import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import PipelineStepper from "./PipelineStepper";
-import TubesBackground from "./TubesBackground";
-import { ArrowLeft, Play, Pause, RefreshCw } from "lucide-react";
+import LiquidTabSwitch from "./home/LiquidTabSwitch";
+import { ArrowLeft, ArrowRight, Play, Pause, RotateCcw } from "lucide-react";
+
+const MODE_OPTIONS = [
+  { id: "text", label: "Text / OCR" },
+  { id: "audio", label: "Audio / Speech" },
+];
 
 const DEMO_PHASES = [
-  { index: 0, label: "Acquire", phase: "Downloading media from Instagram (AUDIO mode)…" },
-  { index: 1, label: "Decode", phase: "Demuxing media container and validating streams…" },
-  { index: 2, label: "Transcribe", phase: "Transcribing audio with Whisper ASR…" },
-  { index: 3, label: "Extract", phase: "Running OCR text extraction on video frames…" },
-  { index: 4, label: "Analyze", phase: "Analyzing extracted content (Multi-Provider Gemini)…" },
+  { index: 0, label: "Source Capture", phase: "Opening shared link and saving media…" },
+  { index: 1, label: "Media Breakdown", phase: "Separating spoken audio and key frames…" },
+  { index: 2, label: "Speech Transcript", phase: "Listening through spoken statements…" },
+  { index: 3, label: "Visual Reading", phase: "Reading on-screen captions and headlines…" },
+  { index: 4, label: "Fact Synthesis", phase: "Weighing claims against primary sources…" },
 ];
 
 export default function PipelinePreview() {
   const [stageIdx, setStageIdx] = useState(0);
-  const [isAutoPlaying, setIsAutoPlaying] = useState(false);
+  const [isAutoPlaying, setIsAutoPlaying] = useState(true);
+  const [resetKey, setResetKey] = useState(0);
+  const [previewView, setPreviewView] = useState("truth-desk"); // 'truth-desk' | 'stepper'
+  const [demoActive, setDemoActive] = useState(false);
+  const [demoUrl, setDemoUrl] = useState("https://instagram.com/reel/C8xK2p9L");
+  const [demoMode, setDemoMode] = useState("text");
 
   useEffect(() => {
     if (!isAutoPlaying) return;
+    if (previewView === "truth-desk" && !demoActive) return;
     const timer = setInterval(() => {
       setStageIdx((prev) => (prev + 1) % DEMO_PHASES.length);
     }, 3200);
