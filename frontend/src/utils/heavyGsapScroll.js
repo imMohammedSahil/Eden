@@ -102,3 +102,107 @@ export function attachHeavyGsapScroll(
     if (e.deltaMode === 1) delta *= 36;
     else if (e.deltaMode === 2) delta *= scrollEl.clientHeight * 0.85;
 
+    const clampedDelta = Math.max(
+      -HEAVY_SCROLL_CONFIG.maxImpulse,
+      Math.min(HEAVY_SCROLL_CONFIG.maxImpulse, delta)
+    );
+    const nextTarget =
+      state.target + clampedDelta * HEAVY_SCROLL_CONFIG.wheelMultiplier;
+    state.target = clampTarget(
+      Math.max(
+        state.current - HEAVY_SCROLL_CONFIG.maxLead,
+        Math.min(state.current + HEAVY_SCROLL_CONFIG.maxLead, nextTarget)
+      )
+    );
+  };
+
+  const onTouchStart = (e) => {
+    if (e.touches.length !== 1) return;
+    killTween();
+    state.lastTouchY = e.touches[0].clientY;
+  };
+
+  const onTouchMove = (e) => {
+    if (e.defaultPrevented || e.touches.length !== 1) return;
+    const y = e.touches[0].clientY;
+    const rawDelta = state.lastTouchY - y;
+    if (respectNested && canNestedElementScroll(e.target, rawDelta)) {
+      state.lastTouchY = y;
+      return;
+    }
+    e.preventDefault();
+    state.lastTouchY = y;
+    state.target = clampTarget(
+      state.target + rawDelta * HEAVY_SCROLL_CONFIG.touchMultiplier
+    );
+  };
+
+  const onKeyDown = (e) => {
+    if (e.defaultPrevented) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target?.isContentEditable) {
+      return;
+    }
+    let step = 0;
+    if (e.key === 'ArrowDown') step = 90;
+    else if (e.key === 'ArrowUp') step = -90;
+    else if (e.key === 'PageDown' || (e.key === ' ' && !e.shiftKey)) {
+      step = scrollEl.clientHeight * 0.72;
+    } else if (e.key === 'PageUp' || (e.key === ' ' && e.shiftKey)) {
+      step = -scrollEl.clientHeight * 0.72;
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      killTween();
+      state.target = 0;
+      return;
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      killTween();
+      state.target = getMaxScroll();
+      return;
+    }
+    if (step !== 0) {
+      e.preventDefault();
+      killTween();
+      state.target = clampTarget(state.target + step);
+    }
+  };
+
+  const onNativeScroll = () => {
+    if (Math.abs(scrollEl.scrollTop - state.lastAppliedTop) > 4) {
+      state.target = scrollEl.scrollTop;
+      state.current = scrollEl.scrollTop;
+      state.lastAppliedTop = scrollEl.scrollTop;
+    }
+  };
+
+  const tick = () => {
+    const maxScroll = getMaxScroll();
+    if (state.target > maxScroll) state.target = maxScroll;
+    const diff = state.target - state.current;
+    if (Math.abs(diff) < 0.08) {
+      if (state.current !== state.target) {
+        state.current = state.target;
+        scrollEl.scrollTop = state.current;
+        state.lastAppliedTop = scrollEl.scrollTop;
+      }
+      return;
+    }
+
+    const dt = gsap.ticker.deltaRatio(60);
+    const alpha = 1 - Math.pow(1 - HEAVY_SCROLL_CONFIG.alpha, dt);
+    const maxStep = HEAVY_SCROLL_CONFIG.maxStepPerFrame * dt;
+    let step = diff * alpha;
+    if (Math.abs(step) > maxStep) {
+      step = Math.sign(step) * maxStep;
+    }
+    state.current += step;
+
+    scrollEl.scrollTop = state.current;
+    state.lastAppliedTop = scrollEl.scrollTop;
+  };
+
+  eventTarget.addEventListener('wheel', onWheel, { passive: false });
+  eventTarget.addEventListener('touchstart', onTouchStart, { passive: true });
+  eventTarget.addEventListener('touchmove', onTouchMove, { passive: false });
+  eventTarget.addEventListener('scroll', onNativeScroll, { passive: true });
