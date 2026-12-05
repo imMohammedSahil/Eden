@@ -253,3 +253,258 @@ function CellHeader({ label, icon: Icon, rightContent, accentColor = '#FF551A' }
       }}
     >
       <div style={{ display: 'flex', alignItems: 'center' }}>
+        <span
+          style={{
+            fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+            fontSize: '10.5px',
+            fontWeight: 600,
+            letterSpacing: '0.14em',
+            textTransform: 'uppercase',
+            color: 'rgba(255, 255, 255, 0.65)',
+          }}
+        >
+          {label}
+        </span>
+      </div>
+      {rightContent}
+    </div>
+  );
+}
+
+function Tag({ children }) {
+  return (
+    <span
+      style={{
+        fontFamily: "'Geist Mono', 'IBM Plex Mono', monospace",
+        fontSize: '10px',
+        letterSpacing: '0.06em',
+        textTransform: 'uppercase',
+        color: 'rgba(255, 255, 255, 0.68)',
+        background: 'rgba(255, 255, 255, 0.05)',
+        border: '1px solid rgba(255, 255, 255, 0.10)',
+        borderRadius: 999,
+        padding: '3px 10px',
+      }}
+    >
+      {children}
+    </span>
+  );
+}
+
+/* ─── 1. Media Preview Cell ───────────────────────────────────── */
+
+function MediaPreview({ jobData }) {
+  const instagramUrl = jobData?.instagram_url ?? jobData?.url ?? jobData?.input_url ?? null;
+  const isUpload = jobData?.ingestion_source === 'UPLOAD' || !instagramUrl;
+  const originalFile = jobData?.original_filename ?? null;
+
+  const assets = jobData?.media_assets ?? [];
+  const videoAsset = assets.find((a) => a.asset_type === 'VIDEO');
+  const imageAsset = assets.find((a) => a.asset_type === 'IMAGE');
+  const audioAsset = assets.find((a) => a.asset_type === 'AUDIO');
+  const frameAsset = assets.find((a) => a.asset_type === 'FRAME_DIRECTORY');
+
+  const getFullUrl = (url) => {
+    if (!url) return null;
+    if (url.startsWith('http')) return url;
+    const cleanPath = url.startsWith('/') ? url : `/${url}`;
+    const mediaPath = cleanPath.startsWith('/media/') ? cleanPath : `/media${cleanPath}`;
+    const apiHost = import.meta.env.VITE_API_BASE_URL
+      ? import.meta.env.VITE_API_BASE_URL.replace('/api', '')
+      : 'http://localhost:8000';
+    return `${apiHost}${mediaPath}`;
+  };
+
+  const rawUrl =
+    videoAsset?.file_url ??
+    imageAsset?.file_url ??
+    audioAsset?.file_url ??
+    frameAsset?.metadata?.frames?.[0]?.thumbnail_url ??
+    null;
+  const mediaUrl = getFullUrl(rawUrl);
+  const isVideo = !!videoAsset;
+  const isAudio = !!audioAsset && !videoAsset && !imageAsset;
+
+  const platform = isUpload
+    ? 'Local Upload'
+    : instagramUrl?.includes('instagram')
+      ? 'Instagram'
+      : instagramUrl?.includes('tiktok')
+        ? 'TikTok'
+        : instagramUrl?.includes('youtube')
+          ? 'YouTube'
+          : 'Web Media';
+
+  const cleanHost = (() => {
+    if (isUpload) return originalFile || 'Local Upload';
+    if (!instagramUrl) return '';
+    try {
+      const raw = instagramUrl.startsWith('http') ? instagramUrl : `https://${instagramUrl}`;
+      return new URL(raw).hostname.replace(/^www\./, '');
+    } catch {
+      return instagramUrl.replace(/^https?:\/\/(www\.)?/, '').split('/')[0];
+    }
+  })();
+
+  const duration = jobData?.media_duration ?? jobData?.duration ?? null;
+  const handle = jobData?.source_handle ?? jobData?.handle ?? null;
+  const createdAt = jobData?.created_at ?? null;
+
+  const formatDur = (s) => {
+    if (!s) return null;
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60);
+    return `${m}:${String(sec).padStart(2, '0')}`;
+  };
+
+  const TapeStrip = ({ style }) => (
+    <svg
+      viewBox="0 0 120 34"
+      fill="none"
+      aria-hidden="true"
+      style={{
+        position: 'absolute',
+        width: 112,
+        height: 32,
+        pointerEvents: 'none',
+        zIndex: 3,
+        filter: 'drop-shadow(0 2px 3px rgba(17, 17, 17, 0.14))',
+        ...style,
+      }}
+    >
+      <path
+        d="M5 2 L114 2 L118 6 L113 10 L119 15 L114 20 L118 25 L113 31 L6 31 L2 26 L7 21 L1 16 L6 11 L2 6 Z"
+        fill="rgba(244, 231, 146, 0.84)"
+      />
+    </svg>
+  );
+
+  return (
+    <div style={{ padding: '18px 14px 22px', position: 'relative' }}>
+      <motion.section
+        initial={{ opacity: 0, y: 12, rotate: 2.2 }}
+        animate={{ opacity: 1, y: 0, rotate: 2.2 }}
+        whileHover={{
+          y: -6,
+          rotate: 0.6,
+          boxShadow: '0 32px 64px -14px rgba(17, 17, 17, 0.34), 0 12px 26px -6px rgba(17, 17, 17, 0.18)',
+        }}
+        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+        style={{
+          position: 'relative',
+          background: '#FFFFFF',
+          padding: '16px 16px 20px',
+          borderRadius: 2,
+          boxShadow: '0 24px 48px -14px rgba(17, 17, 17, 0.25), 0 8px 20px -6px rgba(17, 17, 17, 0.12)',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+          transformOrigin: 'center center',
+        }}
+      >
+        <TapeStrip style={{ top: -12, right: -26, transform: 'rotate(24deg)' }} />
+        <TapeStrip style={{ bottom: -12, left: -26, transform: 'rotate(22deg)' }} />
+
+        <div
+          style={{
+            width: '100%',
+            background: '#050505',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden',
+            position: 'relative',
+            height: mediaUrl && !isAudio ? 320 : undefined,
+            minHeight: 220,
+          }}
+        >
+          {mediaUrl ? (
+            isVideo ? (
+              <video
+                src={mediaUrl}
+                controls
+                preload="metadata"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+            ) : isAudio ? (
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8, padding: 24 }}>
+                <Mic size={24} style={{ color: '#FF551A' }} />
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                    color: '#A0A0A0',
+                  }}
+                >
+                  Audio Only
+                </span>
+                <audio src={mediaUrl} controls style={{ width: '190px', height: '30px' }} />
+              </div>
+            ) : (
+              <img
+                src={mediaUrl}
+                alt="Media Preview"
+                style={{
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'contain',
+                  display: 'block',
+                }}
+              />
+            )
+          ) : (
+            <Film size={24} strokeWidth={1.5} style={{ color: 'rgba(255, 255, 255, 0.22)' }} />
+          )}
+        </div>
+
+        {/* Polaroid bottom chin */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: 12,
+            paddingTop: 2,
+            minHeight: 40,
+          }}
+        >
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
+            {handle && (
+              <div
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '13.5px',
+                  fontWeight: 600,
+                  color: '#111111',
+                  overflow: 'hidden',
+                  textOverflow: 'ellipsis',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {handle}
+              </div>
+            )}
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 7,
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '10.5px',
+                letterSpacing: '0.1em',
+                textTransform: 'uppercase',
+                color: '#555555',
+              }}
+            >
+              <span style={{ color: '#111111', fontWeight: 600 }}>{platform}</span>
+              {duration && (
+                <>
+                  <span style={{ color: '#CCCCCC' }}>•</span>
