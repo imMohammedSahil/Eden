@@ -83,4 +83,89 @@ class GeminiProvider(BaseAnalysisProvider):
             self.client = None
         self.model_name = "gemini-2.5-flash"
 
+    def name(self) -> str:
+        return "Gemini"
+
+    def analyze(self, ocr_text: str, transcript_text: str, analysis_type: str = 'FULL') -> AnalysisProviderResult:
+        if not self.client:
+            return AnalysisProviderResult(False, {}, self.name(), "API key missing or library not installed", is_recoverable=False)
+
+        from google.genai import types
+        
+        mode_instruction = ""
+        if analysis_type == 'TEXT':
+            mode_instruction = "You are running in TEXT ONLY mode. Focus EXCLUSIVELY on evaluating the provided visual OCR text."
+        elif analysis_type == 'AUDIO':
+            mode_instruction = "You are running in AUDIO ONLY mode. Focus EXCLUSIVELY on evaluating the provided audio transcript."
+
+        prompt = f"""
+        You are an expert fact-checking AI. Extract factual claims and classify them.
+        {mode_instruction}
+        
+        Requirements:
+        1. Produce explainable reasoning in 'contextual_reasoning'.
+        2. Strictly use 'UNVERIFIED' if evidence is noisy or insufficient.
+        3. Identify EXACT references in 'transcript_reference' or 'ocr_reference'.
+        4. Deduplicate similar assertions.
+        5. Generate a concise search engine query in 'search_query' containing keywords to look up evidence. E.g. 'nightmare frequency left sleepers' or 'donald trump google investment'.
+        6. In the summary, EXPLICITLY identify if any claim is an absolute undeniable factual truth (like 'water is wet' or 'the sun rises in the east'). Describe subjective or contextual claims as unverified.
+        7. In 'risk_explanation', write a concise 2-sentence rationale for the overall misinformation risk:
+           - Sentence 1: state the dominant pattern observed across the claims (e.g. the proportion of unverified or false claims and their subject matter).
+           - Sentence 2: state the practical implication — what a careful reader or listener should watch out for when consuming this content.
+           - Do NOT mention a numeric score. Write for a general, non-technical audience.
+        8. In 'editorial_copy', write tailored, plain-language newsroom statements for each dossier section (1-2 crisp sentences each, grounded in this specific post's claims, speech, and on-screen text; avoid robotic boilerplate or technical jargon).
+
+        OCR Text: {ocr_text}
+        Transcript: {transcript_text}
+        """
+
+        try:
+            response = self.client.models.generate_content(
+                model=self.model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    response_mime_type="application/json",
+                    response_schema=ReportModel,
+                    temperature=0.2,
+                )
+            )
+            return AnalysisProviderResult(True, json.loads(response.text), self.name())
+        except Exception as e:
+            err_str = str(e)
+            
+            # Cascade failover to highly available alternative Gemini models (each has its own separate quota)
+            if "503" in err_str or "429" in err_str or "exhausted" in err_str.lower() or "overloaded" in err_str.lower():
+                fallback_models = ["gemini-2.5-flash-lite", "gemini-3.8-flash"]
+                for fallback_model in fallback_models:
+                    logger.warning(f"Gemini {self.model_name} rate-limited/overloaded. Trying fallback: {fallback_model}...")
+                    try:
+                        response = self.client.models.generate_content(
+                            model=fallback_model,
+                            contents=prompt,
+                            config=types.GenerateContentConfig(
+                                response_mime_type="application/json",
+                                response_schema=ReportModel,
+                                temperature=0.2,
+                            )
+                        )
+                        return AnalysisProviderResult(True, json.loads(response.text), f"{self.name()} ({fallback_model} fallback)")
+                    except Exception as retry_e:
+                        logger.warning(f"Fallback model {fallback_model} also failed: {retry_e}")
+                        err_str = f"Primary error: {str(e)} | Last fallback error: {str(retry_e)}"
+
+            with open("celery_gemini_error.txt", "w") as f:
+                f.write(err_str)
+
+            # Classify error: 429 and 5xx are usually recoverable via pipeline failover
+            is_recoverable = "429" in err_str or "500" in err_str or "503" in err_str or "exhausted" in err_str.lower()
+            return AnalysisProviderResult(False, {}, self.name(), err_str, is_recoverable=is_recoverable)
+
+# ─── Hugging Face Provider ────────────────────────────────────────────────────
+
+class HuggingFaceProvider(BaseAnalysisProvider):
+    def __init__(self, model_id: str):
+        self.model_id = model_id
+        self.api_key = os.environ.get("HUGGINGFACE_API_KEY")
+
+    def name(self) -> str:
 # Playwright support initialization added.
