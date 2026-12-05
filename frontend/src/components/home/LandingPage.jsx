@@ -24,19 +24,20 @@ const HERO_CARDS = [
 ];
 
 const STATEMENT_TOKENS = [
-  { text: 'Eden', font: 'sans', start: 0.55, end: 0.6 },
-  { text: 'uncovers', font: 'sans', start: 0.58, end: 0.63 },
-  { text: 'hidden', font: 'sans', start: 0.61, end: 0.66, breakAfter: true },
-  { text: 'connections', font: 'sans', start: 0.64, end: 0.69 },
-  { text: 'in', font: 'sans', start: 0.67, end: 0.72 },
-  { text: 'Public Records', font: 'display', start: 0.7, end: 0.77, breakAfter: true },
-  { text: 'and', font: 'sans', start: 0.75, end: 0.8 },
-  { text: 'turns', font: 'sans', start: 0.78, end: 0.83 },
-  { text: 'scattered', font: 'sans', start: 0.81, end: 0.86 },
-  { text: 'files', font: 'sans', start: 0.84, end: 0.89, breakAfter: true },
-  { text: 'into', font: 'sans', start: 0.87, end: 0.92 },
-  { text: 'verified', font: 'sans', start: 0.9, end: 0.95, star: true },
-  { text: 'clarity.', font: 'sans', start: 0.92, end: 0.97 },
+  { text: 'Eden', font: 'sans', start: 0.55, end: 0.59 },
+  { text: 'investigates', font: 'sans', start: 0.57, end: 0.62 },
+  { text: "what's", font: 'sans', start: 0.6, end: 0.65 },
+  { text: 'unseen', font: 'sans', start: 0.63, end: 0.68, breakAfter: true },
+  { text: 'across', font: 'sans', start: 0.66, end: 0.71 },
+  { text: 'Public Data', font: 'display', start: 0.69, end: 0.75, breakAfter: true },
+  { text: 'and', font: 'sans', start: 0.73, end: 0.78 },
+  { text: 'turns', font: 'sans', start: 0.76, end: 0.81 },
+  { text: 'scattered', font: 'sans', start: 0.79, end: 0.84 },
+  { text: 'evidence', font: 'sans', start: 0.82, end: 0.87, breakAfter: true },
+  { text: 'into', font: 'sans', start: 0.85, end: 0.9 },
+  { text: 'one', font: 'sans', start: 0.88, end: 0.93 },
+  { text: 'clear', font: 'sans', start: 0.9, end: 0.95 },
+  { text: 'story.', font: 'sans', start: 0.92, end: 0.97 },
 ];
 
 function Starburst({ className = '' }) {
