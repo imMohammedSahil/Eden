@@ -106,7 +106,7 @@ function HeroLockup({
       {withCard ? (
         <motion.div
           style={{ opacity: textFade }}
-          className="relative z-20 mb-5"
+          className="relative z-20 mb-8"
         >
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -123,7 +123,7 @@ function HeroLockup({
         </motion.div>
       ) : (
         <p
-          className="mb-5 text-[clamp(0.95rem,1.55vw,1.35rem)] font-medium opacity-0 pointer-events-none select-none"
+          className="mb-8 text-[clamp(0.95rem,1.55vw,1.35rem)] font-medium opacity-0 pointer-events-none select-none"
           aria-hidden="true"
         >
           The intelligence platform that goes
