@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import PipelineStepper from "./PipelineStepper";
 import TubesBackground from "./TubesBackground";
 import { ArrowLeft, Play, Pause, RefreshCw } from "lucide-react";
