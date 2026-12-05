@@ -102,24 +102,89 @@ export default function PipelinePreview() {
             Back to Workspace
           </Link>
 
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <div
+              style={{
+                display: "inline-flex",
+                background: "#FFFFFF",
+                border: "1px solid rgba(17,17,17,0.12)",
+                borderRadius: 999,
+                padding: 3,
+                gap: 2,
+              }}
+            >
+              {[
+                { id: "truth-desk", label: "Truth Desk Swap" },
+                { id: "stepper", label: "Stepper Only" },
+              ].map((tab) => {
+                const active = previewView === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => {
+                      setPreviewView(tab.id);
+                      if (tab.id === "stepper") setIsAutoPlaying(true);
+                    }}
+                    style={{
+                      fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      padding: "5px 12px",
+                      borderRadius: 999,
+                      border: "none",
+                      cursor: "pointer",
+                      background: active ? "#111111" : "transparent",
+                      color: active ? "#FFFFFF" : "rgba(17,17,17,0.65)",
+                      transition: "all 0.2s",
+                    }}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
             <button
+              type="button"
+              onClick={handleReset}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 7,
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 12.5,
+                fontWeight: 600,
+                color: "#111111",
+                background: "#FFFFFF",
+                border: "1px solid rgba(17,17,17,0.14)",
+                borderRadius: 999,
+                padding: "8px 16px",
+                cursor: "pointer",
+                transition: "all 0.2s",
+              }}
+            >
+              <RotateCcw size={13} />
+              Reset
+            </button>
+
+            <button
+              type="button"
               onClick={() => setIsAutoPlaying(!isAutoPlaying)}
               style={{
                 display: "inline-flex",
                 alignItems: "center",
                 gap: 7,
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 11,
-                letterSpacing: "0.12em",
-                color: isAutoPlaying ? "#000000" : "#4ab8e8",
-                background: isAutoPlaying ? "#4ab8e8" : "rgba(74,184,232,0.08)",
-                border: "1px solid #4ab8e8",
-                borderRadius: 6,
-                padding: "6px 14px",
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 12.5,
+                fontWeight: 600,
+                color: "#FFFFFF",
+                background: isAutoPlaying ? "#FF5A26" : "#111111",
+                border: "1px solid transparent",
+                borderRadius: 999,
+                padding: "8px 18px",
                 cursor: "pointer",
                 transition: "all 0.2s",
-                fontWeight: 600,
               }}
             >
               {isAutoPlaying ? <Pause size={13} /> : <Play size={13} />}
