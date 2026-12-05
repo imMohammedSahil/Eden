@@ -423,3 +423,88 @@ function ErrorView({ errorMessage, onStartOver }) {
                 fontFamily: "'Barlow Condensed', sans-serif",
                 fontSize: "clamp(22px,4vw,30px)",
                 fontWeight: 800,
+                letterSpacing: "0.14em",
+                color: cfg.color,
+                textShadow: `0 0 20px ${cfg.color}55`,
+                lineHeight: 1,
+                marginBottom: 6,
+              }}
+            >
+              {cfg.title}
+            </div>
+            <div
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 10,
+                letterSpacing: "0.18em",
+                color: `${cfg.color}88`,
+                marginBottom: 18,
+                textTransform: "uppercase",
+              }}
+            >
+              {cfg.subtitle}
+            </div>
+
+            {/* Separator */}
+            <div
+              style={{
+                height: 1,
+                background: `linear-gradient(90deg,transparent,${cfg.color}44,transparent)`,
+                margin: "0 auto 18px",
+                maxWidth: 360,
+              }}
+            />
+
+            <p
+              style={{
+                fontFamily: "'IBM Plex Mono', monospace",
+                fontSize: 11.5,
+                lineHeight: 1.75,
+                color: "#4a6070",
+                margin: "0 0 14px",
+              }}
+            >
+              {cfg.body}
+            </p>
+
+            {/* Hint box */}
+            <div
+              style={{
+                background: `${cfg.color}08`,
+                border: `1px solid ${cfg.color}22`,
+                borderRadius: 6,
+                padding: "10px 16px",
+                marginTop: 4,
+              }}
+            >
+              <div
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 9,
+                  letterSpacing: "0.14em",
+                  color: `${cfg.color}66`,
+                  marginBottom: 4,
+                }}
+              >
+                RECOMMENDED ACTION
+              </div>
+              <p
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 10.5,
+                  color: `${cfg.color}aa`,
+                  margin: 0,
+                  lineHeight: 1.6,
+                }}
+              >
+                {cfg.hint}
+              </p>
+            </div>
+
+            {/* Raw error */}
+            {errorMessage && (
+              <div
+                style={{
+                  marginTop: 16,
+                  background: "rgba(8,11,15,0.8)",
+                  border: "1px solid #1e2a38",
