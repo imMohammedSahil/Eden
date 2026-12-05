@@ -2808,9 +2808,9 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
                           first: true,
                         },
                         {
-                          title: 'Archive',
-                          desc: 'Browse recent scans & dossiers',
-                          onClick: () => navigate('/app'),
+                          title: 'Landing Page',
+                          desc: 'Explore Eden overview & dossiers',
+                          onClick: () => navigate('/'),
                         },
                       ].map((item) => (
                         <button
