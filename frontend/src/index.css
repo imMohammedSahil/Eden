@@ -338,4 +338,87 @@ body {
   border: 1px solid rgba(74, 184, 232, 0.15);
   transition: background 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover,
+.eden-log-scroll::-webkit-scrollbar-thumb:hover,
+.mission-log-scroll::-webkit-scrollbar-thumb:hover {
+  background: #4ab8e8;
+  box-shadow: 0 0 8px rgba(74, 184, 232, 0.6);
+}
+
+.eden-orange-scrollbar {
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+}
+
+.eden-orange-scrollbar::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+.eden-orange-scrollbar::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.eden-orange-scrollbar::-webkit-scrollbar-track {
+  background: #141414;
+  border-radius: 999px;
+}
+
+.eden-orange-scrollbar::-webkit-scrollbar-thumb {
+  background: #FF551A;
+  border-radius: 999px;
+}
+
+.eden-orange-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #FF6E3D;
+}
+
+.eden-report-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.eden-report-scroll::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+.eden-report-scroll::-webkit-scrollbar-button {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/* Hide scrollbars while preserving scroll behavior */
+.scrollbar-hide,
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar,
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Scrollbar Inversion inside Hovered Bento Cell */
+.bento-inversion-cell:not(.no-invert):hover * {
+  scrollbar-color: rgba(0, 0, 0, 0.55) rgba(0, 0, 0, 0.12) !important;
+}
+
+.bento-inversion-cell:not(.no-invert):hover ::-webkit-scrollbar-track {
+  background: rgba(0, 0, 0, 0.12) !important;
+}
+
+.bento-inversion-cell:not(.no-invert):hover ::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.55) !important;
+  border: none !important;
+}
+
+.bento-inversion-cell:not(.no-invert):hover ::-webkit-scrollbar-thumb:hover {
+  background: #000000 !important;
 }
