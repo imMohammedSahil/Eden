@@ -154,18 +154,13 @@ function useSignalLog(activeStageIndex, processingPhase) {
     const hh = String(ts.getHours()).padStart(2, "0");
     const mm = String(ts.getMinutes()).padStart(2, "0");
     const ss = String(ts.getSeconds()).padStart(2, "0");
-    const ms = String(ts.getMilliseconds()).padStart(3, "0");
     setLines((prev) => [
       ...prev,
       {
         id: `${Date.now()}-${Math.random()}`,
         text,
         type,
-        timestamp: `${hh}:${mm}:${ss}.${ms}`,
-        addr: `0x${Math.floor(Math.random() * 0xffffff)
-          .toString(16)
-          .toUpperCase()
-          .padStart(6, "0")}`,
+        timestamp: `${hh}:${mm}:${ss}`,
       },
     ]);
   }, []);
@@ -183,51 +178,10 @@ function useSignalLog(activeStageIndex, processingPhase) {
   useEffect(() => {
     if (!processingPhase || processingPhase === phaseRef.current) return;
     phaseRef.current = processingPhase;
-    pushLine(`[BACKEND] Phase transition → ${processingPhase}`, "phase");
+    pushLine(processingPhase, "phase");
   }, [processingPhase, pushLine]);
 
   return lines;
-}
-
-/* ─── Visual Atoms ────────────────────────────────────────────── */
-
-function ScanlineOverlay({ opacity = 0.022 }) {
-  return (
-    <div
-      aria-hidden
-      style={{
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        background: `repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(74,184,232,${opacity}) 2px,rgba(74,184,232,${opacity}) 4px)`,
-        zIndex: 0,
-      }}
-    />
-  );
-}
-
-function GridBg() {
-  return (
-    <svg
-      aria-hidden
-      style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", opacity: 0.04 }}
-    >
-      <defs>
-        <pattern id="ps-grid" width="44" height="44" patternUnits="userSpaceOnUse">
-          <path d="M 44 0 L 0 0 0 44" fill="none" stroke="#4ab8e8" strokeWidth="0.5" />
-        </pattern>
-        <radialGradient id="ps-fade" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="white" stopOpacity="1" />
-          <stop offset="65%" stopColor="white" stopOpacity="0.3" />
-          <stop offset="100%" stopColor="white" stopOpacity="0" />
-        </radialGradient>
-        <mask id="ps-mask">
-          <rect width="100%" height="100%" fill="url(#ps-fade)" />
-        </mask>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#ps-grid)" mask="url(#ps-mask)" />
-    </svg>
-  );
 }
 
 function formatTime(s) {
@@ -236,44 +190,159 @@ function formatTime(s) {
   return `${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
 }
 
-/* ─── Stage Node ──────────────────────────────────────────────── */
+/* ─── Editorial Note Line ─────────────────────────────────────── */
 
-function StageNode({ stage, index, status, stageTime }) {
-  // status: 'done' | 'active' | 'pending'
-  const isActive = status === "active";
-  const isDone = status === "done";
-  const isPending = status === "pending";
+function NoteLine({ line, isLatest }) {
+  const isSuccess = line.type === "success";
+  const isPhase = line.type === "phase";
+  const isError = line.type === "error";
 
-  const nodeBorder = isDone ? "#3cb878" : isActive ? "#4ab8e8" : "rgba(74,184,232,0.25)";
-  const nodeBg = isDone ? "rgba(60,184,120,0.14)" : isActive ? "rgba(74,184,232,0.12)" : "#000000";
-  const titleColor = isDone ? "#3cb878" : isActive ? "#ffffff" : "rgba(255,255,255,0.45)";
-  const sublabelColor = isDone ? "rgba(60,184,120,0.75)" : isActive ? "#4ab8e8" : "rgba(255,255,255,0.3)";
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      style={{
+        display: "flex",
+        gap: 10,
+        alignItems: "flex-start",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        fontSize: 12,
+        lineHeight: 1.4,
+        padding: isLatest ? "7px 10px" : "4px 10px",
+        borderRadius: 10,
+        background: isLatest ? "#FFFFFF" : "transparent",
+        border: isLatest ? "1px solid rgba(17, 17, 17, 0.08)" : "1px solid transparent",
+        boxShadow: isLatest ? "0 2px 8px rgba(17, 17, 17, 0.04)" : "none",
+        opacity: isLatest ? 1 : 0.68,
+        transition: "opacity 0.2s ease, background 0.2s ease",
+      }}
+    >
+      {/* Status glyph */}
+      <div
+        style={{
+          width: 14,
+          height: 16,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          flexShrink: 0,
+          marginTop: 1,
+        }}
+      >
+        {isSuccess ? (
+          <Check size={12} strokeWidth={2.6} color="#1F7A4C" />
+        ) : (
+          <span
+            style={{
+              width: isLatest ? 7 : 5,
+              height: isLatest ? 7 : 5,
+              borderRadius: "50%",
+              background: isError
+                ? "#DC2626"
+                : isPhase || isLatest
+                ? "#FF5A26"
+                : "rgba(17, 17, 17, 0.28)",
+              boxShadow: isLatest ? "0 0 0 3px rgba(255, 90, 38, 0.16)" : "none",
+            }}
+          />
+        )}
+      </div>
+
+      {/* Note copy */}
+      <span
+        style={{
+          flex: 1,
+          color: isError
+            ? "#DC2626"
+            : isSuccess
+            ? "#1F7A4C"
+            : isLatest || isPhase
+            ? "#111111"
+            : "rgba(17, 17, 17, 0.78)",
+          fontWeight: isLatest || isPhase ? 600 : 400,
+        }}
+      >
+        {line.text}
+      </span>
+
+      {/* Timestamp */}
+      <span
+        style={{
+          fontFamily: "'IBM Plex Mono', monospace",
+          color: "rgba(17, 17, 17, 0.38)",
+          fontSize: 10,
+          flexShrink: 0,
+          fontVariantNumeric: "tabular-nums",
+          marginTop: 2,
+        }}
+      >
+        {line.timestamp}
+      </span>
+    </motion.div>
+  );
+}
+
+/* ─── Main Component ──────────────────────────────────────────── */
+
+export default function PipelineStepper({ processingPhase, jobId, activeStageIndex: stageOverride }) {
+  const activeStageIndex = typeof stageOverride === "number" ? stageOverride : phaseToStageIndex(processingPhase);
+  const elapsed = useElapsed();
+  const stageTimers = useStageTimers(activeStageIndex);
+  const logLines = useSignalLog(activeStageIndex, processingPhase);
+
+  const logContainerRef = useRef(null);
+  const isPinnedToBottomRef = useRef(true);
+  const [isScrolledUp, setIsScrolledUp] = useState(false);
+
+  const handleLogScroll = () => {
+    const el = logContainerRef.current;
+    if (!el) return;
+    const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
+    const pinned = distanceFromBottom < 24;
+    isPinnedToBottomRef.current = pinned;
+    setIsScrolledUp(!pinned && el.scrollHeight > el.clientHeight + 8);
+  };
+
+  const scrollToLatest = () => {
+    const el = logContainerRef.current;
+    if (!el) return;
+    isPinnedToBottomRef.current = true;
+    setIsScrolledUp(false);
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    if (logContainerRef.current && isPinnedToBottomRef.current) {
+      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
+    }
+  }, [logLines.length]);
+
+  const activeStage = STAGES[activeStageIndex] || STAGES[0];
+  const progressPct = Math.round(((activeStageIndex + 1) / STAGES.length) * 100);
 
   return (
     <div
       style={{
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        gap: 12,
-        minWidth: 105,
-        position: "relative",
+        width: "100%",
+        margin: "0 auto",
+        background: "linear-gradient(180deg, #FFFFFF 0%, #F7F6F1 100%)",
+        color: "#111111",
+        border: "1px solid rgba(17, 17, 17, 0.1)",
+        borderRadius: 24,
+        overflow: "hidden",
+        boxShadow: "0 18px 42px -12px rgba(17, 17, 17, 0.1)",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
-      {/* Node circle */}
-      <div style={{ position: "relative", width: 44, height: 44, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        {isActive && (
-          <div
-            style={{
-              position: "absolute",
-              inset: -4,
-              borderRadius: "50%",
-              border: "1.5px solid rgba(74,184,232,0.6)",
-              animation: "eden-pulse-ring 1.8s ease-out infinite",
-            }}
-          />
-        )}
-
+      {/* ── Compact Header + 5-Segment Editorial Rail ── */}
+      <div
+        style={{
+          padding: "16px 22px 15px",
+          borderBottom: "1px solid rgba(17, 17, 17, 0.08)",
+        }}
+      >
+        {/* Top Meta Row */}
         <div
           style={{
             width: 40,
