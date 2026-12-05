@@ -21,9 +21,15 @@ function loadYouTubeIframeAPI() {
   }
   if (ytApiPromise) return ytApiPromise;
 
-  ytApiPromise = new Promise((resolve) => {
+  ytApiPromise = new Promise((resolve, reject) => {
     const prevReady = window.onYouTubeIframeAPIReady;
+    const timeoutId = setTimeout(() => {
+      ytApiPromise = null;
+      reject(new Error("YouTube IFrame API load timeout"));
+    }, 10000);
+
     window.onYouTubeIframeAPIReady = () => {
+      clearTimeout(timeoutId);
       if (typeof prevReady === "function") prevReady();
       resolve(window.YT);
     };
@@ -33,6 +39,11 @@ function loadYouTubeIframeAPI() {
       tag.id = "eden-yt-iframe-api";
       tag.src = "https://www.youtube.com/iframe_api";
       tag.async = true;
+      tag.onerror = () => {
+        clearTimeout(timeoutId);
+        ytApiPromise = null;
+        reject(new Error("Failed to load YouTube IFrame API"));
+      };
       document.head.appendChild(tag);
     }
   });
@@ -59,6 +70,8 @@ export function AmbientSoundProvider({ children }) {
 
   const [isPlaying, setIsPlaying] = useState(false);
   const [isBuffering, setIsBuffering] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [pillHidden, setPillHidden] = useState(false);
 
   const cancelFade = useCallback(() => {
     if (fadeRafRef.current) {
@@ -98,21 +111,24 @@ export function AmbientSoundProvider({ children }) {
 
   const startPlayback = useCallback(() => {
     const player = playerRef.current;
+    setHasError(false);
     if (!player || !readyRef.current) {
       pendingPlayRef.current = true;
-      setIsBuffering(true);
+      setIsPlaying(true);
       return;
     }
     try {
+      setIsPlaying(true);
+      if (typeof player.unMute === "function") {
+        player.unMute();
+      }
       if (!hasStartedOnceRef.current) {
         hasStartedOnceRef.current = true;
-        player.seekTo(START_SECONDS, true);
       }
       player.playVideo();
       fadeInVolume(player);
-      setIsPlaying(true);
     } catch {
-      // ignore
+      setIsPlaying(false);
     }
   }, [fadeInVolume]);
 
@@ -146,9 +162,12 @@ export function AmbientSoundProvider({ children }) {
               if (pendingPlayRef.current) {
                 pendingPlayRef.current = false;
                 hasStartedOnceRef.current = true;
-                e.target.seekTo(START_SECONDS, true);
+                if (typeof e.target.unMute === "function") {
+                  e.target.unMute();
+                }
                 e.target.playVideo();
                 fadeInVolume(e.target);
+                setIsPlaying(true);
               }
             },
             onStateChange: (e) => {
@@ -157,8 +176,7 @@ export function AmbientSoundProvider({ children }) {
               if (state === YT.PlayerState.PLAYING) {
                 setIsPlaying(true);
                 setIsBuffering(false);
-              } else if (state === YT.PlayerState.BUFFERING) {
-                setIsBuffering(true);
+                setHasError(false);
               } else if (state === YT.PlayerState.PAUSED) {
                 setIsPlaying(false);
                 setIsBuffering(false);
@@ -168,11 +186,23 @@ export function AmbientSoundProvider({ children }) {
                 fadeInVolume(e.target);
               }
             },
+            onError: () => {
+              if (!mountedRef.current) return;
+              pendingPlayRef.current = false;
+              cancelFade();
+              setIsPlaying(false);
+              setIsBuffering(false);
+              setHasError(true);
+            },
           },
         });
       })
       .catch(() => {
-        // Ignore if script fails to load offline
+        if (!mountedRef.current) return;
+        pendingPlayRef.current = false;
+        setIsPlaying(false);
+        setIsBuffering(false);
+        setHasError(true);
       });
 
     return () => {
@@ -189,6 +219,16 @@ export function AmbientSoundProvider({ children }) {
       }
     };
   }, [cancelFade, fadeInVolume]);
+
+  // Watchdog: never leave the pill stuck on "Loading…" if YouTube stalls or autoplay is blocked
+  useEffect(() => {
+    if (!isBuffering || isPlaying) return;
+    const timer = setTimeout(() => {
+      pendingPlayRef.current = false;
+      setIsBuffering(false);
+    }, 6000);
+    return () => clearTimeout(timer);
+  }, [isBuffering, isPlaying]);
 
   // Floating cursor prompt ("CLICK — TO ENABLE MUSIC") until first page click
   useEffect(() => {
@@ -231,12 +271,10 @@ export function AmbientSoundProvider({ children }) {
 
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
     window.addEventListener("click", handleGlobalClick, { once: true });
-    window.addEventListener("touchstart", handleGlobalClick, { once: true });
 
     return () => {
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("click", handleGlobalClick);
-      window.removeEventListener("touchstart", handleGlobalClick);
       if (cursorAnimRef.current) {
         cancelAnimationFrame(cursorAnimRef.current);
       }
@@ -247,15 +285,22 @@ export function AmbientSoundProvider({ children }) {
     setHasInteracted(true);
     const player = playerRef.current;
     if (!player || !readyRef.current) {
-      pendingPlayRef.current = !pendingPlayRef.current;
-      setIsBuffering(pendingPlayRef.current);
+      const next = !isPlaying;
+      pendingPlayRef.current = next;
+      setIsPlaying(next);
       return;
     }
 
     if (isPlaying) {
+      pendingPlayRef.current = false;
       cancelFade();
-      player.pauseVideo();
+      try {
+        player.pauseVideo();
+      } catch {
+        // ignore
+      }
       setIsPlaying(false);
+      setIsBuffering(false);
     } else {
       startPlayback();
     }
@@ -266,21 +311,24 @@ export function AmbientSoundProvider({ children }) {
       value={{
         isPlaying,
         isBuffering,
+        hasError,
+        pillHidden,
+        setPillHidden,
         toggleSound,
       }}
     >
       {children}
 
-      {/* Hidden YouTube audio-only IFrame host */}
+      {/* Hidden YouTube audio-only IFrame host (kept in-viewport at 2x2 so browsers don't throttle it) */}
       <div
         aria-hidden="true"
         style={{
           position: "fixed",
-          left: -9999,
-          top: -9999,
-          width: 1,
-          height: 1,
-          opacity: 0,
+          right: 0,
+          bottom: 0,
+          width: 2,
+          height: 2,
+          opacity: 0.001,
           pointerEvents: "none",
           overflow: "hidden",
         }}
@@ -365,15 +413,17 @@ export function AmbientSoundProvider({ children }) {
 
 export function AmbientSoundPill({ variant = "floating", placement = "top-right" }) {
   const ctx = useAmbientSound();
-  if (!ctx) return null;
+  if (!ctx || ctx.pillHidden) return null;
 
-  const { isPlaying, isBuffering, toggleSound } = ctx;
+  const { isPlaying, hasError, toggleSound } = ctx;
   const isNavbar = variant === "navbar";
 
   const positionClass = isNavbar
     ? "relative shrink-0"
+    : placement === "beside-landing-nav"
+    ? "fixed top-5 right-[124px] md:right-[148px] z-[80]"
     : placement === "beside-app-nav"
-    ? "fixed top-5 right-[136px] md:right-[164px] z-[80]"
+    ? "fixed top-5 right-[212px] md:right-[248px] z-[80]"
     : "fixed top-5 right-6 md:right-12 z-[80]";
 
   return (
@@ -391,7 +441,9 @@ export function AmbientSoundPill({ variant = "floating", placement = "top-right"
         data-eden-sound-toggle="true"
         onClick={toggleSound}
         title={
-          isPlaying
+          hasError
+            ? 'Ambient audio blocked or unavailable — click to retry'
+            : isPlaying
             ? 'Pause ambient music — Nils Frahm "Says"'
             : 'Play ambient music — Nils Frahm "Says"'
         }
@@ -418,13 +470,7 @@ export function AmbientSoundPill({ variant = "floating", placement = "top-right"
           <VolumeX size={isNavbar ? 13 : 14} className="text-white/85" />
         )}
 
-        <span>
-          {isBuffering && !isPlaying
-            ? "Loading…"
-            : isPlaying
-            ? "Says · On"
-            : "Sound"}
-        </span>
+        <span>{isPlaying ? "Says · On" : "Sound"}</span>
       </button>
     </div>
   );

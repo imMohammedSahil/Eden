@@ -11,6 +11,7 @@ import OperationsDirectory from './components/OperationsDirectory';
 import ResearchLibrary from './components/ResearchLibrary';
 import PipelinePreview from './components/PipelinePreview';
 import { AmbientSoundProvider, AmbientSoundPill } from './components/AmbientSoundButton';
+import CustomCursor from './components/CustomCursor';
 import { attachGlobalHeavyGsapScroll } from './utils/heavyGsapScroll';
 import './index.css';
 
@@ -128,9 +129,16 @@ function App() {
       {!activeId && (
         <AmbientSoundPill
           variant="floating"
-          placement={homeAppMatch ? 'beside-app-nav' : 'top-right'}
+          placement={
+            homeRootMatch
+              ? 'beside-landing-nav'
+              : homeAppMatch
+              ? 'beside-app-nav'
+              : 'top-right'
+          }
         />
       )}
+      <CustomCursor />
     </AmbientSoundProvider>
   );
 }

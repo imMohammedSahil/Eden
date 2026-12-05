@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { attachHeavyGsapScroll } from '../../utils/heavyGsapScroll';
+import { useAmbientSound } from '../AmbientSoundButton';
 import {
   AnimatePresence,
   animate,
@@ -798,8 +799,6 @@ function HorizontalFlowSection({ scrollContainerRef, active }) {
       }
     }, sectionRef);
 
-    ScrollTrigger.refresh();
-
     return () => ctx.revert();
   }, [scrollContainerRef, active, maxShift]);
 
@@ -1433,6 +1432,13 @@ export default function LandingPage() {
   const isSweepingOrHero = phase === 'sweep' || phase === 'hero';
   const isHero = phase === 'hero';
   const scrollToTopRef = useRef(null);
+  const ambientSound = useAmbientSound();
+  const setPillHidden = ambientSound?.setPillHidden;
+
+  useEffect(() => {
+    setPillHidden?.(!isHero);
+    return () => setPillHidden?.(false);
+  }, [isHero, setPillHidden]);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -1474,6 +1480,24 @@ export default function LandingPage() {
       className={`eden-landing-scroll relative h-screen w-full overflow-x-hidden bg-[#111111] ${isHero ? 'overflow-y-auto' : 'overflow-y-hidden'
         }`}
     >
+      {/* Direct Home shortcut — appears together with Sound pill once intro finishes */}
+      {isHero && (
+        <div className="fixed top-5 right-6 md:right-12 z-[80]">
+          <Link
+            to="/app"
+            className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-[12.5px] font-semibold tracking-[-0.01em] text-white border border-white/15 shadow-[0_8px_24px_rgba(0,0,0,0.22)] transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]"
+            style={{
+              background: 'rgba(17, 17, 17, 0.86)',
+              backdropFilter: 'blur(16px) saturate(150%)',
+              WebkitBackdropFilter: 'blur(16px) saturate(150%)',
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+            }}
+          >
+            <span>Home</span>
+            <span aria-hidden="true" className="text-[#FF5A26]">→</span>
+          </Link>
+        </div>
+      )}
       {/* Intro base layer (pinkish-cream bg + dark ink text) */}
       {!isHero && (
         <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5EAE4] flex items-center justify-center">

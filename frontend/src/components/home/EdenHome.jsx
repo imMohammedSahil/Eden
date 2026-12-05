@@ -299,6 +299,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [heroExpanded, setHeroExpanded] = useState(false);
   const [recentMaxScroll, setRecentMaxScroll] = useState(0);
+  const [recentViewportWidth, setRecentViewportWidth] = useState(960);
 
   const placeholder = useTypingPlaceholder(PLACEHOLDERS);
   const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
@@ -317,7 +318,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     offset: ["start end", "end start"],
   });
   const smoothRecentPass = useSpring(recentPassProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
-  const recentDriftX = useTransform(smoothRecentPass, [0.08, 0.58], [-120, 0]);
+  const recentDriftX = useTransform(smoothRecentPass, [0.08, 0.48], [recentViewportWidth, 0]);
 
   const { scrollYProgress: heroProgress } = useScroll({
     target: heroPinRef,
@@ -365,6 +366,13 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     window.scrollTo(0, 0);
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
+    }
+    try {
+      if (localStorage.getItem("eden:landingCompleted") === "1") {
+        localStorage.setItem("eden:homeUnlocked", "1");
+      }
+    } catch {
+      // ignore storage errors
     }
   }, []);
 
@@ -499,6 +507,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
         setRecentMaxScroll(0);
         return;
       }
+      setRecentViewportWidth(vp.clientWidth);
       setRecentMaxScroll(Math.max(0, track.scrollWidth - vp.clientWidth));
     };
     measure();
@@ -549,7 +558,7 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
         {/* Right Nav Pill (Glassmorphism matching results navbar) */}
         <nav
-          className="fixed top-5 right-6 md:right-12 z-40 flex items-center px-4 md:px-5 py-2 rounded-full"
+          className="fixed top-5 right-6 md:right-12 z-40 flex items-center gap-2.5 md:gap-3.5 px-4 md:px-5 py-2 rounded-full"
           style={{
             background: "rgba(72, 72, 70, 0.78)",
             backdropFilter: "blur(20px) saturate(160%)",
@@ -558,6 +567,13 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             boxShadow: "0 8px 28px rgba(0, 0, 0, 0.14)",
           }}
         >
+          <button
+            onClick={() => navigate("/")}
+            className="px-1 py-0.5 text-[13px] font-medium tracking-[-0.01em] text-white/80 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+          >
+            Landing
+          </button>
+          <span aria-hidden="true" className="w-px h-3.5 bg-white/20" />
           <button
             onClick={scrollToTerminal}
             className="px-1 py-0.5 text-[13px] font-medium tracking-[-0.01em] text-white/92 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"

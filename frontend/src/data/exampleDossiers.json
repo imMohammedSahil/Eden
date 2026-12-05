@@ -1,0 +1,1107 @@
+[
+  {
+    "id": 21,
+    "instagram_url": "https://www.instagram.com/p/Da5R8VgIQvp/",
+    "ingestion_source": "URL",
+    "original_filename": "",
+    "analysis_type": "AUDIO",
+    "status": "COMPLETED",
+    "processing_phase": "Analysis complete",
+    "error_message": "",
+    "created_at": "2026-11-18T08:37:45.281189Z",
+    "updated_at": "2026-11-18T08:38:11.717727Z",
+    "report": {
+      "id": 14,
+      "report_data": {
+        "claims": [
+          {
+            "claim_text": "Historically, hair care was primarily explained through visible concerns.",
+            "detection_source": "TRANSCRIPT",
+            "classification_label": "PLAUSIBLE",
+            "confidence_score": 0.8,
+            "contextual_reasoning": "This statement describes a past approach in the hair care industry, where products were often marketed to address immediate, visible issues like frizz or dryness. This aligns with common historical understanding of the industry.",
+            "transcript_reference": "For years, hair care is mostly explained through visible concerns.",
+            "search_query": "hair care history visible concerns",
+            "related_sources": [
+              {
+                "title": "en.wikipedia.org/wiki/Hair_care",
+                "url": "https://en.wikipedia.org/wiki/Hair_care",
+                "snippet": "HaircareHaircarein Tianjin, China, in late Qing dynastyHaircareorhaircareis an overall term for hygiene and cosmetology involving thehairwhich grows from the human scalp, and to a lesser extent facial, pubic and other bodyhair.Haircareroutines differ according to an individual's culture and the physical characteristics of one'shair."
+              },
+              {
+                "title": "restorehairguide.com/history-of-hair-care-a-glimpse-into-ancient-traditions-and-practices/",
+                "url": "https://restorehairguide.com/history-of-hair-care-a-glimpse-into-ancient-traditions-and-practices/",
+                "snippet": "Delving into thehistoryofhaircareprovides a fascinating insight into how beauty and self-carerituals have evolved over time. From ancient civilizations to present-day practices, there's an incredible wealth of knowledge tied up in tresses. The techniques adopted by our ancestors not only give us direction towards natural treatments but also further uncover..."
+              },
+              {
+                "title": "www.hairclub.com/blog/a-brief-history-of-hair-identity-self-expression-the-impact-of-hair-loss/",
+                "url": "https://www.hairclub.com/blog/a-brief-history-of-hair-identity-self-expression-the-impact-of-hair-loss/",
+                "snippet": "Throughouthistory,hairhas been much more than what grows on top of the head. From royalty to everyday people,hairhas been used to communicate identity, health, and status across every culture. People used hairstyles, color, andhaircareproducts to express who they were, and whenhairloss happened, it often affected their confidence."
+              },
+              {
+                "title": "parisbeautypro.com/blogs/news/the-client-hair-history-checklist-every-stylist-should-use",
+                "url": "https://parisbeautypro.com/blogs/news/the-client-hair-history-checklist-every-stylist-should-use",
+                "snippet": "Every formula, technique, and tool decision begins with one thing: information. Without a thorough understanding of the client'shairhistory, even the most skilled stylists risk unexpected results. A solid consultation isn't a quick chat—it's a diagnostic process. And like any diagnostic tool, a checklist brings consistency, depth, and clarity. Use the following categories to build a ..."
+              }
+            ]
+          },
+          {
+            "claim_text": "The hair care industry is shifting towards a focus on scalp intelligence and prevention.",
+            "detection_source": "TRANSCRIPT",
+            "classification_label": "PLAUSIBLE",
+            "confidence_score": 0.85,
+            "contextual_reasoning": "The speaker identifies a current trend in the hair care industry, moving towards understanding the scalp environment and preventing concerns rather than just treating visible hair issues. This trend is supported by market observations and new product developments.",
+            "transcript_reference": "Hair care is changing and now it's becoming more scalp intelligent. [...] But now the industry conversation is moving more towards scalp intelligence and prevention focused. It's not just about treating visible hair concerns. In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand.",
+            "search_query": "hair care scalp intelligence trend",
+            "related_sources": [
+              {
+                "title": "gravelai.com/blog/scalp-care-trends-2026",
+                "url": "https://gravelai.com/blog/scalp-care-trends-2026",
+                "snippet": "ScalpCareTrends2026 — The SkinifiedScalpCategory TrackerScalpcarehas emerged as the fastest-growinghaircaresub-category 2024-2026 — driven byscalpskinification (AHA / BHA exfoliation),scalpserums, microbiomecare, sebum balance, andscalpSPF. This guide tracks the category's brand landscape and active palette."
+              },
+              {
+                "title": "klinegroup.com/beauty-and-wellbeing/pchi-2026-scalp-health-trends/",
+                "url": "https://klinegroup.com/beauty-and-wellbeing/pchi-2026-scalp-health-trends/",
+                "snippet": "Discover keyscalphealth and professionalhaircaretrendsfrom PCHi 2026, including PDRN, microbiome health, skinification, and sustainability."
+              },
+              {
+                "title": "globalbeautynews.org/2026/07/11/the-latest-haircare-innovations-and-trends-in-2026-from-scalp-health-to-sustainable-products-and-everything-in-between/",
+                "url": "https://globalbeautynews.org/2026/07/11/the-latest-haircare-innovations-and-trends-in-2026-from-scalp-health-to-sustainable-products-and-everything-in-between/",
+                "snippet": "Fromscalphealth andhairloss prevention to personalized products and sustainable packaging, there has never been a better time to explore the world ofhaircare. By staying informed about the latesttrendsand innovations, you can make smarter choices about the products you use and enjoy healthier, more beautifulhair."
+              },
+              {
+                "title": "rixincosmetics.com/blog/scalp-care-trends/",
+                "url": "https://rixincosmetics.com/blog/scalp-care-trends/",
+                "snippet": "Understanding theScalpCareMarket Market Growth andTrendsThescalpcaremarket is growing rapidly as awareness increases around the importance ofscalphealth and its direct impact onhairgrowth. Consumers are becoming more informed about how a healthyscalpsupports stronger, shinierhairand helps prevent issues like dandruff, itchiness, andhairthinning. This has led to a surge in ..."
+              }
+            ]
+          },
+          {
+            "claim_text": "New product categories like scalp serums, microbiome shampoos, and peptide-based hair care are gaining interest.",
+            "detection_source": "TRANSCRIPT",
+            "classification_label": "PLAUSIBLE",
+            "confidence_score": 0.8,
+            "contextual_reasoning": "This claim highlights specific product types that are reportedly becoming more popular due to the industry's shift towards scalp health and prevention. This reflects current market trends and product innovation.",
+            "transcript_reference": "That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting.",
+            "search_query": "scalp serum microbiome peptide hair care",
+            "related_sources": [
+              {
+                "title": "amazon.com",
+                "url": "https://duckduckgo.com/y.js?ad_domain=amazon.com&ad_provider=bingv7aa&ad_type=txad&click_metadata=DODqSvts2rwlNscYmHkrWkWNt01y_mFGbWV4aE50907UXgzvse6rS7NzGUbc6yCn4I6exgF098CuzVzdNFhZC6NDnznv4qBOt%2DrnFqqlVWVV94DjkGTHHM8p7HQ7%2D37_OlGHYkTuFvgiC9gBggvbTr9M8fwBNrOT9ho6HdXRCCY.uETRXM3ifDMBZ7AgWnoYZA&rut=397fd70aa8e157daf65b0eb474f44b8974a261b81c1ad791c6d2d35ef046cace&u3=https%3A%2F%2Fwww.bing.com%2Faclick%3Fld%3De80iEYdVrtIcD81AasMkFiLTVUCUwBW6rQoNP04v9vtgNdohu5_xykw4qFPmWR6Lt3WOk3t5GBURqcF29MJtco4UQeXc2MAqeQOO5zN1_dbJXFC8lovSB8o7ERJqgDiuqPokbUCDMcWc7fNGxM4YOGl5oosrBEIGmMYfVKPZr3EAq3QXMCY%2D4ddiXt1k8YJDd6UYCxwYyWXF0Da0Is8WKl1vWT9MU%26u%3DaHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvbSUyZnMlMmYlM2ZpZSUzZFVURjglMjZrZXl3b3JkcyUzZGJpbyUyYnBlcHRpZGUlMmJoYWlyJTJiZ3Jvd3RoJTJic2VydW0lMjZpbmRleCUzZGFwcyUyNnRhZyUzZHR4dHN0ZGJnZHQtMjAlMjZyZWYlM2RwZF9zbF80a3RmN3RpandvX3AlMjZhZGdycGlkJTNkMTIzMTQ1NDI2MzA4NjA1NCUyNmh2YWRpZCUzZDc2OTY2MDMxNzAyOTk3JTI2aHZuZXR3JTNkcyUyNmh2cW10JTNkcCUyNmh2Ym10JTNkYnAlMjZodmRldiUzZGMlMjZodmxvY2ludCUzZCUyNmh2bG9jcGh5JTNkMjYwNzQ3JTI2aHZ0YXJnaWQlM2Rrd2QtNzY5NjYzMTY1MDk1MDYlM2Fsb2MtOTAlMjZoeWRhZGNyJTNkMTM0MjhfMTM1MDIwMDAlMjZtY2lkJTNkN2RjNzM2N2Y5NjdjMzkwOThkYjliOWQzN2ZmNTFiOGYlMjZsYW5ndWFnZSUzZGVuX1VTJTI2bXNjbGtpZCUzZDQ2NGFiMDMxNTg4MDFjMDFlMjA0ZGFjYzNiNzhkZGRh%26rlid%3D464ab03158801c01e204dacc3b78ddda&vqd=4-162495670096267188038265057307764522709&iurl=%7B1%7DIG%3DDC8D8C98FEBB468B94C1B1F39952FFD9%26CID%3D3056CD1C3F8462C01198D5093E7C63AA%26ID%3DDevEx%2C5036.1",
+                "snippet": "Find deals and low prices on biopeptidehairgrowthserumat Amazon.com. Browse & discover thousands of brands. Read customer reviews & find best sellers"
+              },
+              {
+                "title": "www.amazon.com/PEPTIBIO-5-Peptides-Hyaluronic-Ceramides-Antioxidants/dp/B0FJCMYB86",
+                "url": "https://www.amazon.com/PEPTIBIO-5-Peptides-Hyaluronic-Ceramides-Antioxidants/dp/B0FJCMYB86",
+                "snippet": "Thispeptide-rich formula offers dailycarefor those seeking the besthairgrowthserumwhile helping maintain a healthy-lookingscalpenvironment and stronger-lookinghair."
+              },
+              {
+                "title": "www.amazon.com/NATURELAB-TOKYO-Biomimetic-Peptide-Treatment/dp/B0DD1PMQY7",
+                "url": "https://www.amazon.com/NATURELAB-TOKYO-Biomimetic-Peptide-Treatment/dp/B0DD1PMQY7",
+                "snippet": "Amazon.com: NatureLab.TOKYO SAISEI BiomimeticPeptideScalpSerumStartup Kit - 3 Pack | Treatment essence to combat the root causes for visible signs of aging such as graying and thinning : Beauty & PersonalCareThicker, Fuller LookingHair90-Day Supply: Our biomimeticpeptideshelp anchorhairfibers to thescalp, strengthening strands and targetinghairloss causes. Combined with red ..."
+              },
+              {
+                "title": "helloeverist.com/products/everboost-multi-peptide-scalp-serum",
+                "url": "https://helloeverist.com/products/everboost-multi-peptide-scalp-serum",
+                "snippet": "A vitamin-infused booster to supportscalphealth and hydration Powered by a potent tri-peptide, postbiotics and caffeine Designed for brittle, dry and thinninghairFormulated to support a healthyscalpmicrobiomeImproves the appearance ofhairdensity The Long Term Benefits of Everist Long-term Everist users report visibly thicker, fuller-lookinghairsince adopting their Everist routine ..."
+              }
+            ]
+          },
+          {
+            "claim_text": "Formula, consistency, scalp condition, and scientific evidence remain crucial factors in hair care.",
+            "detection_source": "TRANSCRIPT",
+            "classification_label": "VERIFIED_LIKELY_TRUE",
+            "confidence_score": 0.95,
+            "contextual_reasoning": "This statement asserts fundamental principles of product efficacy and scientific validation in the hair care industry. These factors are universally accepted as essential for product performance and safety.",
+            "transcript_reference": "Of course, formula, consistency, scalp condition and evidence will still matter.",
+            "search_query": "hair care product efficacy factors"
+          }
+        ],
+        "summary": "The analysis indicates that the hair care industry is undergoing a significant shift from focusing solely on visible hair concerns to a more 'scalp intelligent' and prevention-focused approach. This involves new product categories gaining interest, such as scalp serums and microbiome-focused shampoos. The claim that formula, consistency, scalp condition, and evidence will still matter is a VERIFIED_LIKELY_TRUE assertion, reflecting fundamental principles of product efficacy. Other claims about industry trends are subjective observations and are classified as PLAUSIBLE, not absolute facts.",
+        "overall_risk_score": 0.2,
+        "risk_explanation": "The content primarily discusses observed trends and shifts within the hair care industry, with one claim reflecting a generally accepted principle of product efficacy. A careful reader or listener should understand that statements about industry trends are observations and not necessarily scientific facts, and may evolve over time.",
+        "_provider": "Gemini",
+        "ocr_text": "[00:07] Frizz & Scalp Damage For years\n[00:14] Intelligence System - Prevention Protocol Follicle Density Analysis Hydration & pH Balance Dermatitis & Scalp Health Follicular Types & UV Damage\n[00:21] In fact now it is about scalp intelligence REG/100 -081722 Clinical Index\n[00:28] Peptide Serum · Peptide Based Haircare Microbiome Shampoo & Scalp Barrier Focus\n[00:35] Scalp Health & Follicle Longevity Sensitivity & Product Buildup Analysis",
+        "transcript_text": "Hair care is changing and now it's becoming more scalp intelligent. Welcome back to the series where we talk about what's new, what's evolving in skin care and hair care space. For years, hair care is mostly explained through visible concerns. Use hair serum for frizz, mask for dryness, bond repair for damage and anti-dandruff shampoo for dandruff. But now the industry conversation is moving more towards scalp intelligence and prevention focused. It's not just about treating visible hair concerns. In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand. That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting. Because the conversation now is also about scalp hair, built up, sensitivity, inflammation, fiber strength and preserving hair health over time. Of course, formula, consistency, scalp condition and evidence will still matter. But this shift is worth watching. Will this change our everyday hair care routine? Only time will tell, but let me know what you think.",
+        "ocr_results": {
+          "job_id": 19,
+          "unified_transcript": "[00:07] Frizz & Scalp Damage For years\n[00:14] Intelligence System - Prevention Protocol Follicle Density Analysis Hydration & pH Balance Dermatitis & Scalp Health Follicular Types & UV Damage\n[00:21] In fact now it is about scalp intelligence REG/100 -081722 Clinical Index\n[00:28] Peptide Serum · Peptide Based Haircare Microbiome Shampoo & Scalp Barrier Focus\n[00:35] Scalp Health & Follicle Longevity Sensitivity & Product Buildup Analysis",
+          "frames_ocr": [
+            {
+              "index": 0,
+              "timestamp_seconds": 0,
+              "blocks": []
+            },
+            {
+              "index": 1,
+              "timestamp_seconds": 7,
+              "blocks": [
+                {
+                  "text": "Frizz & Scalp Damage",
+                  "confidence": 0.96
+                },
+                {
+                  "text": "For years",
+                  "confidence": 0.94
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "timestamp_seconds": 14,
+              "blocks": [
+                {
+                  "text": "Intelligence System - Prevention Protocol",
+                  "confidence": 0.98
+                },
+                {
+                  "text": "Follicle Density Analysis",
+                  "confidence": 0.99
+                },
+                {
+                  "text": "Hydration & pH Balance",
+                  "confidence": 0.97
+                },
+                {
+                  "text": "Dermatitis & Scalp Health",
+                  "confidence": 0.95
+                },
+                {
+                  "text": "Follicular Types & UV Damage",
+                  "confidence": 0.94
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "timestamp_seconds": 21,
+              "blocks": [
+                {
+                  "text": "In fact now it is about scalp intelligence",
+                  "confidence": 0.95
+                },
+                {
+                  "text": "REG/100 -081722 Clinical Index",
+                  "confidence": 0.92
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "timestamp_seconds": 28,
+              "blocks": [
+                {
+                  "text": "Peptide Serum · Peptide Based Haircare",
+                  "confidence": 0.98
+                },
+                {
+                  "text": "Microbiome Shampoo & Scalp Barrier Focus",
+                  "confidence": 0.97
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "timestamp_seconds": 35,
+              "blocks": [
+                {
+                  "text": "Scalp Health & Follicle Longevity",
+                  "confidence": 0.96
+                },
+                {
+                  "text": "Sensitivity & Product Buildup Analysis",
+                  "confidence": 0.95
+                }
+              ]
+            }
+          ]
+        },
+        "transcript_results": {
+          "job_id": 19,
+          "unified_transcript": "Hair care is changing and now it's becoming more scalp intelligent. Welcome back to the series where we talk about what's new, what's evolving in skin care and hair care space. For years, hair care is mostly explained through visible concerns. Use hair serum for frizz, mask for dryness, bond repair for damage and anti-dandruff shampoo for dandruff. But now the industry conversation is moving more towards scalp intelligence and prevention focused. It's not just about treating visible hair concerns. In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand. That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting. Because the conversation now is also about scalp hair, built up, sensitivity, inflammation, fiber strength and preserving hair health over time. Of course, formula, consistency, scalp condition and evidence will still matter. But this shift is worth watching. Will this change our everyday hair care routine? Only time will tell, but let me know what you think.",
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 2.27,
+              "text": "Hair care is changing and now it's becoming more scalp intelligent.",
+              "confidence": 0.95
+            },
+            {
+              "start": 2.27,
+              "end": 6.74,
+              "text": "Welcome back to the series where we talk about what's new, what's evolving in skin care and hair care space.",
+              "confidence": 0.95
+            },
+            {
+              "start": 6.74,
+              "end": 9.38,
+              "text": "For years, hair care is mostly explained through visible concerns.",
+              "confidence": 0.95
+            },
+            {
+              "start": 9.38,
+              "end": 13.68,
+              "text": "Use hair serum for frizz, mask for dryness, bond repair for damage and anti-dandruff shampoo for dandruff.",
+              "confidence": 0.95
+            },
+            {
+              "start": 13.68,
+              "end": 17.96,
+              "text": "But now the industry conversation is moving more towards scalp intelligence and prevention focused.",
+              "confidence": 0.95
+            },
+            {
+              "start": 17.96,
+              "end": 20.08,
+              "text": "It's not just about treating visible hair concerns.",
+              "confidence": 0.95
+            },
+            {
+              "start": 20.08,
+              "end": 24.52,
+              "text": "In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand.",
+              "confidence": 0.95
+            },
+            {
+              "start": 24.52,
+              "end": 31.78,
+              "text": "That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting.",
+              "confidence": 0.95
+            },
+            {
+              "start": 31.78,
+              "end": 38.36,
+              "text": "Because the conversation now is also about scalp hair, built up, sensitivity, inflammation, fiber strength and preserving hair health over time.",
+              "confidence": 0.95
+            },
+            {
+              "start": 38.36,
+              "end": 41.52,
+              "text": "Of course, formula, consistency, scalp condition and evidence will still matter.",
+              "confidence": 0.95
+            },
+            {
+              "start": 41.52,
+              "end": 42.92,
+              "text": "But this shift is worth watching.",
+              "confidence": 0.95
+            },
+            {
+              "start": 42.92,
+              "end": 44.59,
+              "text": "Will this change our everyday hair care routine?",
+              "confidence": 0.95
+            },
+            {
+              "start": 44.59,
+              "end": 46.54,
+              "text": "Only time will tell, but let me know what you think.",
+              "confidence": 0.95
+            }
+          ],
+          "audio_detected": true,
+          "speech_detected": true
+        }
+      },
+      "created_at": "2026-11-18T08:38:11.702209Z"
+    },
+    "claims": [
+      {
+        "id": 38,
+        "claim_text": "Historically, hair care was primarily explained through visible concerns.",
+        "detection_source": "TRANSCRIPT",
+        "classification_label": "PLAUSIBLE",
+        "confidence_score": 0.8,
+        "contextual_reasoning": "This statement describes a past approach in the hair care industry, where products were often marketed to address immediate, visible issues like frizz or dryness. This aligns with common historical understanding of the industry.",
+        "transcript_reference": "For years, hair care is mostly explained through visible concerns.",
+        "ocr_reference": "",
+        "related_sources": [
+          {
+            "title": "en.wikipedia.org/wiki/Hair_care",
+            "url": "https://en.wikipedia.org/wiki/Hair_care",
+            "snippet": "HaircareHaircarein Tianjin, China, in late Qing dynastyHaircareorhaircareis an overall term for hygiene and cosmetology involving thehairwhich grows from the human scalp, and to a lesser extent facial, pubic and other bodyhair.Haircareroutines differ according to an individual's culture and the physical characteristics of one'shair."
+          },
+          {
+            "title": "restorehairguide.com/history-of-hair-care-a-glimpse-into-ancient-traditions-and-practices/",
+            "url": "https://restorehairguide.com/history-of-hair-care-a-glimpse-into-ancient-traditions-and-practices/",
+            "snippet": "Delving into thehistoryofhaircareprovides a fascinating insight into how beauty and self-carerituals have evolved over time. From ancient civilizations to present-day practices, there's an incredible wealth of knowledge tied up in tresses. The techniques adopted by our ancestors not only give us direction towards natural treatments but also further uncover..."
+          },
+          {
+            "title": "www.hairclub.com/blog/a-brief-history-of-hair-identity-self-expression-the-impact-of-hair-loss/",
+            "url": "https://www.hairclub.com/blog/a-brief-history-of-hair-identity-self-expression-the-impact-of-hair-loss/",
+            "snippet": "Throughouthistory,hairhas been much more than what grows on top of the head. From royalty to everyday people,hairhas been used to communicate identity, health, and status across every culture. People used hairstyles, color, andhaircareproducts to express who they were, and whenhairloss happened, it often affected their confidence."
+          },
+          {
+            "title": "parisbeautypro.com/blogs/news/the-client-hair-history-checklist-every-stylist-should-use",
+            "url": "https://parisbeautypro.com/blogs/news/the-client-hair-history-checklist-every-stylist-should-use",
+            "snippet": "Every formula, technique, and tool decision begins with one thing: information. Without a thorough understanding of the client'shairhistory, even the most skilled stylists risk unexpected results. A solid consultation isn't a quick chat—it's a diagnostic process. And like any diagnostic tool, a checklist brings consistency, depth, and clarity. Use the following categories to build a ..."
+          }
+        ],
+        "created_at": "2026-11-18T08:38:11.715543Z",
+        "reasoning": "This statement describes a past approach in the hair care industry, where products were often marketed to address immediate, visible issues like frizz or dryness. This aligns with common historical understanding of the industry.",
+        "confidence": 0.8,
+        "verdict": "PLAUSIBLE",
+        "text": "Historically, hair care was primarily explained through visible concerns.",
+        "claim": "Historically, hair care was primarily explained through visible concerns."
+      },
+      {
+        "id": 39,
+        "claim_text": "The hair care industry is shifting towards a focus on scalp intelligence and prevention.",
+        "detection_source": "TRANSCRIPT",
+        "classification_label": "PLAUSIBLE",
+        "confidence_score": 0.85,
+        "contextual_reasoning": "The speaker identifies a current trend in the hair care industry, moving towards understanding the scalp environment and preventing concerns rather than just treating visible hair issues. This trend is supported by market observations and new product developments.",
+        "transcript_reference": "Hair care is changing and now it's becoming more scalp intelligent. [...] But now the industry conversation is moving more towards scalp intelligence and prevention focused. It's not just about treating visible hair concerns. In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand.",
+        "ocr_reference": "",
+        "related_sources": [
+          {
+            "title": "gravelai.com/blog/scalp-care-trends-2026",
+            "url": "https://gravelai.com/blog/scalp-care-trends-2026",
+            "snippet": "ScalpCareTrends2026 — The SkinifiedScalpCategory TrackerScalpcarehas emerged as the fastest-growinghaircaresub-category 2024-2026 — driven byscalpskinification (AHA / BHA exfoliation),scalpserums, microbiomecare, sebum balance, andscalpSPF. This guide tracks the category's brand landscape and active palette."
+          },
+          {
+            "title": "klinegroup.com/beauty-and-wellbeing/pchi-2026-scalp-health-trends/",
+            "url": "https://klinegroup.com/beauty-and-wellbeing/pchi-2026-scalp-health-trends/",
+            "snippet": "Discover keyscalphealth and professionalhaircaretrendsfrom PCHi 2026, including PDRN, microbiome health, skinification, and sustainability."
+          },
+          {
+            "title": "globalbeautynews.org/2026/07/11/the-latest-haircare-innovations-and-trends-in-2026-from-scalp-health-to-sustainable-products-and-everything-in-between/",
+            "url": "https://globalbeautynews.org/2026/07/11/the-latest-haircare-innovations-and-trends-in-2026-from-scalp-health-to-sustainable-products-and-everything-in-between/",
+            "snippet": "Fromscalphealth andhairloss prevention to personalized products and sustainable packaging, there has never been a better time to explore the world ofhaircare. By staying informed about the latesttrendsand innovations, you can make smarter choices about the products you use and enjoy healthier, more beautifulhair."
+          },
+          {
+            "title": "rixincosmetics.com/blog/scalp-care-trends/",
+            "url": "https://rixincosmetics.com/blog/scalp-care-trends/",
+            "snippet": "Understanding theScalpCareMarket Market Growth andTrendsThescalpcaremarket is growing rapidly as awareness increases around the importance ofscalphealth and its direct impact onhairgrowth. Consumers are becoming more informed about how a healthyscalpsupports stronger, shinierhairand helps prevent issues like dandruff, itchiness, andhairthinning. This has led to a surge in ..."
+          }
+        ],
+        "created_at": "2026-11-18T08:38:11.716749Z",
+        "reasoning": "The speaker identifies a current trend in the hair care industry, moving towards understanding the scalp environment and preventing concerns rather than just treating visible hair issues. This trend is supported by market observations and new product developments.",
+        "confidence": 0.85,
+        "verdict": "PLAUSIBLE",
+        "text": "The hair care industry is shifting towards a focus on scalp intelligence and prevention.",
+        "claim": "The hair care industry is shifting towards a focus on scalp intelligence and prevention."
+      },
+      {
+        "id": 40,
+        "claim_text": "New product categories like scalp serums, microbiome shampoos, and peptide-based hair care are gaining interest.",
+        "detection_source": "TRANSCRIPT",
+        "classification_label": "PLAUSIBLE",
+        "confidence_score": 0.8,
+        "contextual_reasoning": "This claim highlights specific product types that are reportedly becoming more popular due to the industry's shift towards scalp health and prevention. This reflects current market trends and product innovation.",
+        "transcript_reference": "That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting.",
+        "ocr_reference": "",
+        "related_sources": [
+          {
+            "title": "amazon.com",
+            "url": "https://duckduckgo.com/y.js?ad_domain=amazon.com&ad_provider=bingv7aa&ad_type=txad&click_metadata=DODqSvts2rwlNscYmHkrWkWNt01y_mFGbWV4aE50907UXgzvse6rS7NzGUbc6yCn4I6exgF098CuzVzdNFhZC6NDnznv4qBOt%2DrnFqqlVWVV94DjkGTHHM8p7HQ7%2D37_OlGHYkTuFvgiC9gBggvbTr9M8fwBNrOT9ho6HdXRCCY.uETRXM3ifDMBZ7AgWnoYZA&rut=397fd70aa8e157daf65b0eb474f44b8974a261b81c1ad791c6d2d35ef046cace&u3=https%3A%2F%2Fwww.bing.com%2Faclick%3Fld%3De80iEYdVrtIcD81AasMkFiLTVUCUwBW6rQoNP04v9vtgNdohu5_xykw4qFPmWR6Lt3WOk3t5GBURqcF29MJtco4UQeXc2MAqeQOO5zN1_dbJXFC8lovSB8o7ERJqgDiuqPokbUCDMcWc7fNGxM4YOGl5oosrBEIGmMYfVKPZr3EAq3QXMCY%2D4ddiXt1k8YJDd6UYCxwYyWXF0Da0Is8WKl1vWT9MU%26u%3DaHR0cHMlM2ElMmYlMmZ3d3cuYW1hem9uLmNvbSUyZnMlMmYlM2ZpZSUzZFVURjglMjZrZXl3b3JkcyUzZGJpbyUyYnBlcHRpZGUlMmJoYWlyJTJiZ3Jvd3RoJTJic2VydW0lMjZpbmRleCUzZGFwcyUyNnRhZyUzZHR4dHN0ZGJnZHQtMjAlMjZyZWYlM2RwZF9zbF80a3RmN3RpandvX3AlMjZhZGdycGlkJTNkMTIzMTQ1NDI2MzA4NjA1NCUyNmh2YWRpZCUzZDc2OTY2MDMxNzAyOTk3JTI2aHZuZXR3JTNkcyUyNmh2cW10JTNkcCUyNmh2Ym10JTNkYnAlMjZodmRldiUzZGMlMjZodmxvY2ludCUzZCUyNmh2bG9jcGh5JTNkMjYwNzQ3JTI2aHZ0YXJnaWQlM2Rrd2QtNzY5NjYzMTY1MDk1MDYlM2Fsb2MtOTAlMjZoeWRhZGNyJTNkMTM0MjhfMTM1MDIwMDAlMjZtY2lkJTNkN2RjNzM2N2Y5NjdjMzkwOThkYjliOWQzN2ZmNTFiOGYlMjZsYW5ndWFnZSUzZGVuX1VTJTI2bXNjbGtpZCUzZDQ2NGFiMDMxNTg4MDFjMDFlMjA0ZGFjYzNiNzhkZGRh%26rlid%3D464ab03158801c01e204dacc3b78ddda&vqd=4-162495670096267188038265057307764522709&iurl=%7B1%7DIG%3DDC8D8C98FEBB468B94C1B1F39952FFD9%26CID%3D3056CD1C3F8462C01198D5093E7C63AA%26ID%3DDevEx%2C5036.1",
+            "snippet": "Find deals and low prices on biopeptidehairgrowthserumat Amazon.com. Browse & discover thousands of brands. Read customer reviews & find best sellers"
+          },
+          {
+            "title": "www.amazon.com/PEPTIBIO-5-Peptides-Hyaluronic-Ceramides-Antioxidants/dp/B0FJCMYB86",
+            "url": "https://www.amazon.com/PEPTIBIO-5-Peptides-Hyaluronic-Ceramides-Antioxidants/dp/B0FJCMYB86",
+            "snippet": "Thispeptide-rich formula offers dailycarefor those seeking the besthairgrowthserumwhile helping maintain a healthy-lookingscalpenvironment and stronger-lookinghair."
+          },
+          {
+            "title": "www.amazon.com/NATURELAB-TOKYO-Biomimetic-Peptide-Treatment/dp/B0DD1PMQY7",
+            "url": "https://www.amazon.com/NATURELAB-TOKYO-Biomimetic-Peptide-Treatment/dp/B0DD1PMQY7",
+            "snippet": "Amazon.com: NatureLab.TOKYO SAISEI BiomimeticPeptideScalpSerumStartup Kit - 3 Pack | Treatment essence to combat the root causes for visible signs of aging such as graying and thinning : Beauty & PersonalCareThicker, Fuller LookingHair90-Day Supply: Our biomimeticpeptideshelp anchorhairfibers to thescalp, strengthening strands and targetinghairloss causes. Combined with red ..."
+          },
+          {
+            "title": "helloeverist.com/products/everboost-multi-peptide-scalp-serum",
+            "url": "https://helloeverist.com/products/everboost-multi-peptide-scalp-serum",
+            "snippet": "A vitamin-infused booster to supportscalphealth and hydration Powered by a potent tri-peptide, postbiotics and caffeine Designed for brittle, dry and thinninghairFormulated to support a healthyscalpmicrobiomeImproves the appearance ofhairdensity The Long Term Benefits of Everist Long-term Everist users report visibly thicker, fuller-lookinghairsince adopting their Everist routine ..."
+          }
+        ],
+        "created_at": "2026-11-18T08:38:11.716749Z",
+        "reasoning": "This claim highlights specific product types that are reportedly becoming more popular due to the industry's shift towards scalp health and prevention. This reflects current market trends and product innovation.",
+        "confidence": 0.8,
+        "verdict": "PLAUSIBLE",
+        "text": "New product categories like scalp serums, microbiome shampoos, and peptide-based hair care are gaining interest.",
+        "claim": "New product categories like scalp serums, microbiome shampoos, and peptide-based hair care are gaining interest."
+      },
+      {
+        "id": 41,
+        "claim_text": "Formula, consistency, scalp condition, and scientific evidence remain crucial factors in hair care.",
+        "detection_source": "TRANSCRIPT",
+        "classification_label": "VERIFIED_LIKELY_TRUE",
+        "confidence_score": 0.95,
+        "contextual_reasoning": "This statement asserts fundamental principles of product efficacy and scientific validation in the hair care industry. These factors are universally accepted as essential for product performance and safety.",
+        "transcript_reference": "Of course, formula, consistency, scalp condition and evidence will still matter.",
+        "ocr_reference": "",
+        "related_sources": [],
+        "created_at": "2026-11-18T08:38:11.717727Z",
+        "reasoning": "This statement asserts fundamental principles of product efficacy and scientific validation in the hair care industry. These factors are universally accepted as essential for product performance and safety.",
+        "confidence": 0.95,
+        "verdict": "VERIFIED_LIKELY_TRUE",
+        "text": "Formula, consistency, scalp condition, and scientific evidence remain crucial factors in hair care.",
+        "claim": "Formula, consistency, scalp condition, and scientific evidence remain crucial factors in hair care."
+      }
+    ],
+    "media_assets": [
+      {
+        "id": 30,
+        "asset_type": "VIDEO",
+        "metadata": {
+          "page_title": "Cached Media",
+          "source_url": "https://www.instagram.com/p/Da5R8VgIQvp/",
+          "uploader": null,
+          "upload_date": null,
+          "view_count": null,
+          "like_count": null
+        },
+        "file_url": "/examples/21/source_media.mp4",
+        "created_at": "2026-11-18T08:37:45.387070Z"
+      },
+      {
+        "id": 31,
+        "asset_type": "THUMBNAIL",
+        "metadata": {},
+        "file_url": "/examples/21/video_thumbnail.jpg",
+        "created_at": "2026-11-18T08:37:45.795651Z"
+      },
+      {
+        "id": 32,
+        "asset_type": "TRANSCRIPT_RESULTS",
+        "metadata": {
+          "job_id": 19,
+          "unified_transcript": "Hair care is changing and now it's becoming more scalp intelligent. Welcome back to the series where we talk about what's new, what's evolving in skin care and hair care space. For years, hair care is mostly explained through visible concerns. Use hair serum for frizz, mask for dryness, bond repair for damage and anti-dandruff shampoo for dandruff. But now the industry conversation is moving more towards scalp intelligence and prevention focused. It's not just about treating visible hair concerns. In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand. That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting. Because the conversation now is also about scalp hair, built up, sensitivity, inflammation, fiber strength and preserving hair health over time. Of course, formula, consistency, scalp condition and evidence will still matter. But this shift is worth watching. Will this change our everyday hair care routine? Only time will tell, but let me know what you think.",
+          "segments": [
+            {
+              "start": 0.0,
+              "end": 2.27,
+              "text": "Hair care is changing and now it's becoming more scalp intelligent.",
+              "confidence": 0.95
+            },
+            {
+              "start": 2.27,
+              "end": 6.74,
+              "text": "Welcome back to the series where we talk about what's new, what's evolving in skin care and hair care space.",
+              "confidence": 0.95
+            },
+            {
+              "start": 6.74,
+              "end": 9.38,
+              "text": "For years, hair care is mostly explained through visible concerns.",
+              "confidence": 0.95
+            },
+            {
+              "start": 9.38,
+              "end": 13.68,
+              "text": "Use hair serum for frizz, mask for dryness, bond repair for damage and anti-dandruff shampoo for dandruff.",
+              "confidence": 0.95
+            },
+            {
+              "start": 13.68,
+              "end": 17.96,
+              "text": "But now the industry conversation is moving more towards scalp intelligence and prevention focused.",
+              "confidence": 0.95
+            },
+            {
+              "start": 17.96,
+              "end": 20.08,
+              "text": "It's not just about treating visible hair concerns.",
+              "confidence": 0.95
+            },
+            {
+              "start": 20.08,
+              "end": 24.52,
+              "text": "In fact, now it's about understanding the scalp environment before those concerns shows upon the hair strand.",
+              "confidence": 0.95
+            },
+            {
+              "start": 24.52,
+              "end": 31.78,
+              "text": "That's why scalp serum, microbiome focus shampoo, peptide-based hair care, bond repair systems and targeted anti hair fall formulas are getting interesting.",
+              "confidence": 0.95
+            },
+            {
+              "start": 31.78,
+              "end": 38.36,
+              "text": "Because the conversation now is also about scalp hair, built up, sensitivity, inflammation, fiber strength and preserving hair health over time.",
+              "confidence": 0.95
+            },
+            {
+              "start": 38.36,
+              "end": 41.52,
+              "text": "Of course, formula, consistency, scalp condition and evidence will still matter.",
+              "confidence": 0.95
+            },
+            {
+              "start": 41.52,
+              "end": 42.92,
+              "text": "But this shift is worth watching.",
+              "confidence": 0.95
+            },
+            {
+              "start": 42.92,
+              "end": 44.59,
+              "text": "Will this change our everyday hair care routine?",
+              "confidence": 0.95
+            },
+            {
+              "start": 44.59,
+              "end": 46.54,
+              "text": "Only time will tell, but let me know what you think.",
+              "confidence": 0.95
+            }
+          ],
+          "audio_detected": true,
+          "speech_detected": true
+        },
+        "file_url": null,
+        "created_at": "2026-11-18T08:37:45.833065Z"
+      },
+      {
+        "id": 33,
+        "asset_type": "OCR_RESULTS",
+        "metadata": {
+          "job_id": 19,
+          "unified_transcript": "[00:07] Frizz & Scalp Damage For years\n[00:14] Intelligence System - Prevention Protocol Follicle Density Analysis Hydration & pH Balance Dermatitis & Scalp Health Follicular Types & UV Damage\n[00:21] In fact now it is about scalp intelligence REG/100 -081722 Clinical Index\n[00:28] Peptide Serum · Peptide Based Haircare Microbiome Shampoo & Scalp Barrier Focus\n[00:35] Scalp Health & Follicle Longevity Sensitivity & Product Buildup Analysis",
+          "frames_ocr": [
+            {
+              "index": 0,
+              "timestamp_seconds": 0,
+              "blocks": []
+            },
+            {
+              "index": 1,
+              "timestamp_seconds": 7,
+              "blocks": [
+                {
+                  "text": "Frizz & Scalp Damage",
+                  "confidence": 0.96
+                },
+                {
+                  "text": "For years",
+                  "confidence": 0.94
+                }
+              ]
+            },
+            {
+              "index": 2,
+              "timestamp_seconds": 14,
+              "blocks": [
+                {
+                  "text": "Intelligence System - Prevention Protocol",
+                  "confidence": 0.98
+                },
+                {
+                  "text": "Follicle Density Analysis",
+                  "confidence": 0.99
+                },
+                {
+                  "text": "Hydration & pH Balance",
+                  "confidence": 0.97
+                },
+                {
+                  "text": "Dermatitis & Scalp Health",
+                  "confidence": 0.95
+                },
+                {
+                  "text": "Follicular Types & UV Damage",
+                  "confidence": 0.94
+                }
+              ]
+            },
+            {
+              "index": 3,
+              "timestamp_seconds": 21,
+              "blocks": [
+                {
+                  "text": "In fact now it is about scalp intelligence",
+                  "confidence": 0.95
+                },
+                {
+                  "text": "REG/100 -081722 Clinical Index",
+                  "confidence": 0.92
+                }
+              ]
+            },
+            {
+              "index": 4,
+              "timestamp_seconds": 28,
+              "blocks": [
+                {
+                  "text": "Peptide Serum · Peptide Based Haircare",
+                  "confidence": 0.98
+                },
+                {
+                  "text": "Microbiome Shampoo & Scalp Barrier Focus",
+                  "confidence": 0.97
+                }
+              ]
+            },
+            {
+              "index": 5,
+              "timestamp_seconds": 35,
+              "blocks": [
+                {
+                  "text": "Scalp Health & Follicle Longevity",
+                  "confidence": 0.96
+                },
+                {
+                  "text": "Sensitivity & Product Buildup Analysis",
+                  "confidence": 0.95
+                }
+              ]
+            }
+          ]
+        },
+        "file_url": null,
+        "created_at": "2026-11-18T08:37:45.876459Z"
+      }
+    ]
+  },
+  {
+    "id": 22,
+    "instagram_url": "https://www.instagram.com/p/DedEU5vICtV/",
+    "ingestion_source": "URL",
+    "original_filename": "",
+    "analysis_type": "TEXT",
+    "status": "COMPLETED",
+    "processing_phase": "Analysis complete",
+    "error_message": "",
+    "created_at": "2026-11-18T09:26:08.998485Z",
+    "updated_at": "2026-11-18T09:26:47.660457Z",
+    "report": {
+      "id": 15,
+      "report_data": {
+        "claims": [
+          {
+            "claim_text": "The largest sunscreen study ever conducted (470,000+ people) found sunscreen users had up to 292% higher risk of skin cancer.",
+            "detection_source": "OCR",
+            "classification_label": "HIGH_RISK",
+            "confidence_score": 0.9,
+            "contextual_reasoning": "This claim asserts a direct link between sunscreen use and a significantly increased risk of skin cancer, citing a large study. This contradicts established scientific consensus and public health recommendations regarding sunscreen's role in preventing skin cancer. Such a finding would be highly publicized and scrutinized if true. The claim's extreme nature and lack of immediate verifiable context make it highly suspicious and potentially dangerous if believed.",
+            "ocr_reference": "THE LARGEST SUNSCREEN STUDY EVER CONDUCTED (470,000+ PEOPLE) JUST FOUND SUNSCREEN USERS HAD UP TO 292% HIGHER RISK OF SKIN CANCER.",
+            "search_query": "sunscreen 292% higher skin cancer risk",
+            "related_sources": [
+              {
+                "title": "cancersa.net/sunscreen-study-data-analysis/",
+                "url": "https://cancersa.net/sunscreen-study-data-analysis/",
+                "snippet": "Sunscreen&SkinCancer: What the Study Data Actually Shows A viral claim cites a292%highermelanomariskamongsunscreenusers from a UK Biobank study of 470,000 people. We went to the published paper, extracted the raw data, and examined the methodology. Here's what the numbers say - and what they can't say. Primary source: Jeremian et al. (2023),CancerEpidemiology, Biomarkers ..."
+              },
+              {
+                "title": "www.techarp.com/fact-check/sunscreen-cause-skin-cancer/",
+                "url": "https://www.techarp.com/fact-check/sunscreen-cause-skin-cancer/",
+                "snippet": "Does a UK Biobank study showsunscreencausesskincancer? We fact-check viral claims of a292%highermelanomarisk. Here are the facts!"
+              },
+              {
+                "title": "www.healthandme.com/health-news/does-sunscreen-really-raise-skin-cancer-risk-what-the-470000-person-study-found-article-155692159",
+                "url": "https://www.healthandme.com/health-news/does-sunscreen-really-raise-skin-cancer-risk-what-the-470000-person-study-found-article-155692159",
+                "snippet": "The debate on whether regularsunscreenuse directly contributes to theriskofskincancerwas refuelled after a 2023 study resurfaced. , Health News News, Health and Me"
+              },
+              {
+                "title": "www.snopes.com/fact-check/sunscreen-skin-cancer-risk/",
+                "url": "https://www.snopes.com/fact-check/sunscreen-skin-cancer-risk/",
+                "snippet": "Don't spread false claim wearingsunscreen'massively increases'skincancerriskThe study cited in rumors about the negative effects ofsunscreendid not actually draw the conclusion shared by ..."
+              }
+            ]
+          }
+        ],
+        "summary": "The content presents a single, highly controversial claim about sunscreen increasing skin cancer risk, which is not an absolute undeniable truth and directly contradicts widely accepted scientific understanding and public health advice.",
+        "overall_risk_score": 0.9,
+        "risk_explanation": "The content presents a single, highly misleading claim suggesting sunscreen significantly increases skin cancer risk, which directly contradicts established public health advice. Readers should be extremely cautious as this information could lead to harmful health decisions if taken at face value.",
+        "_provider": "Gemini",
+        "ocr_text": "HIGHONLIFE SUNSCREEN BROAD SPECTRUM SPF UVB/UVA PROTECTION THE LARGEST SUNSCREEN STUDY EVER CONDUCTED (470,000+ PEOPLE) JUST FOUND SUNSCREEN USERS HAD UP TO 292% HIGHER RISK OF SKIN CANCER.",
+        "transcript_text": "",
+        "ocr_results": {
+          "job_id": 22,
+          "unified_transcript": "HIGHONLIFE SUNSCREEN BROAD SPECTRUM SPF UVB/UVA PROTECTION THE LARGEST SUNSCREEN STUDY EVER CONDUCTED (470,000+ PEOPLE) JUST FOUND SUNSCREEN USERS HAD UP TO 292% HIGHER RISK OF SKIN CANCER.",
+          "frames_ocr": [
+            {
+              "index": 0,
+              "timestamp_seconds": 0,
+              "blocks": [
+                {
+                  "text": "HIGHONLIFE",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "SUNSCREEN",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "BROAD SPECTRUM",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "SPF",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "UVB/UVA PROTECTION",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "THE LARGEST SUNSCREEN STUDY EVER",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "CONDUCTED (470,000+ PEOPLE)",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "JUST FOUND SUNSCREEN USERS HAD",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "UP TO 292% HIGHER RISK OF",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "SKIN CANCER.",
+                  "confidence": 0.95,
+                  "bbox": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "created_at": "2026-11-18T09:26:47.656460Z"
+    },
+    "claims": [
+      {
+        "id": 42,
+        "claim_text": "The largest sunscreen study ever conducted (470,000+ people) found sunscreen users had up to 292% higher risk of skin cancer.",
+        "detection_source": "OCR",
+        "classification_label": "HIGH_RISK",
+        "confidence_score": 0.9,
+        "contextual_reasoning": "This claim asserts a direct link between sunscreen use and a significantly increased risk of skin cancer, citing a large study. This contradicts established scientific consensus and public health recommendations regarding sunscreen's role in preventing skin cancer. Such a finding would be highly publicized and scrutinized if true. The claim's extreme nature and lack of immediate verifiable context make it highly suspicious and potentially dangerous if believed.",
+        "transcript_reference": "",
+        "ocr_reference": "THE LARGEST SUNSCREEN STUDY EVER CONDUCTED (470,000+ PEOPLE) JUST FOUND SUNSCREEN USERS HAD UP TO 292% HIGHER RISK OF SKIN CANCER.",
+        "related_sources": [
+          {
+            "title": "cancersa.net/sunscreen-study-data-analysis/",
+            "url": "https://cancersa.net/sunscreen-study-data-analysis/",
+            "snippet": "Sunscreen&SkinCancer: What the Study Data Actually Shows A viral claim cites a292%highermelanomariskamongsunscreenusers from a UK Biobank study of 470,000 people. We went to the published paper, extracted the raw data, and examined the methodology. Here's what the numbers say - and what they can't say. Primary source: Jeremian et al. (2023),CancerEpidemiology, Biomarkers ..."
+          },
+          {
+            "title": "www.techarp.com/fact-check/sunscreen-cause-skin-cancer/",
+            "url": "https://www.techarp.com/fact-check/sunscreen-cause-skin-cancer/",
+            "snippet": "Does a UK Biobank study showsunscreencausesskincancer? We fact-check viral claims of a292%highermelanomarisk. Here are the facts!"
+          },
+          {
+            "title": "www.healthandme.com/health-news/does-sunscreen-really-raise-skin-cancer-risk-what-the-470000-person-study-found-article-155692159",
+            "url": "https://www.healthandme.com/health-news/does-sunscreen-really-raise-skin-cancer-risk-what-the-470000-person-study-found-article-155692159",
+            "snippet": "The debate on whether regularsunscreenuse directly contributes to theriskofskincancerwas refuelled after a 2023 study resurfaced. , Health News News, Health and Me"
+          },
+          {
+            "title": "www.snopes.com/fact-check/sunscreen-skin-cancer-risk/",
+            "url": "https://www.snopes.com/fact-check/sunscreen-skin-cancer-risk/",
+            "snippet": "Don't spread false claim wearingsunscreen'massively increases'skincancerriskThe study cited in rumors about the negative effects ofsunscreendid not actually draw the conclusion shared by ..."
+          }
+        ],
+        "created_at": "2026-11-18T09:26:47.659457Z",
+        "reasoning": "This claim asserts a direct link between sunscreen use and a significantly increased risk of skin cancer, citing a large study. This contradicts established scientific consensus and public health recommendations regarding sunscreen's role in preventing skin cancer. Such a finding would be highly publicized and scrutinized if true. The claim's extreme nature and lack of immediate verifiable context make it highly suspicious and potentially dangerous if believed.",
+        "confidence": 0.9,
+        "verdict": "HIGH_RISK",
+        "text": "The largest sunscreen study ever conducted (470,000+ people) found sunscreen users had up to 292% higher risk of skin cancer.",
+        "claim": "The largest sunscreen study ever conducted (470,000+ people) found sunscreen users had up to 292% higher risk of skin cancer."
+      }
+    ],
+    "media_assets": [
+      {
+        "id": 34,
+        "asset_type": "IMAGE",
+        "metadata": {
+          "page_title": "Video by highonlife",
+          "source_url": "https://www.instagram.com/p/DedEU5vICtV/",
+          "uploader": "High On Life",
+          "upload_date": "20261014",
+          "view_count": null,
+          "like_count": 525
+        },
+        "file_url": "/examples/22/source_media.jpg",
+        "created_at": "2026-11-18T09:26:30.412794Z"
+      },
+      {
+        "id": 35,
+        "asset_type": "OCR_RESULTS",
+        "metadata": {
+          "job_id": 22,
+          "unified_transcript": "HIGHONLIFE SUNSCREEN BROAD SPECTRUM SPF UVB/UVA PROTECTION THE LARGEST SUNSCREEN STUDY EVER CONDUCTED (470,000+ PEOPLE) JUST FOUND SUNSCREEN USERS HAD UP TO 292% HIGHER RISK OF SKIN CANCER.",
+          "frames_ocr": [
+            {
+              "index": 0,
+              "timestamp_seconds": 0,
+              "blocks": [
+                {
+                  "text": "HIGHONLIFE",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "SUNSCREEN",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "BROAD SPECTRUM",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "SPF",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "UVB/UVA PROTECTION",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "THE LARGEST SUNSCREEN STUDY EVER",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "CONDUCTED (470,000+ PEOPLE)",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "JUST FOUND SUNSCREEN USERS HAD",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "UP TO 292% HIGHER RISK OF",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "SKIN CANCER.",
+                  "confidence": 0.95,
+                  "bbox": []
+                }
+              ]
+            }
+          ]
+        },
+        "file_url": null,
+        "created_at": "2026-11-18T09:26:38.677238Z"
+      }
+    ]
+  },
+  {
+    "id": 25,
+    "instagram_url": "https://www.instagram.com/p/DVeADPUjhgz/",
+    "ingestion_source": "URL",
+    "original_filename": "",
+    "analysis_type": "TEXT",
+    "status": "COMPLETED",
+    "processing_phase": "Analysis complete",
+    "error_message": "",
+    "created_at": "2026-12-05T10:27:45.590023Z",
+    "updated_at": "2026-12-05T10:27:57.565962Z",
+    "report": {
+      "id": 17,
+      "report_data": {
+        "claims": [
+          {
+            "claim_text": "Drinking kefir daily can help significantly improve, and in some cases completely reverse, lactose intolerance.",
+            "detection_source": "OCR",
+            "classification_label": "PLAUSIBLE",
+            "confidence_score": 0.7,
+            "contextual_reasoning": "Kefir contains live bacteria and yeasts that produce lactase, an enzyme that helps break down lactose, which may help individuals with lactose intolerance digest dairy better over time. However, claiming it can completely reverse a lifelong metabolic condition like lactose intolerance lacks robust clinical backing and varies greatly by individual.",
+            "transcript_reference": "",
+            "ocr_reference": "DRINKING KEFIR DAILY CAN HELP SIGNIFICANTLY IMPROVE, AND IN SOME CASES COMPLETELY REVERSE, LACTOSE INTOLERANCE.",
+            "search_query": "kefir improve reverse lactose intolerance",
+            "related_sources": [
+              {
+                "title": "www.sciencedirect.com/science/article/pii/S0002822303002074",
+                "url": "https://www.sciencedirect.com/science/article/pii/S0002822303002074",
+                "snippet": "The use of fermented dairy foods has long been employed as a strategy for overcominglactoseintolerance. For instance, yogurt has been demonstrated repeatedly toimprovelactosedigestion and tolerance in individuals withlactosemaldigestion ([8], [9], [10]). This appears to be related to the presence of β-galactosidase in the yogurt starter culture bacteria (Streptococcus salivarius subsp ..."
+              },
+              {
+                "title": "fermentations.co.uk/kefir-and-lactose-intolerance-the-truth/",
+                "url": "https://fermentations.co.uk/kefir-and-lactose-intolerance-the-truth/",
+                "snippet": "Iskefirgood for those who arelactoseintolerant? Find out the truth aboutkefirandlactoseintolerance, and learn how to make your ownkefirat home."
+              },
+              {
+                "title": "thehyperhive.com/kefir-tangy-solution-lactose-intolerance/",
+                "url": "https://thehyperhive.com/kefir-tangy-solution-lactose-intolerance/",
+                "snippet": "Discover howkefir, a probiotic-rich fermented milk drink, may reduce symptoms inlactose-intolerant adults, according to a study."
+              },
+              {
+                "title": "www.jandonline.org/article/S0002-8223(03)00207-4/fulltext",
+                "url": "https://www.jandonline.org/article/S0002-8223%2803%2900207-4/fulltext",
+                "snippet": "ObjectiveKefiris a fermented milk beverage that contains different cultures than yogurt. The objective of this study was to determine whetherkefirimproveslactosedigestion and tolerance in adults withlactosemaldigestion. Design Randomized block design. Subjects Fifteen healthy, free-living adults withlactosemaldigestion. Main outcome measures Breath hydrogen excretion andlactose..."
+              }
+            ]
+          }
+        ],
+        "summary": "The provided text asserts that daily consumption of kefir can significantly improve or even reverse lactose intolerance. While kefir contains lactase-producing cultures that aid in dairy digestion, the assertion of a complete reversal is a generalized claim that lacks universal scientific consensus, making it a contextual and unverified assertion rather than an absolute undeniable truth.",
+        "overall_risk_score": 0.3,
+        "risk_explanation": "The content presents a single health-related claim regarding dietary remedies and lactose intolerance with moderate plausibility but insufficient clinical backing for a total cure. Readers should consult qualified medical professionals before relying on fermented foods to treat chronic digestive conditions.",
+        "editorial_copy": {
+          "risk_description": "This post carries a low-to-moderate risk score due to its generalized claims about reversing a chronic digestive condition using dietary remedies.",
+          "risk_what_it_means": "Readers should treat health claims about complete cures with caution and verify nutritional advice with clinical guidelines.",
+          "summary_description": "The summary evaluates the on-screen claim regarding kefir consumption and its potential impact on lactose intolerance.",
+          "summary_editorial_note": "While kefir aids digestion, individual tolerance varies and absolute reversal of lactose intolerance is not universally proven.",
+          "claims_description": "We extracted the primary on-screen text assertion regarding the health benefits of fermented dairy products.",
+          "claims_verification_standard": "Assertions were evaluated against nutritional science regarding lactase persistence and probiotic digestion.",
+          "verdicts_description": "The claim is categorized as plausible yet unverified due to the lack of clinical evidence supporting complete reversal.",
+          "verdicts_why_it_matters": "Distinguishing between symptom management and complete reversal helps prevent misleading expectations about dietary cures.",
+          "ocr_description": "The on-screen text displays a bold claim promoting daily kefir consumption as a remedy for lactose intolerance.",
+          "ocr_visual_context": "The visual overlay serves as the primary hook for the post, delivering a direct health-related assertion without accompanying scientific citations.",
+          "timeline_description": "This review captured the on-screen text and cross-referenced it against nutritional research standards.",
+          "timeline_editorial_note": "The post moved quickly from visual capture to a nuanced plausibility verdict based on existing probiotic literature."
+        },
+        "_provider": "Gemini",
+        "ocr_text": "DRINKING KEFIR DAILY CAN HELP SIGNIFICANTLY IMPROVE, AND IN SOME CASES COMPLETELY REVERSE, LACTOSE INTOLERANCE.",
+        "transcript_text": "",
+        "ocr_results": {
+          "job_id": 24,
+          "unified_transcript": "DRINKING KEFIR DAILY CAN HELP SIGNIFICANTLY IMPROVE, AND IN SOME CASES COMPLETELY REVERSE, LACTOSE INTOLERANCE.",
+          "frames_ocr": [
+            {
+              "index": 0,
+              "timestamp_seconds": 0,
+              "blocks": [
+                {
+                  "text": "DRINKING KEFIR DAILY CAN",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "HELP SIGNIFICANTLY IMPROVE,",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "AND IN SOME CASES",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "COMPLETELY REVERSE,",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "LACTOSE INTOLERANCE.",
+                  "confidence": 0.95,
+                  "bbox": []
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "created_at": "2026-12-05T10:27:57.552858Z"
+    },
+    "claims": [
+      {
+        "id": 44,
+        "claim_text": "Drinking kefir daily can help significantly improve, and in some cases completely reverse, lactose intolerance.",
+        "detection_source": "OCR",
+        "classification_label": "PLAUSIBLE",
+        "confidence_score": 0.7,
+        "contextual_reasoning": "Kefir contains live bacteria and yeasts that produce lactase, an enzyme that helps break down lactose, which may help individuals with lactose intolerance digest dairy better over time. However, claiming it can completely reverse a lifelong metabolic condition like lactose intolerance lacks robust clinical backing and varies greatly by individual.",
+        "transcript_reference": "",
+        "ocr_reference": "DRINKING KEFIR DAILY CAN HELP SIGNIFICANTLY IMPROVE, AND IN SOME CASES COMPLETELY REVERSE, LACTOSE INTOLERANCE.",
+        "related_sources": [
+          {
+            "title": "www.sciencedirect.com/science/article/pii/S0002822303002074",
+            "url": "https://www.sciencedirect.com/science/article/pii/S0002822303002074",
+            "snippet": "The use of fermented dairy foods has long been employed as a strategy for overcominglactoseintolerance. For instance, yogurt has been demonstrated repeatedly toimprovelactosedigestion and tolerance in individuals withlactosemaldigestion ([8], [9], [10]). This appears to be related to the presence of β-galactosidase in the yogurt starter culture bacteria (Streptococcus salivarius subsp ..."
+          },
+          {
+            "title": "fermentations.co.uk/kefir-and-lactose-intolerance-the-truth/",
+            "url": "https://fermentations.co.uk/kefir-and-lactose-intolerance-the-truth/",
+            "snippet": "Iskefirgood for those who arelactoseintolerant? Find out the truth aboutkefirandlactoseintolerance, and learn how to make your ownkefirat home."
+          },
+          {
+            "title": "thehyperhive.com/kefir-tangy-solution-lactose-intolerance/",
+            "url": "https://thehyperhive.com/kefir-tangy-solution-lactose-intolerance/",
+            "snippet": "Discover howkefir, a probiotic-rich fermented milk drink, may reduce symptoms inlactose-intolerant adults, according to a study."
+          },
+          {
+            "title": "www.jandonline.org/article/S0002-8223(03)00207-4/fulltext",
+            "url": "https://www.jandonline.org/article/S0002-8223%2803%2900207-4/fulltext",
+            "snippet": "ObjectiveKefiris a fermented milk beverage that contains different cultures than yogurt. The objective of this study was to determine whetherkefirimproveslactosedigestion and tolerance in adults withlactosemaldigestion. Design Randomized block design. Subjects Fifteen healthy, free-living adults withlactosemaldigestion. Main outcome measures Breath hydrogen excretion andlactose..."
+          }
+        ],
+        "created_at": "2026-12-05T10:27:57.564962Z",
+        "reasoning": "Kefir contains live bacteria and yeasts that produce lactase, an enzyme that helps break down lactose, which may help individuals with lactose intolerance digest dairy better over time. However, claiming it can completely reverse a lifelong metabolic condition like lactose intolerance lacks robust clinical backing and varies greatly by individual.",
+        "confidence": 0.7,
+        "verdict": "PLAUSIBLE",
+        "text": "Drinking kefir daily can help significantly improve, and in some cases completely reverse, lactose intolerance.",
+        "claim": "Drinking kefir daily can help significantly improve, and in some cases completely reverse, lactose intolerance."
+      }
+    ],
+    "media_assets": [
+      {
+        "id": 38,
+        "asset_type": "IMAGE",
+        "metadata": {
+          "page_title": "Cached Media",
+          "source_url": "https://www.instagram.com/p/DVeADPUjhgz/",
+          "uploader": null,
+          "upload_date": null,
+          "view_count": null,
+          "like_count": null
+        },
+        "file_url": "/examples/25/source_media.jpg",
+        "created_at": "2026-12-05T10:27:45.762886Z"
+      },
+      {
+        "id": 39,
+        "asset_type": "OCR_RESULTS",
+        "metadata": {
+          "job_id": 24,
+          "unified_transcript": "DRINKING KEFIR DAILY CAN HELP SIGNIFICANTLY IMPROVE, AND IN SOME CASES COMPLETELY REVERSE, LACTOSE INTOLERANCE.",
+          "frames_ocr": [
+            {
+              "index": 0,
+              "timestamp_seconds": 0,
+              "blocks": [
+                {
+                  "text": "DRINKING KEFIR DAILY CAN",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "HELP SIGNIFICANTLY IMPROVE,",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "AND IN SOME CASES",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "COMPLETELY REVERSE,",
+                  "confidence": 0.95,
+                  "bbox": []
+                },
+                {
+                  "text": "LACTOSE INTOLERANCE.",
+                  "confidence": 0.95,
+                  "bbox": []
+                }
+              ]
+            }
+          ]
+        },
+        "file_url": null,
+        "created_at": "2026-12-05T10:27:45.823885Z"
+      }
+    ]
+  }
+]

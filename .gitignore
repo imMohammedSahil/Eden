@@ -35,3 +35,14 @@ Thumbs.db
 *.swp
 .vscode/
 .idea/
+
+# Local reports & papers
+EDEN_COMPREHENSIVE_TECHNICAL_REPORT.md
+EDEN_MINI_TECHNICAL_REPORT.md
+EDEN_PROJECT_DIRECTORY_GUIDE.md
+EDEN_PROJECT_DIRECTORY_GUIDE.pdf
+EDEN_SYSTEM_DEEP_DIVE.md
+EDEN_TECHNICAL_REPORT.md
+Eden - Mini Report.pdf
+Eden - Report.pdf
+Eden A Multi-Modal AI Orchestration Engine for Automated Misinformation Analysis Reserach Paper IEEE.pdf

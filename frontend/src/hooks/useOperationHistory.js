@@ -7,10 +7,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import { calcRiskScore } from '../services/riskScoring';
 import { getJobs } from '../services/api';
+import EXAMPLE_DOSSIERS from '../data/exampleDossiers.json';
 
 const getFullMediaUrl = (url) => {
     if (!url) return null;
-    if (url.startsWith('http')) return url;
+    if (url.startsWith('http') || url.startsWith('/examples/')) return url;
     const cleanPath = url.startsWith('/') ? url : `/${url}`;
     const mediaPath = cleanPath.startsWith('/media/') ? cleanPath : `/media${cleanPath}`;
     const apiHost = import.meta.env.VITE_API_BASE_URL
@@ -48,8 +49,50 @@ function writeStorage(ops) {
     }
 }
 
+function mapBackendJobToOp(j) {
+    const claims = j.claims?.length ? j.claims : (j.report?.report_data?.claims || []);
+    const rawScore = j.report?.report_data?.overall_risk_score ?? null;
+    const { score, level } = calcRiskScore(claims, rawScore);
+    const label = j.instagram_url
+        ? j.instagram_url.replace(/^https?:\/\//, '').replace(/\/$/, '')
+        : (j.original_filename || 'Local Upload');
+    const firstClaim = claims[0];
+    const leadClaim =
+        firstClaim?.claim_text ||
+        firstClaim?.statement ||
+        firstClaim?.claim ||
+        firstClaim?.text ||
+        j.report?.report_data?.summary ||
+        null;
+    const assets = Array.isArray(j.media_assets) ? j.media_assets : [];
+    const imageAsset = assets.find((a) => a.asset_type === 'IMAGE');
+    const thumbAsset = assets.find((a) => a.asset_type === 'THUMBNAIL');
+    const videoAsset = assets.find((a) => a.asset_type === 'VIDEO');
+    const frameAsset = assets.find((a) => a.asset_type === 'FRAME_DIRECTORY');
+    const rawThumb =
+        imageAsset?.file_url ||
+        thumbAsset?.file_url ||
+        frameAsset?.metadata?.frames?.[0]?.thumbnail_url ||
+        null;
+    return {
+        id: j.id,
+        url: j.instagram_url || null,
+        label,
+        leadClaim,
+        riskLevel: level,
+        riskScore: score,
+        thumbnailUrl: getFullMediaUrl(rawThumb),
+        videoUrl: getFullMediaUrl(videoAsset?.file_url || null),
+        timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
+    };
+}
+
 export function useOperationHistory() {
-    const [operations, setOperations] = useState(readStorage);
+    const [operations, setOperations] = useState(() => {
+        const stored = readStorage();
+        if (stored.length > 0) return stored;
+        return EXAMPLE_DOSSIERS.map(mapBackendJobToOp).sort((a, b) => Number(b.id) - Number(a.id));
+    });
 
     // Sync across tabs
     useEffect(() => {
@@ -79,39 +122,7 @@ export function useOperationHistory() {
                         backendJobs
                             .filter((j) => j.status === 'COMPLETED' && Number(j.id) >= 19 && j.id !== 20 && String(j.id) !== '20')
                             .forEach((j) => {
-                                const claims = j.claims?.length ? j.claims : (j.report?.report_data?.claims || []);
-                                const rawScore = j.report?.report_data?.overall_risk_score ?? null;
-                                const { score, level } = calcRiskScore(claims, rawScore);
-                                const label = j.instagram_url
-                                    ? j.instagram_url.replace(/^https?:\/\//, '').replace(/\/$/, '')
-                                    : (j.original_filename || 'Local Upload');
-                                const firstClaim = claims[0];
-                                const leadClaim =
-                                    firstClaim?.claim_text ||
-                                    firstClaim?.statement ||
-                                    firstClaim?.claim ||
-                                    firstClaim?.text ||
-                                    j.report?.report_data?.summary ||
-                                    null;
-                                const assets = Array.isArray(j.media_assets) ? j.media_assets : [];
-                                const imageAsset = assets.find((a) => a.asset_type === 'IMAGE');
-                                const videoAsset = assets.find((a) => a.asset_type === 'VIDEO');
-                                const frameAsset = assets.find((a) => a.asset_type === 'FRAME_DIRECTORY');
-                                const rawThumb =
-                                    imageAsset?.file_url ||
-                                    frameAsset?.metadata?.frames?.[0]?.thumbnail_url ||
-                                    null;
-                                opsMap.set(String(j.id), {
-                                    id: j.id,
-                                    url: j.instagram_url || null,
-                                    label,
-                                    leadClaim,
-                                    riskLevel: level,
-                                    riskScore: score,
-                                    thumbnailUrl: getFullMediaUrl(rawThumb),
-                                    videoUrl: getFullMediaUrl(videoAsset?.file_url || null),
-                                    timestamp: j.created_at ? new Date(j.created_at).getTime() : Date.now(),
-                                });
+                                opsMap.set(String(j.id), mapBackendJobToOp(j));
                             });
 
                         // 2. Preserve any local custom metadata, but ensure completed backend status ALWAYS WINS over stale 'pending'

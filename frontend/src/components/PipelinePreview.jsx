@@ -80,27 +80,49 @@ export default function PipelinePreview() {
             gap: 12,
           }}
         >
-          <Link
-            to="/app"
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 8,
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontSize: 13,
-              fontWeight: 600,
-              color: "#111111",
-              textDecoration: "none",
-              padding: "8px 16px",
-              background: "#FFFFFF",
-              border: "1px solid rgba(17,17,17,0.12)",
-              borderRadius: 999,
-              transition: "all 0.2s",
-            }}
-          >
-            <ArrowLeft size={14} />
-            Back to Workspace
-          </Link>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+            <Link
+              to="/"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 6,
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#111111",
+                textDecoration: "none",
+                padding: "8px 16px",
+                background: "#FFFFFF",
+                border: "1px solid rgba(17,17,17,0.12)",
+                borderRadius: 999,
+                transition: "all 0.2s",
+              }}
+            >
+              Landing
+            </Link>
+            <Link
+              to="/app"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 8,
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: 13,
+                fontWeight: 600,
+                color: "#111111",
+                textDecoration: "none",
+                padding: "8px 16px",
+                background: "#FFFFFF",
+                border: "1px solid rgba(17,17,17,0.12)",
+                borderRadius: 999,
+                transition: "all 0.2s",
+              }}
+            >
+              <ArrowLeft size={14} />
+              Back to Workspace
+            </Link>
+          </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
             <div

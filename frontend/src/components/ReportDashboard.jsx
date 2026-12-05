@@ -306,7 +306,7 @@ function MediaPreview({ jobData }) {
 
   const getFullUrl = (url) => {
     if (!url) return null;
-    if (url.startsWith('http')) return url;
+    if (url.startsWith('http') || url.startsWith('/examples/')) return url;
     const cleanPath = url.startsWith('/') ? url : `/${url}`;
     const mediaPath = cleanPath.startsWith('/media/') ? cleanPath : `/media${cleanPath}`;
     const apiHost = import.meta.env.VITE_API_BASE_URL
@@ -2706,25 +2706,32 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
           }}
         >
           {!isMobile && (
-            <div
-              className="relative"
-              onMouseEnter={openHomeBrief}
-              onMouseLeave={closeHomeBriefSoon}
-            >
+            <>
               <button
-                onClick={() => {
-                  if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
-                  setHomeBriefOpen(false);
-                  navigate('/');
-                }}
-                className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors bg-transparent border-0 cursor-pointer"
-                style={{
-                  color: homeBriefOpen ? '#FFFFFF' : 'rgba(255, 255, 255, 0.92)',
-                  borderBottom: homeBriefOpen ? '1px solid rgba(255, 255, 255, 0.85)' : '1px solid transparent',
-                }}
+                onClick={() => navigate('/')}
+                className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] text-white/80 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
               >
-                Home
+                Landing
               </button>
+              <div
+                className="relative"
+                onMouseEnter={openHomeBrief}
+                onMouseLeave={closeHomeBriefSoon}
+              >
+                <button
+                  onClick={() => {
+                    if (homeBriefTimerRef.current) clearTimeout(homeBriefTimerRef.current);
+                    setHomeBriefOpen(false);
+                    navigate('/app');
+                  }}
+                  className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors bg-transparent border-0 cursor-pointer"
+                  style={{
+                    color: homeBriefOpen ? '#FFFFFF' : 'rgba(255, 255, 255, 0.92)',
+                    borderBottom: homeBriefOpen ? '1px solid rgba(255, 255, 255, 0.85)' : '1px solid transparent',
+                  }}
+                >
+                  Home
+                </button>
 
               <AnimatePresence>
                 {homeBriefOpen && (
@@ -2870,7 +2877,8 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
                   </motion.div>
                 )}
               </AnimatePresence>
-            </div>
+              </div>
+            </>
           )}
 
           <AmbientSoundPill variant="navbar" />

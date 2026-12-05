@@ -1,4 +1,9 @@
+import EXAMPLE_DOSSIERS from '../data/exampleDossiers.json';
+
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api';
+
+const findExampleDossier = (jobId) =>
+  EXAMPLE_DOSSIERS.find((d) => String(d.id) === String(jobId)) || null;
 
 export const createJob = async (instagramUrl, analysisMode = 'text') => {
   const response = await fetch(`${API_BASE}/jobs/`, {
@@ -11,15 +16,31 @@ export const createJob = async (instagramUrl, analysisMode = 'text') => {
 };
 
 export const getJob = async (jobId) => {
-  const response = await fetch(`${API_BASE}/jobs/${jobId}/`);
-  if (!response.ok) throw new Error('Failed to fetch job');
-  return response.json();
+  try {
+    const response = await fetch(`${API_BASE}/jobs/${jobId}/`);
+    if (response.ok) return response.json();
+  } catch {
+    // Fall back to bundled example dossiers when backend is offline or fresh
+  }
+  const example = findExampleDossier(jobId);
+  if (example) return example;
+  throw new Error('Failed to fetch job');
 };
 
 export const getJobs = async () => {
-  const response = await fetch(`${API_BASE}/jobs/`);
-  if (!response.ok) throw new Error('Failed to fetch jobs');
-  return response.json();
+  try {
+    const response = await fetch(`${API_BASE}/jobs/`);
+    if (response.ok) {
+      const jobs = await response.json();
+      if (!Array.isArray(jobs)) return EXAMPLE_DOSSIERS;
+      const existingIds = new Set(jobs.map((j) => String(j.id)));
+      const missingExamples = EXAMPLE_DOSSIERS.filter((d) => !existingIds.has(String(d.id)));
+      return [...jobs, ...missingExamples];
+    }
+  } catch {
+    // Fall back to bundled example dossiers when backend is offline
+  }
+  return EXAMPLE_DOSSIERS;
 };
 
 export const getJobStatus = async (jobId) => {

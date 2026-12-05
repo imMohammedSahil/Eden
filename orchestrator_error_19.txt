@@ -1,3 +1,0 @@
-Provider Gemini failed: 403 Forbidden. {'message': 'Request to POST /v1beta/models/gemini-2.5-flash:generateContent on generativelanguage.googleapis.com not allowed by policy\n', 'status': 'Forbidden'}
-Provider HuggingFace (Meta-Llama-3-8B-Instruct) failed: HUGGINGFACE_API_KEY missing in .env
-Provider HuggingFace (Mistral-7B-Instruct-v0.3) failed: HUGGINGFACE_API_KEY missing in .env
