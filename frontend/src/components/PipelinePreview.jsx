@@ -188,7 +188,7 @@ export default function PipelinePreview() {
               }}
             >
               {isAutoPlaying ? <Pause size={13} /> : <Play size={13} />}
-              {isAutoPlaying ? "PAUSE AUTO-CYCLE" : "AUTO-CYCLE DEMO"}
+              {isAutoPlaying ? "Pause Demo" : "Auto-Cycle"}
             </button>
           </div>
         </div>
@@ -196,51 +196,56 @@ export default function PipelinePreview() {
         {/* Stage Selector Bar */}
         <div
           style={{
-            background: "#000000",
-            border: "1px solid rgba(74,184,232,0.3)",
-            borderRadius: 8,
-            padding: "8px 12px",
+            background: "#FFFFFF",
+            border: "1px solid rgba(17,17,17,0.1)",
+            borderRadius: 18,
+            padding: "10px 14px",
             display: "flex",
             gap: 8,
             flexWrap: "wrap",
             justifyContent: "space-between",
             alignItems: "center",
-            boxShadow: "0 0 24px rgba(0,0,0,0.8)",
+            boxShadow: "0 4px 16px rgba(17,17,17,0.03)",
           }}
         >
           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-            {DEMO_PHASES.map((p, idx) => (
-              <button
-                key={p.label}
-                onClick={() => {
-                  setIsAutoPlaying(false);
-                  setStageIdx(idx);
-                }}
-                style={{
-                  fontFamily: "'IBM Plex Mono', monospace",
-                  fontSize: 10,
-                  letterSpacing: "0.12em",
-                  padding: "5px 12px",
-                  borderRadius: 5,
-                  cursor: "pointer",
-                  border: stageIdx === idx ? "1px solid #4ab8e8" : "1px solid rgba(255,255,255,0.1)",
-                  background: stageIdx === idx ? "#4ab8e8" : "transparent",
-                  color: stageIdx === idx ? "#000000" : "rgba(255,255,255,0.7)",
-                  fontWeight: stageIdx === idx ? 700 : 400,
-                  transition: "all 0.2s",
-                }}
-              >
-                0{idx + 1} · {p.label.toUpperCase()}
-              </button>
-            ))}
+            {DEMO_PHASES.map((p, idx) => {
+              const active = stageIdx === idx;
+              return (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => {
+                    setIsAutoPlaying(false);
+                    setStageIdx(idx);
+                  }}
+                  style={{
+                    fontFamily: "'Plus Jakarta Sans', sans-serif",
+                    fontSize: 12,
+                    padding: "6px 14px",
+                    borderRadius: 999,
+                    cursor: "pointer",
+                    border: active ? "1px solid #FF5A26" : "1px solid rgba(17,17,17,0.1)",
+                    background: active ? "#FF5A26" : "#FAF9F5",
+                    color: active ? "#FFFFFF" : "rgba(17,17,17,0.75)",
+                    fontWeight: active ? 600 : 500,
+                    transition: "all 0.2s",
+                  }}
+                >
+                  0{idx + 1} · {p.label}
+                </button>
+              );
+            })}
           </div>
 
           <span
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 9,
-              color: "rgba(74,184,232,0.7)",
-              letterSpacing: "0.14em",
+              fontSize: 10,
+              color: "rgba(17,17,17,0.45)",
+              letterSpacing: "0.08em",
+              textTransform: "uppercase",
+              paddingRight: 4,
             }}
           >
             INTERACTIVE PREVIEW
