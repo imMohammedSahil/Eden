@@ -24,19 +24,19 @@ const HERO_CARDS = [
 ];
 
 const STATEMENT_TOKENS = [
-  { text: 'Eden', font: 'sans', start: 0.46, end: 0.52 },
-  { text: 'uncovers', font: 'sans', start: 0.49, end: 0.55 },
-  { text: 'hidden', font: 'sans', start: 0.52, end: 0.58, breakAfter: true },
-  { text: 'connections', font: 'sans', start: 0.55, end: 0.61 },
-  { text: 'in', font: 'sans', start: 0.58, end: 0.64 },
-  { text: 'Public Records', font: 'display', start: 0.61, end: 0.69, breakAfter: true },
-  { text: 'and', font: 'sans', start: 0.66, end: 0.72 },
-  { text: 'turns', font: 'sans', start: 0.69, end: 0.75 },
-  { text: 'scattered', font: 'sans', start: 0.72, end: 0.78 },
-  { text: 'files', font: 'sans', start: 0.75, end: 0.81, breakAfter: true },
-  { text: 'into', font: 'sans', start: 0.78, end: 0.84 },
-  { text: 'verified', font: 'sans', start: 0.81, end: 0.87, star: true },
-  { text: 'clarity.', font: 'sans', start: 0.84, end: 0.91 },
+  { text: 'Eden', font: 'sans', start: 0.48, end: 0.54 },
+  { text: 'uncovers', font: 'sans', start: 0.51, end: 0.57 },
+  { text: 'hidden', font: 'sans', start: 0.54, end: 0.6, breakAfter: true },
+  { text: 'connections', font: 'sans', start: 0.57, end: 0.63 },
+  { text: 'in', font: 'sans', start: 0.6, end: 0.66 },
+  { text: 'Public Records', font: 'display', start: 0.63, end: 0.71, breakAfter: true },
+  { text: 'and', font: 'sans', start: 0.68, end: 0.74 },
+  { text: 'turns', font: 'sans', start: 0.71, end: 0.77 },
+  { text: 'scattered', font: 'sans', start: 0.74, end: 0.8 },
+  { text: 'files', font: 'sans', start: 0.77, end: 0.83, breakAfter: true },
+  { text: 'into', font: 'sans', start: 0.8, end: 0.86 },
+  { text: 'verified', font: 'sans', start: 0.83, end: 0.89, star: true },
+  { text: 'clarity.', font: 'sans', start: 0.86, end: 0.93 },
 ];
 
 function Starburst({ className = '' }) {
@@ -80,15 +80,16 @@ function HeroLockup({
     return () => clearInterval(interval);
   }, [withCard, isZoomed, hasScrolled]);
 
-  const textFade = useTransform(progress, [0.2, 0.36], [1, 0]);
-  const textScale = useTransform(progress, [0, 0.36], [1, 1.08]);
+  const textFade = useTransform(progress, [0.18, 0.34], [1, 0]);
+  const textScale = useTransform(progress, [0, 0.34], [1, 1.08]);
 
-  // Expanding stacked card deck choreography (anchored cleanly between BEYOND and THE)
-  const cardScale = useTransform(progress, [0, 0.48], [1, 24]);
-  const cardRotate = useTransform(progress, [0, 0.34], [-5, 0]);
-  const cardX = useTransform(progress, [0, 0.4], [0, -90]);
-  const cardY = useTransform(progress, [0, 0.4], [0, 55]);
-  const bgScrimOpacity = useTransform(progress, [0.26, 0.46], [0, 0.62]);
+  // Native-resolution card deck: renders at full 100vmax so scale ends at 1.0 (1:1 crisp, never upscaled)
+  const cardScale = useTransform(progress, [0, 0.48], [0.105, 1]);
+  const cardRotate = useTransform(progress, [0, 0.36], [-5, 0]);
+  const cardRadius = useTransform(progress, [0, 0.46], [200, 0]);
+  const cardX = useTransform(progress, [0, 0.44], [0, -85]);
+  const cardY = useTransform(progress, [0, 0.44], [0, 50]);
+  const bgScrimOpacity = useTransform(progress, [0.3, 0.48], [0, 0.48]);
 
   return (
     <motion.div
@@ -164,7 +165,7 @@ function HeroLockup({
             ))}
           </motion.span>
 
-          {/* Inline 4-card swapping deck slot (sits behind text z-10 so text stays crisp in front when scaling) */}
+          {/* Inline 4-card swapping deck slot */}
           <motion.span
             initial={false}
             animate={{
@@ -190,7 +191,7 @@ function HeroLockup({
                   delay: isZoomed ? 0.3 : 0,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="relative flex items-center justify-center"
+                className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"
               >
                 <motion.div
                   style={{
@@ -199,7 +200,7 @@ function HeroLockup({
                     x: cardX,
                     y: cardY,
                   }}
-                  className="relative w-[1.48em] h-[1.48em] origin-center will-change-transform"
+                  className="relative w-[100vmax] h-[100vmax] origin-center will-change-transform"
                 >
                   {HERO_CARDS.map((card, idx) => {
                     const depth =
@@ -211,8 +212,8 @@ function HeroLockup({
                         key={card.src}
                         initial={false}
                         animate={{
-                          x: depth * 5,
-                          y: depth * 5,
+                          x: depth * 44,
+                          y: depth * 44,
                           scale: 1 - depth * 0.015,
                           rotate: depth * 1.4,
                           zIndex: HERO_CARDS.length - depth,
@@ -223,16 +224,18 @@ function HeroLockup({
                         }}
                         style={{
                           borderColor: card.rim,
+                          borderRadius: cardRadius,
+                          borderWidth: '14px',
                         }}
-                        className="absolute inset-0 rounded-[0.22em] overflow-hidden border-[2px] shadow-2xl bg-[#111111] will-change-transform"
+                        className="absolute inset-0 overflow-hidden shadow-2xl bg-[#111111] will-change-transform"
                       >
                         <img
                           src={card.src}
                           alt={card.alt}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover object-center"
                           draggable={false}
                         />
-                        {/* Readability scrim fades in only on the top card as it becomes full-screen bg */}
+                        {/* Subtle readability scrim fades in as card becomes full-screen bg */}
                         {isTop && (
                           <motion.div
                             style={{ opacity: bgScrimOpacity }}
@@ -324,7 +327,7 @@ function StatementToken({ token, scrollYProgress }) {
   const opacity = useTransform(
     scrollYProgress,
     [token.start, token.end],
-    [0.2, 1]
+    [0.24, 1]
   );
 
   const isDisplay = token.font === 'display';
@@ -383,9 +386,9 @@ export default function LandingPage() {
     offset: ['start start', 'end end'],
   });
 
-  // Statement container enters cleanly as the active card fills the screen
-  const statementOpacity = useTransform(scrollYProgress, [0.4, 0.5], [0, 1]);
-  const statementY = useTransform(scrollYProgress, [0.4, 0.54], [30, 0]);
+  // Statement container enters cleanly right as the zoom completes
+  const statementOpacity = useTransform(scrollYProgress, [0.46, 0.54], [0, 1]);
+  const statementY = useTransform(scrollYProgress, [0.46, 0.56], [28, 0]);
 
   return (
     <div
@@ -438,7 +441,7 @@ export default function LandingPage() {
             className="absolute inset-0 z-30 flex items-center justify-center px-6 pointer-events-none"
           >
             <p
-              className="max-w-[920px] text-center text-white leading-[1.22]"
+              className="max-w-[920px] text-center text-white leading-[1.22] drop-shadow-[0_4px_24px_rgba(0,0,0,0.45)]"
               style={{
                 fontSize: 'clamp(1.85rem, 3.9vw, 3.45rem)',
               }}
