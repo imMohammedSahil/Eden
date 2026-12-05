@@ -672,14 +672,9 @@ function RiskScore({ claims, riskExplanation }) {
               overflow: 'hidden',
             }}
           >
-            <motion.div
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: clampedScore / 100 }}
-              viewport={{ once: true, amount: 0.4 }}
-              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+            <div
               style={{
-                width: '100%',
-                transformOrigin: 'left',
+                width: `${clampedScore}%`,
                 height: '100%',
                 borderRadius: 9999,
                 background: color,
