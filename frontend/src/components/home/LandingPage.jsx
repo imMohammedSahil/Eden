@@ -410,6 +410,176 @@ function StatementToken({ token, scrollYProgress }) {
   );
 }
 
+function CountUpStat({ target, suffix = '', label, className = '' }) {
+  const ref = useRef(null);
+  const isInView = useInView(ref, { once: false, amount: 0.35 });
+  const [displayValue, setDisplayValue] = useState(0);
+
+  useEffect(() => {
+    if (!isInView) {
+      setDisplayValue(0);
+      return undefined;
+    }
+
+    const controls = animate(0, target, {
+      duration: 0.9,
+      ease: [0.22, 1, 0.36, 1],
+      onUpdate: (latest) => setDisplayValue(Math.round(latest)),
+    });
+
+    return () => controls.stop();
+  }, [isInView, target]);
+
+  return (
+    <div ref={ref} className={className}>
+      <div
+        className="flex items-baseline leading-none font-light tracking-[-0.04em] text-[#111111]"
+        style={{
+          fontFamily: "'Plus Jakarta Sans', sans-serif",
+          fontSize: 'clamp(3.25rem, 6vw, 5.25rem)',
+        }}
+      >
+        <span>{displayValue}</span>
+        {suffix && (
+          <span
+            className="text-[#FF5A26] font-normal ml-1"
+            style={{ fontSize: '0.45em' }}
+          >
+            {suffix}
+          </span>
+        )}
+      </div>
+      <p
+        className="mt-4 text-[11px] font-semibold tracking-[0.14em] uppercase text-[#111111]/75"
+        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+      >
+        {label}
+      </p>
+    </div>
+  );
+}
+
+const CAPABILITIES = [
+  {
+    id: 'ingestion',
+    title: 'Source intake & media prep',
+    accent: '#D9F99D',
+    items: [
+      'Web links & local uploads',
+      'Video, audio & still frames',
+      'Clean studio-grade audio tracks',
+      'Key visual moments isolated',
+    ],
+    tag: 'CHAPTER 01 · SOURCE INTAKE',
+    cardTitle: 'Source Preparation',
+    image: capabilityIngestion,
+    imageAlt: 'Source intake and media preparation illustration',
+  },
+  {
+    id: 'extraction',
+    title: 'Transcripts & on-screen reading',
+    accent: '#FBCFE8',
+    items: [
+      'Spoken word transcripts',
+      'Exact second-by-second cues',
+      'Frame-by-frame visual reading',
+      'Captions & lower-thirds captured',
+    ],
+    tag: 'CHAPTER 02 · READING THE TAPE',
+    cardTitle: 'Word & Frame Reading',
+    image: capabilityExtraction,
+    imageAlt: 'Transcripts and on-screen reading illustration',
+  },
+  {
+    id: 'analysis',
+    title: 'Claim review & cross-checking',
+    accent: '#86EFAC',
+    items: [
+      'Primary editorial reasoning',
+      'Built-in backup review engines',
+      'Uninterrupted 25s handoff',
+      'Clear 0–100 credibility verdicts',
+    ],
+    tag: 'CHAPTER 03 · FACT & CONTEXT',
+    cardTitle: 'Editorial Review',
+    image: capabilityAnalysis,
+    imageAlt: 'Claim review and cross-checking illustration',
+  },
+  {
+    id: 'dossiers',
+    title: 'Published reports & archives',
+    accent: '#C4B5FD',
+    items: [
+      'Interactive source map',
+      'Chronological story timeline',
+      'Clean JSON & Markdown editions',
+      'Print-ready briefings',
+    ],
+    tag: 'CHAPTER 04 · PUBLICATION',
+    cardTitle: 'Editorial Briefings',
+    image: capabilityDossiers,
+    imageAlt: 'Published reports and editorial briefings illustration',
+  },
+];
+
+function CapabilitiesSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeItem = CAPABILITIES[activeIndex];
+
+  return (
+    <section className="relative z-30 -mt-10 md:-mt-14 w-full rounded-t-[36px] md:rounded-t-[52px] bg-[#111111] text-white px-6 sm:px-10 md:px-16 lg:px-24 pt-20 md:pt-28 pb-24 md:pb-32 shadow-[0_-24px_60px_rgba(0,0,0,0.35)]">
+      <div className="max-w-[1280px] mx-auto">
+        <h2
+          className="font-semibold tracking-[-0.03em] leading-[1.08] text-white"
+          style={{
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontSize: 'clamp(2.25rem, 5vw, 4.5rem)',
+          }}
+        >
+          Core{' '}
+          <span
+            className="font-normal tracking-[0.01em] text-[1.04em]"
+            style={{ fontFamily: "'Spicy Rice', serif" }}
+          >
+            capabilities
+          </span>
+          <Starburst className="inline-block w-[0.26em] h-[0.26em] text-[#FF5A26] ml-2 align-baseline" />
+        </h2>
+
+        <div className="mt-12 md:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left interactive accordion */}
+          <div className="lg:col-span-6 border-t border-white/12">
+            {CAPABILITIES.map((cap, idx) => {
+              const isOpen = idx === activeIndex;
+              return (
+                <div key={cap.id} className="border-b border-white/12">
+                  <button
+                    type="button"
+                    onClick={() => setActiveIndex(idx)}
+                    aria-expanded={isOpen}
+                    className="w-full py-6 md:py-7 flex items-center justify-between gap-4 text-left group cursor-pointer"
+                  >
+                    <div className="flex items-center gap-4 md:gap-5 min-w-0">
+                      <Starburst
+                        className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:rotate-45"
+                        style={{ color: cap.accent }}
+                      />
+                      <span
+                        className={`text-xl md:text-2xl font-medium tracking-[-0.02em] transition-colors duration-200 ${
+                          isOpen
+                            ? 'text-white'
+                            : 'text-white/45 group-hover:text-white/80'
+                        }`}
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {cap.title}
+                      </span>
+                    </div>
+
+                    <span
+                      className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center transition-colors duration-200 ${
+                        isOpen
+                          ? 'bg-[#FF5A26] text-white'
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
