@@ -1953,3 +1953,258 @@ function EditorialSectionBand({
   });
   const rawWaveProgress = useTransform(scrollYProgress, [0, 0.25, 0.75, 1], [0, 1, 1, 0]);
   const waveProgress = useSpring(rawWaveProgress, {
+    stiffness: 65,
+    damping: 22,
+    mass: 1.1,
+  });
+  const waveClipPath = useTransform(waveProgress, (v) => `inset(-4px ${Math.max(0, (1 - v) * 100)}% -4px 0)`);
+
+  const isDark = theme === 'dark';
+  const bg = isDark ? '#050505' : '#F5F3EE';
+  const textColor = isDark ? '#FFFFFF' : '#111111';
+  const mutedColor = isDark ? 'rgba(255, 255, 255, 0.72)' : 'rgba(17, 17, 17, 0.72)';
+  const labelColor = isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(17, 17, 17, 0.48)';
+  const hairline = isDark ? 'rgba(255, 255, 255, 0.14)' : 'rgba(17, 17, 17, 0.14)';
+  const isSticky = stickyRunway > 0;
+  const resolvedCard = typeof card === 'function' ? card({ scrollProgress: smoothStickyProgress }) : card;
+
+  return (
+    <section
+      ref={sectionRef}
+      id={id}
+      data-band-theme={theme}
+      className="no-print"
+      style={{
+        width: '100%',
+        background: bg,
+        color: textColor,
+        padding: isSticky ? 0 : isMobile ? '48px 24px 56px' : '64px 48px 76px',
+        minHeight: isSticky ? `calc(100dvh + ${stickyRunway}px)` : undefined,
+        boxSizing: 'border-box',
+        overflowX: 'clip',
+      }}
+    >
+      <div
+        style={
+          isSticky
+            ? {
+                position: 'sticky',
+                top: 0,
+                minHeight: '100dvh',
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'center',
+                padding: isMobile ? '72px 24px 44px' : '84px 48px 48px',
+                boxSizing: 'border-box',
+              }
+            : undefined
+        }
+      >
+      <div style={{ maxWidth: 1320, margin: '0 auto', width: '100%' }}>
+        <AnimatePresence mode="wait" initial={false}>
+          {activeView === 'alt' && altContent ? (
+            <motion.div
+              key="alt"
+              initial={{ opacity: 0, x: 72 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: 72 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            >
+              {typeof altContent === 'function' ? altContent({ isDark }) : altContent}
+            </motion.div>
+          ) : (
+            <motion.div
+              key="default"
+              initial={{ opacity: 0, x: -72 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -72 }}
+              transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+            >
+        <h2
+          style={{
+            margin: 0,
+            fontFamily: "'Unbounded', sans-serif",
+            fontSize: isMobile ? '1.85rem' : '2.85rem',
+            fontWeight: 500,
+            letterSpacing: '-0.03em',
+            lineHeight: 1.1,
+            color: textColor,
+          }}
+        >
+          <span style={{ position: 'relative', display: 'inline-block', paddingBottom: 4 }}>
+            {title}
+            <motion.svg
+              aria-hidden="true"
+              viewBox="0 0 120 10"
+              preserveAspectRatio="none"
+              style={{
+                position: 'absolute',
+                left: 0,
+                bottom: -4,
+                width: '100%',
+                height: 8,
+                overflow: 'visible',
+                pointerEvents: 'none',
+                clipPath: waveClipPath,
+              }}
+            >
+              <path
+                d="M0 5 Q 7.5 0, 15 5 T 30 5 T 45 5 T 60 5 T 75 5 T 90 5 T 105 5 T 120 5"
+                fill="none"
+                stroke={isDark ? '#FF551A' : '#111111'}
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                vectorEffect="non-scaling-stroke"
+              />
+            </motion.svg>
+          </span>{' '}
+          <Starburst size={isMobile ? 14 : 18} color="#FF551A" className="ml-1 -translate-y-1" />
+        </h2>
+
+        <div
+          style={{
+            marginTop: isMobile ? 20 : 28,
+            display: 'grid',
+            gridTemplateColumns: isMobile
+              ? '1fr'
+              : cardWidth
+              ? reverse
+                ? `1fr ${cardWidth}`
+                : `${cardWidth} 1fr`
+              : reverse
+              ? '0.92fr 1.08fr'
+              : '1.08fr 0.92fr',
+            gap: isMobile ? 24 : 40,
+            alignItems: 'stretch',
+          }}
+        >
+          <div style={{ order: isMobile ? 1 : reverse ? 2 : 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>{resolvedCard}</div>
+
+          <div
+            style={{
+              order: isMobile ? 2 : reverse ? 1 : 2,
+              display: 'flex',
+              flexDirection: 'column',
+              justifyContent: 'flex-start',
+              gap: 22,
+              minWidth: 0,
+              position: 'relative',
+            }}
+          >
+            {/* Soft blurred orbs behind glass cards for real frosted-glass refraction */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                inset: '-12% -6%',
+                pointerEvents: 'none',
+                zIndex: 0,
+              }}
+            >
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: '28%',
+                        left: '8%',
+                        width: 220,
+                        height: 220,
+                        borderRadius: '50%',
+                        background: isDark ? 'rgba(255, 85, 26, 0.16)' : 'rgba(255, 85, 26, 0.14)',
+                        filter: 'blur(48px)',
+                      }}
+                    />
+                    <div
+                      style={{
+                        position: 'absolute',
+                        bottom: '6%',
+                        right: '10%',
+                        width: 260,
+                        height: 220,
+                        borderRadius: '50%',
+                        background: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(196, 182, 154, 0.55)',
+                        filter: 'blur(48px)',
+                      }}
+                    />
+                  </div>
+                  <p
+                    style={{
+                      margin: 0,
+                      fontFamily: "'Inter', sans-serif",
+                      fontSize: isMobile ? '17px' : '19px',
+                      lineHeight: 1.62,
+                      fontWeight: 400,
+                      color: isDark ? 'rgba(255, 255, 255, 0.82)' : '#262626',
+                      maxWidth: 620,
+                    }}
+                  >
+                    {description}
+                  </p>
+
+                  {ctaLabel && onCta && (
+                    <motion.button
+                      type="button"
+                      onClick={onCta}
+                      whileHover={{ scale: 1.03 }}
+                      whileTap={{ scale: 0.97 }}
+                      className="group"
+                      style={{
+                        alignSelf: 'flex-start',
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 10,
+                        padding: '6px 6px 6px 16px',
+                        borderRadius: 999,
+                        background: isDark ? '#FFFFFF' : '#111111',
+                        border: 'none',
+                        color: isDark ? '#111111' : '#FFFFFF',
+                        fontFamily: "'Inter', sans-serif",
+                        fontSize: '13px',
+                        fontWeight: 600,
+                        cursor: 'pointer',
+                        position: 'relative',
+                        zIndex: 1,
+                        boxShadow: isDark
+                          ? '0 4px 16px rgba(0, 0, 0, 0.35)'
+                          : '0 4px 14px rgba(17, 17, 17, 0.12)',
+                      }}
+                    >
+                      <span>{ctaLabel}</span>
+                      <span
+                        className="transition-transform duration-200 group-hover:translate-x-0.5"
+                        style={{
+                          width: 24,
+                          height: 24,
+                          borderRadius: '50%',
+                          background: '#FF551A',
+                          color: '#111111',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          fontSize: '13px',
+                          fontWeight: 700,
+                        }}
+                      >
+                        →
+                      </span>
+                    </motion.button>
+                  )}
+
+                  {(specs.length > 0 || bottomSpec || anchorRows.length > 0) && (
+                    <div style={{ marginTop: 4, display: 'flex', flexDirection: 'column', gap: 18, position: 'relative', zIndex: 1 }}>
+                      {specs.length > 0 && (
+                        <div
+                          style={{
+                            display: 'grid',
+                            gridTemplateColumns: isMobile || specs.length === 1 ? '1fr' : '1fr 1fr',
+                            gap: 12,
+                          }}
+                        >
+                          {specs.map((spec) => (
+                            <div
+                              key={spec.label}
+                              className="transition-transform duration-150 hover:-translate-y-0.5"
+                              style={{
+                                padding: '15px 18px',
+                                borderRadius: 16,
+                                background: isDark
+                                  ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
