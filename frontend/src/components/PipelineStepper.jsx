@@ -499,436 +499,163 @@ export default function PipelineStepper({ processingPhase, jobId, activeStageInd
             <div
               style={{
                 fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8.5,
+                fontSize: 10,
                 fontWeight: 600,
-                color: "#3cb878",
-                background: "rgba(60,184,120,0.1)",
-                border: "1px solid rgba(60,184,120,0.3)",
-                borderRadius: 4,
-                padding: "1px 6px",
-                letterSpacing: "0.08em",
-              }}
-            >
-              {stageTime != null ? formatTime(stageTime) : "DONE"}
-            </div>
-          ) : isActive ? (
-            <div
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8.5,
-                fontWeight: 600,
-                color: "#4ab8e8",
-                background: "rgba(74,184,232,0.12)",
-                border: "1px solid rgba(74,184,232,0.4)",
-                borderRadius: 4,
-                padding: "1px 6px",
-                letterSpacing: "0.08em",
-                boxShadow: "0 0 8px rgba(74,184,232,0.25)",
-              }}
-            >
-              {stageTime != null ? formatTime(stageTime) : "ACTIVE"}
-            </div>
-          ) : (
-            <div
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 8,
-                color: "rgba(255,255,255,0.25)",
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.08)",
-                borderRadius: 4,
-                padding: "1px 6px",
-                letterSpacing: "0.08em",
-              }}
-            >
-              WAITING
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Connector({ done }) {
-  return (
-    <div
-      style={{
-        flex: 1,
-        height: 1,
-        position: "relative",
-        marginTop: 22,
-        overflow: "hidden",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: done ? "#3cb878" : "rgba(74,184,232,0.2)",
-          transition: "background 0.5s ease",
-          boxShadow: done ? "0 0 6px rgba(60,184,120,0.4)" : "none",
-        }}
-      />
-      {done && (
-        <motion.div
-          initial={{ x: "-100%" }}
-          animate={{ x: "200%" }}
-          transition={{ duration: 1.2, ease: "easeInOut" }}
-          style={{
-            position: "absolute",
-            inset: 0,
-            background: "linear-gradient(90deg, transparent, rgba(60,184,120,0.6), transparent)",
-          }}
-        />
-      )}
-    </div>
-  );
-}
-
-/* ─── Log Line ────────────────────────────────────────────────── */
-
-function LogLine({ line, isLast }) {
-  const colors = {
-    info: "rgba(255, 255, 255, 0.75)",
-    success: "#3cb878",
-    phase: "#4ab8e8",
-    error: "#ff3b5c",
-  };
-  const prefixes = {
-    info: "  ›",
-    success: "  ✓",
-    phase: "  ⬡",
-    error: "  ✗",
-  };
-
-  return (
-    <motion.div
-      className="eden-log-line"
-      initial={{ opacity: 0, x: -6 }}
-      animate={{ opacity: 1, x: 0 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      style={{
-        display: "flex",
-        gap: 10,
-        alignItems: "baseline",
-        fontFamily: "'IBM Plex Mono', monospace",
-        fontSize: 11,
-        lineHeight: 1.7,
-        padding: "1px 0",
-      }}
-    >
-      {/* Timestamp */}
-      <span style={{ color: "rgba(74, 184, 232, 0.5)", fontSize: 9, flexShrink: 0, letterSpacing: "0.05em" }}>
-        {line.timestamp}
-      </span>
-      {/* Address */}
-      <span style={{ color: "rgba(255, 255, 255, 0.3)", fontSize: 9, flexShrink: 0 }}>
-        {line.addr}
-      </span>
-      {/* Prefix glyph */}
-      <span style={{ color: colors[line.type] || colors.info, flexShrink: 0 }}>
-        {prefixes[line.type] || prefixes.info}
-      </span>
-      {/* Text */}
-      <span style={{ color: colors[line.type] || colors.info }}>
-        {line.text}
-      </span>
-      {/* Blinking cursor on last line */}
-      {isLast && (
-        <span
-          style={{
-            display: "inline-block",
-            width: 7,
-            height: 13,
-            background: "#4ab8e8",
-            verticalAlign: "text-bottom",
-            animation: "eden-blink 1.1s step-start infinite",
-            marginLeft: 2,
-            boxShadow: "0 0 6px rgba(74,184,232,0.8)",
-          }}
-        />
-      )}
-    </motion.div>
-  );
-}
-
-/* ─── Main Component ──────────────────────────────────────────── */
-
-export default function PipelineStepper({ processingPhase, jobId, activeStageIndex: stageOverride }) {
-  const activeStageIndex = typeof stageOverride === "number" ? stageOverride : phaseToStageIndex(processingPhase);
-  const elapsed = useElapsed();
-  const stageTimers = useStageTimers(activeStageIndex);
-  const logLines = useSignalLog(activeStageIndex, processingPhase);
-
-  const logContainerRef = useRef(null);
-  useEffect(() => {
-    if (logContainerRef.current) {
-      logContainerRef.current.scrollTop = logContainerRef.current.scrollHeight;
-    }
-  }, [logLines.length]);
-
-  return (
-    <div
-      style={{
-        width: "100%",
-        maxWidth: 860,
-        margin: "0 auto",
-        display: "flex",
-        flexDirection: "column",
-        gap: 0,
-        background: "#000000",
-        border: "1px solid rgba(74, 184, 232, 0.35)",
-        borderRadius: 12,
-        overflow: "hidden",
-        boxShadow: "0 0 40px rgba(0,0,0,0.95), 0 0 20px rgba(74,184,232,0.06)",
-      }}
-    >
-      {/* ── Top header bar ── */}
-      <motion.div
-        initial={{ opacity: 0, y: -10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        style={{
-          background: "#000000",
-          borderBottom: "1px solid rgba(74, 184, 232, 0.2)",
-          padding: "16px 24px",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          position: "relative",
-        }}
-      >
-        <ScanlineOverlay opacity={0.015} />
-
-        {/* Left: title */}
-        <div style={{ display: "flex", alignItems: "center", position: "relative", zIndex: 1 }}>
-          <div>
-            <div
-              style={{
-                fontFamily: "'Barlow Condensed', sans-serif",
-                fontSize: 17,
-                fontWeight: 800,
-                letterSpacing: "0.18em",
-                color: "#ffffff",
-                lineHeight: 1,
-              }}
-            >
-              INTELLIGENCE PIPELINE
-            </div>
-            <div
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9,
-                letterSpacing: "0.14em",
-                color: "rgba(74, 184, 232, 0.7)",
-                marginTop: 4,
-              }}
-            >
-              JOB · {jobId ? String(jobId).toUpperCase().slice(0, 20) : "PROCESSING"}
-            </div>
-          </div>
-        </div>
-
-        {/* Processing phase badge (positioned rightwards toward the timer) */}
-        {processingPhase && (
-          <div style={{ position: "relative", zIndex: 1, marginLeft: "auto", marginRight: 28 }}>
-            <motion.div
-              key={processingPhase}
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              style={{
-                fontFamily: "'IBM Plex Mono', monospace",
-                fontSize: 9.5,
-                fontWeight: 600,
-                letterSpacing: "0.14em",
-                color: "#4ab8e8",
-                background: "rgba(74, 184, 232, 0.08)",
-                border: "1px solid rgba(74, 184, 232, 0.35)",
-                borderRadius: 5,
-                padding: "5px 14px",
-                boxShadow: "0 0 12px rgba(74, 184, 232, 0.15)",
+                letterSpacing: "0.1em",
                 textTransform: "uppercase",
+                color: "#FF5A26",
+                marginBottom: 4,
               }}
             >
-              {processingPhase}
-            </motion.div>
+              Stage 0{activeStageIndex + 1} / 0{STAGES.length} · {progressPct}%
+            </div>
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStage.key}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2 }}
+              >
+                <div
+                  style={{
+                    fontSize: 18,
+                    fontWeight: 700,
+                    letterSpacing: "-0.02em",
+                    color: "#111111",
+                    lineHeight: 1.2,
+                  }}
+                >
+                  {activeStage.label}
+                </div>
+                <div
+                  style={{
+                    fontSize: 12.5,
+                    color: "rgba(17, 17, 17, 0.6)",
+                    marginTop: 4,
+                    lineHeight: 1.4,
+                  }}
+                >
+                  {activeStage.sublabel}
+                </div>
+              </motion.div>
+            </AnimatePresence>
           </div>
-        )}
 
-        {/* Right: elapsed timer */}
-        <div style={{ position: "relative", zIndex: 1, textAlign: "right" }}>
           <div
             style={{
               fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 22,
-              fontWeight: 700,
-              color: "#4ab8e8",
-              letterSpacing: "0.1em",
-              textShadow: "0 0 14px rgba(74,184,232,0.5)",
-              lineHeight: 1,
+              fontSize: 10,
+              color: "rgba(17, 17, 17, 0.45)",
             }}
           >
-            {formatTime(elapsed)}
-          </div>
-          <div
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8,
-              letterSpacing: "0.16em",
-              color: "rgba(255, 255, 255, 0.4)",
-              marginTop: 4,
-            }}
-          >
-            ELAPSED
+            Stage time · {formatTime(stageTimers[activeStageIndex] || 0)}
           </div>
         </div>
-      </motion.div>
 
-      {/* ── Stepper panel ── */}
-      <div
-        style={{
-          background: "#000000",
-          borderBottom: "1px solid rgba(74, 184, 232, 0.2)",
-          padding: "32px 32px 26px",
-          position: "relative",
-        }}
-      >
-        <GridBg />
-
+        {/* Right: Compact Verification Notes Feed */}
         <div
+          className="md:col-span-7"
           style={{
-            position: "relative",
-            zIndex: 1,
-            display: "flex",
-            alignItems: "flex-start",
-            justifyContent: "center",
-          }}
-        >
-          {STAGES.map((stage, i) => {
-            const status =
-              i < activeStageIndex ? "done" : i === activeStageIndex ? "active" : "pending";
-            return (
-              <div key={stage.key} style={{ display: "flex", alignItems: "flex-start", flex: i === STAGES.length - 1 ? "none" : 1 }}>
-                <StageNode
-                  stage={stage}
-                  index={i}
-                  status={status}
-                  stageTime={stageTimers[i]}
-                />
-                {i < STAGES.length - 1 && (
-                  <Connector done={i < activeStageIndex} />
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Progress bar under stepper */}
-        <div
-          style={{
-            marginTop: 26,
-            height: 3,
-            background: "rgba(255, 255, 255, 0.08)",
-            borderRadius: 2,
-            overflow: "hidden",
-            border: "1px solid rgba(74, 184, 232, 0.2)",
-          }}
-        >
-          <motion.div
-            animate={{ width: `${((activeStageIndex + 0.5) / STAGES.length) * 100}%` }}
-            transition={{ duration: 0.6, ease: "easeInOut" }}
-            style={{
-              height: "100%",
-              background: "linear-gradient(90deg, #1e6a8a, #4ab8e8)",
-              boxShadow: "0 0 10px rgba(74,184,232,0.7)",
-              borderRadius: 2,
-            }}
-          />
-        </div>
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            marginTop: 8,
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8.5,
-              color: "rgba(255, 255, 255, 0.5)",
-              letterSpacing: "0.12em",
-            }}
-          >
-            STAGE {activeStageIndex + 1} OF {STAGES.length}
-          </span>
-          <span
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 8.5,
-              color: "#4ab8e8",
-              letterSpacing: "0.12em",
-              fontWeight: 600,
-            }}
-          >
-            {Math.round(((activeStageIndex + 0.5) / STAGES.length) * 100)}% COMPLETE
-          </span>
-        </div>
-      </div>
-
-      {/* ── Signal log terminal ── */}
-      <div
-        style={{
-          background: "#000000",
-          overflow: "hidden",
-          position: "relative",
-        }}
-      >
-        {/* Terminal header bar */}
-        <div
-          style={{
-            padding: "9px 18px",
-            borderBottom: "1px solid rgba(74, 184, 232, 0.15)",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            background: "#000000",
-          }}
-        >
-          <span
-            style={{
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 9.5,
-              fontWeight: 700,
-              color: "#4ab8e8",
-              letterSpacing: "0.16em",
-            }}
-          >
-            LIVE SIGNAL & FORENSIC LOG STREAM
-          </span>
-        </div>
-
-        {/* Terminal body */}
-        <div
-          ref={logContainerRef}
-          className="eden-log-scroll"
-          style={{
-            padding: "14px 20px 18px",
-            maxHeight: 180,
-            overflowY: "auto",
+            padding: "14px 18px",
+            background: "#FAF9F5",
             display: "flex",
             flexDirection: "column",
-            background: "#000000",
+            gap: 8,
           }}
         >
-          {logLines.map((line, idx) => (
-            <LogLine
-              key={line.id}
-              line={line}
-              isLast={idx === logLines.length - 1}
-            />
-          ))}
+          <div
+            style={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              padding: "0 4px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+              <span
+                style={{
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                  letterSpacing: "0.02em",
+                  color: "#111111",
+                }}
+              >
+                Live Notes
+              </span>
+              <span
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 9,
+                  fontWeight: 600,
+                  color: "#FF5A26",
+                  background: "rgba(255, 90, 38, 0.1)",
+                  borderRadius: 999,
+                  padding: "1px 7px",
+                  letterSpacing: "0.06em",
+                }}
+              >
+                LIVE
+              </span>
+            </div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              {isScrolledUp && (
+                <button
+                  type="button"
+                  onClick={scrollToLatest}
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 9.5,
+                    fontWeight: 600,
+                    color: "#FF5A26",
+                    background: "rgba(255, 90, 38, 0.1)",
+                    border: "1px solid rgba(255, 90, 38, 0.25)",
+                    borderRadius: 999,
+                    padding: "2px 8px",
+                    cursor: "pointer",
+                  }}
+                >
+                  ↓ Latest
+                </button>
+              )}
+              <span
+                style={{
+                  fontFamily: "'IBM Plex Mono', monospace",
+                  fontSize: 10,
+                  color: "rgba(17, 17, 17, 0.42)",
+                }}
+              >
+                {logLines.length} {logLines.length === 1 ? "note" : "notes"}
+              </span>
+            </div>
+          </div>
+
+          <div
+            ref={logContainerRef}
+            onScroll={handleLogScroll}
+            onWheel={(e) => {
+              const el = logContainerRef.current;
+              if (el && el.scrollHeight > el.clientHeight) {
+                e.stopPropagation();
+              }
+            }}
+            className="eden-log-scroll"
+            style={{
+              maxHeight: 112,
+              overflowY: "auto",
+              overscrollBehavior: "contain",
+              scrollbarWidth: "none",
+              msOverflowStyle: "none",
+              display: "flex",
+              flexDirection: "column",
+              gap: 2,
+            }}
+          >
+            {logLines.map((line, idx) => (
+              <NoteLine key={line.id} line={line} isLatest={idx === logLines.length - 1} />
+            ))}
+          </div>
         </div>
       </div>
     </div>
