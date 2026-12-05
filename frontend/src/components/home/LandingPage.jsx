@@ -328,7 +328,8 @@ function StatementToken({ token, scrollYProgress }) {
   const opacity = useTransform(
     scrollYProgress,
     [token.start, token.end],
-    [0.24, 1]
+    [0.28, 1],
+    { clamp: true }
   );
 
   const isDisplay = token.font === 'display';
@@ -344,7 +345,7 @@ function StatementToken({ token, scrollYProgress }) {
         }}
         className={`relative inline-block mr-[0.26em] ${isDisplay
           ? 'font-normal tracking-[0.01em] text-[1.06em] align-baseline'
-          : 'font-medium tracking-[-0.025em]'
+          : 'font-semibold tracking-[-0.025em]'
           }`}
       >
         {token.star && (

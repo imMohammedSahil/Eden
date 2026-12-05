@@ -19,6 +19,10 @@ body {
   overflow: hidden;
 }
 
+.eden-landing-scroll {
+  overscroll-behavior: none;
+}
+
 .eden-landing-scroll::-webkit-scrollbar {
   width: 6px;
   background: #111111;
