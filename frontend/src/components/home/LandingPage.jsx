@@ -64,11 +64,16 @@ function HeroLockup({
 
   const [activeCard, setActiveCard] = useState(0);
   const [hasScrolled, setHasScrolled] = useState(false);
+  const [heroTextHidden, setHeroTextHidden] = useState(false);
 
   useMotionValueEvent(progress, 'change', (latest) => {
     const scrolled = latest > 0.03;
     if (scrolled !== hasScrolled) {
       setHasScrolled(scrolled);
+    }
+    const hidden = latest >= 0.16;
+    if (hidden !== heroTextHidden) {
+      setHeroTextHidden(hidden);
     }
   });
 
@@ -80,7 +85,7 @@ function HeroLockup({
     return () => clearInterval(interval);
   }, [withCard, isZoomed, hasScrolled]);
 
-  const textFade = useTransform(progress, [0, 0.06], [1, 0], { clamp: true });
+  const textFade = useTransform(progress, [0, 0.16], [1, 0], { clamp: true });
   const textScale = useTransform(progress, [0, 0.12], [1, 1.06], { clamp: true });
 
   // Native-size expansion (width/height in vmax, no scale down-rasterization) so image stays 1:1 razor-sharp
@@ -106,7 +111,7 @@ function HeroLockup({
       {withCard ? (
         <motion.div
           style={{ opacity: textFade }}
-          className="relative z-20 mb-8"
+          className={`relative z-20 mb-8 ${heroTextHidden ? 'invisible pointer-events-none' : ''}`}
         >
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -146,7 +151,7 @@ function HeroLockup({
           {/* BEYOND */}
           <motion.span
             style={withCard ? { opacity: textFade, scale: textScale } : undefined}
-            className="relative z-20 inline-flex"
+            className={`relative z-20 inline-flex ${withCard && heroTextHidden ? 'invisible pointer-events-none' : ''}`}
           >
             {WORD_BEFORE.split('').map((char, idx) => (
               <motion.span
@@ -255,7 +260,7 @@ function HeroLockup({
           {/* THE */}
           <motion.span
             style={withCard ? { opacity: textFade, scale: textScale } : undefined}
-            className="relative z-20 inline-flex"
+            className={`relative z-20 inline-flex ${withCard && heroTextHidden ? 'invisible pointer-events-none' : ''}`}
           >
             {WORD_AFTER.split('').map((char, idx) => (
               <motion.span
@@ -280,7 +285,7 @@ function HeroLockup({
       <motion.div
         style={withCard ? { opacity: textFade, scale: textScale } : undefined}
         className={`relative z-20 leading-[0.92] pt-[0.04em] pb-[0.08em] ${isZoomed ? 'overflow-visible' : 'overflow-hidden'
-          }`}
+          } ${withCard && heroTextHidden ? 'invisible pointer-events-none' : ''}`}
       >
         <div
           className="inline-flex items-baseline justify-center tracking-[0.01em] uppercase"
