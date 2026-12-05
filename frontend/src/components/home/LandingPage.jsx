@@ -347,27 +347,39 @@ function StatementToken({ token, scrollYProgress }) {
     return 1;
   });
 
+  const y = useTransform(scrollYProgress, (p) => {
+    if (p <= previewStart) return '115%';
+    if (p < token.start) {
+      const t = (p - previewStart) / (token.start - previewStart);
+      return `${(1 - t) * 115}%`;
+    }
+    return '0%';
+  });
+
   const isDisplay = token.font === 'display';
 
   return (
     <>
-      <motion.span
-        style={{
-          opacity,
-          fontFamily: isDisplay
-            ? "'Spicy Rice', serif"
-            : "'Plus Jakarta Sans', sans-serif",
-        }}
-        className={`relative inline-block mr-[0.26em] ${isDisplay
-          ? 'font-normal tracking-[0.01em] text-[1.06em] align-baseline'
-          : 'font-semibold tracking-[-0.025em]'
-          }`}
-      >
-        {token.star && (
-          <Starburst className="w-[0.34em] h-[0.34em] text-[#FF5A26] absolute -top-[0.18em] left-[46%] pointer-events-none" />
-        )}
-        {token.text}
-      </motion.span>
+      <span className="inline-block overflow-hidden align-bottom pb-[0.08em] -mb-[0.08em] mr-[0.26em]">
+        <motion.span
+          style={{
+            opacity,
+            y,
+            fontFamily: isDisplay
+              ? "'Spicy Rice', serif"
+              : "'Plus Jakarta Sans', sans-serif",
+          }}
+          className={`relative inline-block ${isDisplay
+            ? 'font-normal tracking-[0.01em] text-[1.06em] align-baseline'
+            : 'font-semibold tracking-[-0.025em]'
+            }`}
+        >
+          {token.star && (
+            <Starburst className="w-[0.34em] h-[0.34em] text-[#FF5A26] absolute -top-[0.18em] left-[46%] pointer-events-none" />
+          )}
+          {token.text}
+        </motion.span>
+      </span>
       {token.breakAfter && <br />}
     </>
   );
