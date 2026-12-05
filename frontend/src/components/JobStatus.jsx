@@ -508,3 +508,88 @@ function ErrorView({ errorMessage, onStartOver }) {
                   marginTop: 16,
                   background: "rgba(8,11,15,0.8)",
                   border: "1px solid #1e2a38",
+                  borderRadius: 5,
+                  padding: "8px 14px",
+                  textAlign: "left",
+                }}
+              >
+                <div
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 8,
+                    color: "#1e3040",
+                    letterSpacing: "0.14em",
+                    marginBottom: 4,
+                  }}
+                >
+                  RAW ERROR TRACE
+                </div>
+                <code
+                  style={{
+                    fontFamily: "'IBM Plex Mono', monospace",
+                    fontSize: 9.5,
+                    color: "#2a4050",
+                    wordBreak: "break-all",
+                    display: "block",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  {errorMessage}
+                </code>
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+
+      {/* ── Footer / CTA ── */}
+      <div
+        style={{
+          background: "rgba(8,11,15,0.95)",
+          border: `1px solid ${isRed ? "rgba(255,59,92,0.28)" : "rgba(232,200,74,0.24)"}`,
+          borderTop: "1px solid #0d1520",
+          borderRadius: "0 0 10px 10px",
+          padding: "16px 24px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          position: "relative",
+          overflow: "hidden",
+        }}
+      >
+        <ScanlineOverlay opacity={0.015} />
+        <div
+          style={{
+            fontFamily: "'IBM Plex Mono', monospace",
+            fontSize: 9,
+            color: "#1e3040",
+            letterSpacing: "0.12em",
+            position: "relative",
+            zIndex: 1,
+          }}
+        >
+          <span style={{ animation: "js-blink 1.2s step-start infinite", marginRight: 6 }}>█</span>
+          PIPELINE TERMINATED · AWAITING OPERATOR INPUT
+        </div>
+
+        <motion.button
+          whileHover={{ scale: 1.04, boxShadow: "0 0 24px rgba(74,184,232,0.2)" }}
+          whileTap={{ scale: 0.97 }}
+          onClick={onStartOver}
+          style={{
+            position: "relative",
+            zIndex: 1,
+            display: "flex",
+            alignItems: "center",
+            gap: 9,
+            padding: "10px 22px",
+            background: "rgba(74,184,232,0.08)",
+            border: "1px solid rgba(74,184,232,0.35)",
+            borderRadius: 7,
+            cursor: "pointer",
+            boxShadow: "0 0 16px rgba(74,184,232,0.08)",
+          }}
+        >
+          <RotateCcw
+            size={13}
+            color="#4ab8e8"
