@@ -6,9 +6,9 @@
 
 import { useEffect, useRef, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Check, CheckCircle2, Loader2, Circle, Radio, Terminal } from "lucide-react";
+import { Check } from "lucide-react";
 
-/* ─── Font injection ──────────────────────────────────────────── */
+/* ─── Font & Scrollbar injection ──────────────────────────────── */
 (function injectFonts() {
   if (typeof document === "undefined") return;
   const id = "eden-pipeline-fonts";
@@ -17,24 +17,19 @@ import { Check, CheckCircle2, Loader2, Circle, Radio, Terminal } from "lucide-re
   link.id = id;
   link.rel = "stylesheet";
   link.href =
-    "https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,300&display=swap";
+    "https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Spicy+Rice&display=swap";
   document.head.appendChild(link);
   const style = document.createElement("style");
   style.textContent = `
-    @keyframes eden-spin { to { transform: rotate(360deg); } }
-    @keyframes eden-pulse-ring {
-      0%   { transform: scale(1);   opacity: 0.7; }
-      100% { transform: scale(2.2); opacity: 0;   }
+    @keyframes eden-pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
     }
-    @keyframes eden-scanline {
-      0%   { transform: translateY(-100%); }
-      100% { transform: translateY(100vh); }
+    .eden-log-scroll {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
     }
-    @keyframes eden-blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
-    @keyframes eden-flicker { 0%,100% { opacity:1; } 92% { opacity:1; } 93% { opacity:0.7; } 94% { opacity:1; } 97% { opacity:0.85; } }
-    .eden-log-scroll::-webkit-scrollbar { width: 4px; }
-    .eden-log-scroll::-webkit-scrollbar-track { background: transparent; }
-    .eden-log-scroll::-webkit-scrollbar-thumb { background: #1e2a38; border-radius: 2px; }
+    .eden-log-scroll::-webkit-scrollbar { display: none; width: 0; height: 0; }
   `;
   document.head.appendChild(style);
 })();
@@ -44,20 +39,21 @@ import { Check, CheckCircle2, Loader2, Circle, Radio, Terminal } from "lucide-re
 const STAGES = [
   {
     key: "acquire",
-    label: "ACQUIRE",
-    sublabel: "Target Retrieval",
+    short: "Capture",
+    label: "Source Capture",
+    sublabel: "Opening the shared post & saving media",
     logLines: [
-      "Resolving DNS target endpoint...",
-      "Establishing secure tunnel [TLS 1.3]",
-      "Fetching content manifest...",
-      "Validating content signatures...",
-      "Asset acquisition complete.",
+      "Opening the shared link and reading post details",
+      "Saving a clean copy of the media for review",
+      "Checking playback format and resolution",
+      "Source material is ready on the desk",
     ],
   },
   {
     key: "decode",
-    label: "DECODE",
-    sublabel: "Media Parsing",
+    short: "Breakdown",
+    label: "Media Breakdown",
+    sublabel: "Separating audio and key visual frames",
     logLines: [
       "Initializing codec detection pipeline...",
       "Demuxing video container...",
