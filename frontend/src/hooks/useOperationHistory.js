@@ -12,7 +12,7 @@ const isValidOpId = (id) => {
     const s = String(id);
     if (s.startsWith('demo-')) return true;
     const n = Number(id);
-    return Number.isFinite(n) && n >= 19 && s !== '20';
+    return Number.isFinite(n) && n >= 29;
 };
 
 const opSortKey = (id) => {
