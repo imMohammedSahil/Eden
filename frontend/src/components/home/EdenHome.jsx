@@ -253,3 +253,88 @@ function HomeScrollbar({ scrollContainerRef }) {
   if (!thumb.visible) return null;
 
   return (
+    <div
+      aria-hidden="true"
+      className="fixed right-2.5 top-3 bottom-3 w-1.5 z-50 pointer-events-none mix-blend-difference"
+    >
+      <div className="relative w-full h-full">
+        <div
+          className="absolute left-0 right-0 rounded-full bg-white"
+          style={{
+            top: `${thumb.top}%`,
+            height: `${thumb.height}%`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
+export default function EdenHome({ addOperation, operations = [], onOpenPalette }) {
+  const navigate = useNavigate();
+  const scrollContainerRef = useRef(null);
+  const heroPinRef = useRef(null);
+  const recentSectionRef = useRef(null);
+  const recentViewportRef = useRef(null);
+  const recentTrackRef = useRef(null);
+  const inputSectionRef = useRef(null);
+  const urlInputRef = useRef(null);
+  const fileInputRef = useRef(null);
+
+  // Analysis state
+  const [inputTab, setInputTab] = useState("url"); // 'url' | 'upload'
+  const [url, setUrl] = useState("");
+  const [selectedMode, setSelectedMode] = useState("text"); // 'text' | 'audio'
+  const [activeJobId, setActiveJobId] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState(null);
+
+  // Upload state
+  const [isDragging, setIsDragging] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(null);
+  const [selectedFile, setSelectedFile] = useState(null);
+
+  // Interactive sections state
+  const [activeCapId, setActiveCapId] = useState("ocr");
+  const [activeStageIdx, setActiveStageIdx] = useState(0);
+  const [heroExpanded, setHeroExpanded] = useState(false);
+  const [recentMaxScroll, setRecentMaxScroll] = useState(0);
+
+  const placeholder = useTypingPlaceholder(PLACEHOLDERS);
+  const activeCap = CAPABILITIES.find((c) => c.id === activeCapId) || CAPABILITIES[0];
+
+  const { scrollYProgress: recentProgress } = useScroll({
+    target: recentSectionRef,
+    container: scrollContainerRef,
+    offset: ["start start", "end end"],
+  });
+  const smoothRecentProgress = useSpring(recentProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const recentOverflowX = useTransform(smoothRecentProgress, [0, 1], [0, -recentMaxScroll]);
+
+  const { scrollYProgress: recentPassProgress } = useScroll({
+    target: recentSectionRef,
+    container: scrollContainerRef,
+    offset: ["start end", "end start"],
+  });
+  const smoothRecentPass = useSpring(recentPassProgress, { stiffness: 120, damping: 24, restDelta: 0.001 });
+  const recentDriftX = useTransform(smoothRecentPass, [0.08, 0.58], [-120, 0]);
+
+  const { scrollYProgress: heroProgress } = useScroll({
+    target: heroPinRef,
+    container: scrollContainerRef,
+    offset: ["start start", "end end"],
+  });
+  const smoothProgress = useSpring(heroProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+  const whiteFloodClip = useTransform(
+    smoothProgress,
+    [0, 0.92],
+    ["circle(0% at 50% 100%)", "circle(100% at 50% 100%)"]
+  );
+
+  // Hero 3D gyroscope tilt & depth parallax
+  const gyroX = useMotionValue(0);
+  const gyroY = useMotionValue(0);
+  const smoothGyroX = useSpring(gyroX, { stiffness: 130, damping: 18, mass: 0.55 });
+  const smoothGyroY = useSpring(gyroY, { stiffness: 130, damping: 18, mass: 0.55 });
+  const gyroRotateX = useTransform(smoothGyroY, [-0.5, 0.5], [15, -15]);
+  const gyroRotateY = useTransform(smoothGyroX, [-0.5, 0.5], [-18, 18]);
