@@ -678,3 +678,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
               <motion.div
                 key="truth-desk-input"
                 initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                exit={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
+                transition={{ duration: 0.36, ease: [0.16, 1, 0.3, 1] }}
+                className="rounded-[32px] p-5 md:p-6 border border-white/80 text-left transition-all bg-gradient-to-b from-[#FFFFFF] to-[#F3F3EE]"
+                style={{
+                  boxShadow:
+                    "0 28px 60px -14px rgba(0, 0, 0, 0.16), 0 10px 24px -8px rgba(0, 0, 0, 0.08), inset 0 4px 10px rgba(255, 255, 255, 0.95), inset 0 -6px 14px rgba(0, 0, 0, 0.06)",
+                }}
+              >
+            {/* Top Bar: Source Tabs + Mode Pills */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-black/10">
+              {/* Input Type Switcher */}
+              <LiquidTabSwitch
+                activeTab={inputTab}
+                onChange={(nextTab) => {
+                  setInputTab(nextTab);
+                  setErrorMsg(null);
+                }}
+              />
+
+              {/* Modality Selector */}
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-black/40 hidden sm:inline">
+                  Mode:
+                </span>
+                <LiquidTabSwitch
+                  options={MODE_OPTIONS}
+                  activeTab={selectedMode}
+                  onChange={setSelectedMode}
+                  size="sm"
+                  accent="orange"
+                />
+              </div>
+            </div>
+
+            {/* Input Area (Fixed height across tabs) */}
+            <div className="min-h-[76px] flex flex-col justify-center">
+              {inputTab === "url" ? (
+                <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div className="relative flex-1">
+                    <input
+                      ref={urlInputRef}
+                      type="url"
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                      placeholder={placeholder || "https://instagram.com/reel/..."}
+                      disabled={isSubmitting || !!activeJobId}
+                      className="w-full bg-[#ECECE7] text-[#111111] placeholder:text-black/35 text-sm md:text-base px-5 py-4 rounded-[22px] border border-black/[0.06] focus:border-[#FF551A]/60 focus:bg-[#F6F6F2] focus:ring-2 focus:ring-[#FF551A]/15 focus:outline-none transition-all font-mono"
+                      style={{
+                        boxShadow:
+                          "inset 0 3px 7px rgba(0, 0, 0, 0.08), inset 0 -2px 5px rgba(255, 255, 255, 0.9), 0 1px 0 rgba(255, 255, 255, 0.9)",
+                      }}
+                    />
+                    {url && !activeJobId && (
+                      <button
+                        type="button"
+                        onClick={() => setUrl("")}
+                        aria-label="Clear URL"
+                        className="absolute right-3.5 top-1/2 -translate-y-1/2 text-black/40 hover:text-[#111111] bg-transparent border-0 cursor-pointer p-1"
+                      >
+                        <X size={15} />
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={!url.trim() || isSubmitting || !!activeJobId}
+                    className="group flex items-center justify-center gap-3 pl-6 pr-2.5 py-2.5 rounded-full text-sm font-semibold text-white border-0 cursor-pointer transition-all active:translate-y-[1px] disabled:opacity-45 disabled:cursor-not-allowed shrink-0 bg-gradient-to-b from-[#FF6E3B] to-[#EE4409]"
+                    style={{
+                      boxShadow:
+                        "0 10px 22px -4px rgba(255, 85, 26, 0.45), 0 4px 8px rgba(0, 0, 0, 0.12), inset 0 3px 5px rgba(255, 255, 255, 0.42), inset 0 -4px 7px rgba(155, 35, 0, 0.38)",
+                    }}
+                  >
+                    <span>{isSubmitting ? "Dispatching..." : "Run Analysis"}</span>
+                    <span
+                      className="w-9 h-9 rounded-full bg-gradient-to-b from-[#2A2A2E] to-[#0D0D0F] flex items-center justify-center transition-transform group-hover:translate-x-0.5"
+                      style={{
+                        boxShadow:
+                          "inset 0 1px 1px rgba(255, 255, 255, 0.2), 0 2px 4px rgba(0, 0, 0, 0.35)",
+                      }}
+                    >
+                      {isSubmitting ? (
+                        <Loader2 size={15} className="animate-spin text-white" />
+                      ) : (
