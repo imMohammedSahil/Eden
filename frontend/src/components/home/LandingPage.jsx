@@ -83,12 +83,13 @@ function HeroLockup({
   const textFade = useTransform(progress, [0.18, 0.34], [1, 0]);
   const textScale = useTransform(progress, [0, 0.34], [1, 1.08]);
 
-  // Native-resolution card deck: renders at full 100vmax so scale ends at 1.0 (1:1 crisp, never upscaled)
-  const cardScale = useTransform(progress, [0, 0.48], [0.105, 1]);
+  // Native-resolution card deck: renders at full 100vmax so zoomed background stays crisp with zero visible edges
+  const cardScale = useTransform(progress, [0, 0.48], [0.105, 1.18]);
   const cardRotate = useTransform(progress, [0, 0.36], [-5, 0]);
-  const cardRadius = useTransform(progress, [0, 0.46], [200, 0]);
-  const cardX = useTransform(progress, [0, 0.44], [0, -85]);
-  const cardY = useTransform(progress, [0, 0.44], [0, 50]);
+  const cardRadius = useTransform(progress, [0, 0.44], [200, 0]);
+  const cardBorder = useTransform(progress, [0, 0.42], [14, 0]);
+  const cardX = useTransform(progress, [0, 0.44], [0, -110]);
+  const cardY = useTransform(progress, [0, 0.44], [0, 65]);
   const bgScrimOpacity = useTransform(progress, [0.3, 0.48], [0, 0.48]);
 
   return (
@@ -225,7 +226,7 @@ function HeroLockup({
                         style={{
                           borderColor: card.rim,
                           borderRadius: cardRadius,
-                          borderWidth: '14px',
+                          borderWidth: cardBorder,
                         }}
                         className="absolute inset-0 overflow-hidden shadow-2xl bg-[#111111] will-change-transform"
                       >
