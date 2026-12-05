@@ -2,6 +2,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { Routes, Route, useNavigate, useMatch } from 'react-router-dom';
 import AppShell from './components/layout/AppShell';
 import EdenHome from './components/home/EdenHome';
+import LandingPage from './components/home/LandingPage';
 import { pingBackend } from './services/api';
 import ReportDashboard from './components/ReportDashboard';
 import { useOperationHistory } from './hooks/useOperationHistory';
@@ -53,13 +54,7 @@ function App() {
         <Routes>
           <Route
             path="/"
-            element={
-              <EdenHome
-                addOperation={addOperation}
-                operations={operations}
-                onOpenPalette={() => setIsPaletteOpen(true)}
-              />
-            }
+            element={<LandingPage />}
           />
           <Route
             path="/app"
