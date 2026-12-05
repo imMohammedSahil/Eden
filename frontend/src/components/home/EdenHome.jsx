@@ -83,3 +83,88 @@ const CAPABILITIES = [
     shape: "clover",
     items: ["Atomic claim decomposition", "Live web cross-referencing", "Primary source retrieval", "Contradiction detection"],
     cta: "Verify assertions against live sources",
+    previewTag: "VERIFICATION",
+    previewTitle: "Real-Time Source Graph",
+    previewMetric: "12.4K+ VERIFIED SOURCES",
+    previewDesc: "Breaks complex narratives into atomic factual claims and corroborates each against authoritative intelligence.",
+    previewAccent: "#8CE08A",
+  },
+  {
+    id: "verdict",
+    title: "Risk & Verdict Scoring",
+    badgeColor: "#C3B1E1",
+    shape: "spark",
+    items: ["Composite credibility index", "Evidence-backed verdicts", "Exportable forensic dossiers", "Audit trail persistence"],
+    cta: "Generate structured intelligence reports",
+    previewTag: "RISK ENGINE",
+    previewTitle: "Traceable Credibility Score",
+    previewMetric: "100% CITATION LINKED",
+    previewDesc: "Synthesizes visual, audio, and textual signals into an explainable risk verdict with linked source citations.",
+    previewAccent: "#C3B1E1",
+  },
+];
+
+const PIPELINE_STAGES = [
+  {
+    name: "Ingest",
+    headline: "Accepts any link or local media.",
+    desc: "Submit an Instagram reel, post URL, or upload raw video and image files up to 500 MB with automatic format normalization.",
+  },
+  {
+    name: "Extract",
+    headline: "Isolates every visual and spoken signal.",
+    desc: "Dual-track processing runs frame-level OCR alongside high-accuracy speech transcription so no embedded claim is missed.",
+  },
+  {
+    name: "Corroborate",
+    headline: "Cross-references against primary evidence.",
+    desc: "Each extracted assertion is queried against live web intelligence and authoritative databases to surface supporting or refuting proof.",
+  },
+  {
+    name: "Verdict",
+    headline: "Delivers a traceable forensic report.",
+    desc: "Receive a structured credibility score, claim-by-claim breakdown, and exportable intelligence dossier in seconds.",
+  },
+];
+
+/* ─── Geometric SVG Marks (Zero Emojis) ─────────────────────────── */
+
+function Starburst({ size = 16, color = "#FF551A", className = "" }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M12 1L14.6 6.2L20.2 4.3L18.3 9.9L23.5 12.5L18.3 15.1L20.2 20.7L14.6 18.8L12 24L9.4 18.8L3.8 20.7L5.7 15.1L0.5 12.5L5.7 9.9L3.8 4.3L9.4 6.2L12 1Z"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+function CapabilityShape({ shape, color, size = 18 }) {
+  if (shape === "burst") return <Starburst size={size} color={color} />;
+  if (shape === "flower") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="6" r="4" fill={color} />
+        <circle cx="17.5" cy="9.5" r="4" fill={color} />
+        <circle cx="15.5" cy="16" r="4" fill={color} />
+        <circle cx="8.5" cy="16" r="4" fill={color} />
+        <circle cx="6.5" cy="9.5" r="4" fill={color} />
+        <circle cx="12" cy="12" r="3" fill="#111111" />
+      </svg>
+    );
+  }
+  if (shape === "clover") {
+    return (
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="8.5" cy="8.5" r="4.5" fill={color} />
+        <circle cx="15.5" cy="8.5" r="4.5" fill={color} />
+        <circle cx="8.5" cy="15.5" r="4.5" fill={color} />
+        <circle cx="15.5" cy="15.5" r="4.5" fill={color} />
+      </svg>
+    );
+  }
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 2L14 9.5L21.5 12L14 14.5L12 22L10 14.5L2.5 12L10 9.5L12 2Z"
