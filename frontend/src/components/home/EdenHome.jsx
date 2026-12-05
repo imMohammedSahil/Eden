@@ -168,3 +168,88 @@ function CapabilityShape({ shape, color, size = 18 }) {
     <svg width={size} height={size} viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M12 2L14 9.5L21.5 12L14 14.5L12 22L10 14.5L2.5 12L10 9.5L12 2Z"
+        fill={color}
+      />
+    </svg>
+  );
+}
+
+/* ─── Hooks & Helpers ──────────────────────────────────────────── */
+
+function useTypingPlaceholder(strings, speed = 55, pause = 2200) {
+  const [text, setText] = useState("");
+  const [idx, setIdx] = useState(0);
+  const [charIdx, setCharIdx] = useState(0);
+  const [deleting, setDeleting] = useState(false);
+
+  useEffect(() => {
+    const target = strings[idx % strings.length];
+    if (!deleting) {
+      if (charIdx < target.length) {
+        const t = setTimeout(() => {
+          setText(target.slice(0, charIdx + 1));
+          setCharIdx((c) => c + 1);
+        }, speed);
+        return () => clearTimeout(t);
+      }
+      const t = setTimeout(() => setDeleting(true), pause);
+      return () => clearTimeout(t);
+    }
+    if (charIdx > 0) {
+      const t = setTimeout(() => {
+        setText(target.slice(0, charIdx - 1));
+        setCharIdx((c) => c - 1);
+      }, speed / 2.5);
+      return () => clearTimeout(t);
+    }
+    setDeleting(false);
+    setIdx((i) => (i + 1) % strings.length);
+  }, [charIdx, deleting, idx, strings, speed, pause]);
+
+  return text;
+}
+
+function formatBytes(bytes) {
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+/* ─── Main Component ───────────────────────────────────────────── */
+
+function HomeScrollbar({ scrollContainerRef }) {
+  const [thumb, setThumb] = useState({ top: 0, height: 18, visible: false });
+
+  useEffect(() => {
+    const el = scrollContainerRef?.current;
+    if (!el) return;
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      if (scrollHeight <= clientHeight + 4) {
+        setThumb((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const ratio = clientHeight / scrollHeight;
+      const heightPct = Math.max(10, ratio * 100);
+      const maxTop = 100 - heightPct;
+      const scrollRatio = scrollTop / Math.max(1, scrollHeight - clientHeight);
+      setThumb({
+        top: scrollRatio * maxTop,
+        height: heightPct,
+        visible: true,
+      });
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+      ro.disconnect();
+    };
+  }, [scrollContainerRef]);
+
+  if (!thumb.visible) return null;
+
+  return (
