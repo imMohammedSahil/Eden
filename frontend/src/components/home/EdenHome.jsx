@@ -423,3 +423,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
     if (!file) return;
     setErrorMsg(null);
     const ext = "." + (file.name.split(".").pop() || "").toLowerCase();
+    if (!ACCEPTED_TYPES.includes(file.type) && !ACCEPTED_EXTS.includes(ext)) {
+      setErrorMsg("Unsupported file format. Please upload MP4, MOV, AVI, MKV, WEBM, JPG, PNG, or WEBP.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setErrorMsg("File exceeds 500 MB limit.");
+      return;
+    }
+
+    setSelectedFile(file);
+    setUploadProgress(0);
+    try {
+      const job = await uploadMedia(file, selectedMode, (pct) => setUploadProgress(pct));
+      if (job?.error) {
+        setErrorMsg(job.error);
+        setUploadProgress(null);
+      } else {
+        addOperation({
+          id: job.id,
+          url: null,
+          label: job?.original_filename || file.name,
+          riskLevel: "pending",
+          riskScore: null,
+          timestamp: Date.now(),
+        });
+        setUploadProgress(null);
+        setActiveJobId(job.id);
+      }
+    } catch (err) {
+      console.error(err);
+      setErrorMsg(err.message || "Upload failed. Please try again.");
+      setUploadProgress(null);
+    }
+  };
+
+  const handleJobComplete = useCallback(
+    (jobId, jobData) => {
+      const claims = jobData?.claims?.length ? jobData.claims : jobData?.report?.report_data?.claims || [];
+      const rawScore = jobData?.report?.report_data?.overall_risk_score ?? jobData?.risk_score ?? jobData?.riskScore ?? null;
+      const { score, level } = calcRiskScore(claims, rawScore);
+      const targetUrl = jobData?.instagram_url || url || null;
+      const label = targetUrl
+        ? targetUrl.replace(/^https?:\/\//, "").slice(0, 40)
+        : jobData?.original_filename || selectedFile?.name || "Local Upload";
+
+      addOperation({
+        id: jobId,
+        url: targetUrl,
+        label,
+        riskLevel: level,
+        riskScore: score,
+        timestamp: Date.now(),
+      });
+      navigate(`/operation/${jobId}`);
+    },
+    [navigate, url, selectedFile, addOperation]
+  );
+
+  const handleReset = useCallback(() => {
+    setUrl("");
+    setSelectedFile(null);
+    setUploadProgress(null);
+    setActiveJobId(null);
+    setErrorMsg(null);
+  }, []);
+
+  const recentOps = operations.filter((o) => o.riskLevel !== "pending");
+
+  useEffect(() => {
+    const measure = () => {
+      const vp = recentViewportRef.current;
+      const track = recentTrackRef.current;
+      if (!vp || !track) {
+        setRecentMaxScroll(0);
+        return;
+      }
+      setRecentMaxScroll(Math.max(0, track.scrollWidth - vp.clientWidth));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    if (recentViewportRef.current) ro.observe(recentViewportRef.current);
+    if (recentTrackRef.current) ro.observe(recentTrackRef.current);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro.disconnect();
