@@ -953,7 +953,6 @@ function ClaimsStrip({ claims, isMobile, isTablet, scrollProgress = null, onMaxS
       >
         {claims.map((claim, i) => {
           const cfg = getVerdict(claim);
-          const Icon = cfg.icon;
           const sources = Array.isArray(claim.related_sources)
             ? claim.related_sources
             : Array.isArray(claim.sources)
@@ -1000,7 +999,6 @@ function ClaimsStrip({ claims, isMobile, isTablet, scrollProgress = null, onMaxS
                   style={{
                     display: 'inline-flex',
                     alignItems: 'center',
-                    gap: 6,
                     fontFamily: "'Geist Mono', monospace",
                     fontSize: '10.5px',
                     fontWeight: 600,
@@ -1013,7 +1011,6 @@ function ClaimsStrip({ claims, isMobile, isTablet, scrollProgress = null, onMaxS
                     padding: '4px 11px',
                   }}
                 >
-                  <Icon size={11} strokeWidth={2.4} />
                   {cfg.label}
                 </span>
                 <span
