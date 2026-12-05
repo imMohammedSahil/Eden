@@ -442,7 +442,7 @@ export function AmbientSoundPill({ variant = "floating", placement = "top-right"
         type="button"
         data-eden-sound-toggle="true"
         onClick={toggleSound}
-        title={
+        aria-label={
           hasError
             ? 'Ambient audio blocked or unavailable — click to retry'
             : isPlaying

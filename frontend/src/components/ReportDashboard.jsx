@@ -2086,12 +2086,12 @@ function EditorialSectionBand({
               position: 'relative',
             }}
           >
-            {/* Soft blurred orbs behind glass cards for real frosted-glass refraction */}
+            {/* Soft radial orbs behind glass cards for seamless frosted-glass refraction */}
             <div
               aria-hidden="true"
               style={{
                 position: 'absolute',
-                inset: '-12% -6%',
+                inset: '-16% -10%',
                 pointerEvents: 'none',
                 zIndex: 0,
               }}
@@ -2099,25 +2099,27 @@ function EditorialSectionBand({
                     <div
                       style={{
                         position: 'absolute',
-                        top: '28%',
-                        left: '8%',
-                        width: 220,
-                        height: 220,
+                        top: '18%',
+                        left: '0%',
+                        width: 340,
+                        height: 340,
                         borderRadius: '50%',
-                        background: isDark ? 'rgba(255, 85, 26, 0.16)' : 'rgba(255, 85, 26, 0.14)',
-                        filter: 'blur(48px)',
+                        background: isDark
+                          ? 'radial-gradient(circle, rgba(255, 85, 26, 0.16) 0%, rgba(255, 85, 26, 0.05) 45%, rgba(255, 85, 26, 0) 72%)'
+                          : 'radial-gradient(circle, rgba(255, 85, 26, 0.14) 0%, rgba(255, 85, 26, 0.04) 45%, rgba(255, 85, 26, 0) 72%)',
                       }}
                     />
                     <div
                       style={{
                         position: 'absolute',
-                        bottom: '6%',
-                        right: '10%',
-                        width: 260,
-                        height: 220,
+                        bottom: '0%',
+                        right: '2%',
+                        width: 360,
+                        height: 320,
                         borderRadius: '50%',
-                        background: isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(196, 182, 154, 0.55)',
-                        filter: 'blur(48px)',
+                        background: isDark
+                          ? 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0) 72%)'
+                          : 'radial-gradient(circle, rgba(196, 182, 154, 0.48) 0%, rgba(196, 182, 154, 0.14) 45%, rgba(196, 182, 154, 0) 72%)',
                       }}
                     />
                   </div>
@@ -2201,6 +2203,8 @@ function EditorialSectionBand({
                               style={{
                                 padding: '15px 18px',
                                 borderRadius: 16,
+                                isolation: 'isolate',
+                                willChange: 'transform',
                                 background: isDark
                                   ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
                                   : 'linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.26) 100%)',
