@@ -1005,6 +1005,176 @@ function LiveOutputSection() {
           style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
         >
           Inside the briefing
+        </p>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* Left column: editorial heading + sample switcher */}
+          <div className="lg:col-span-6 flex flex-col justify-between">
+            <div>
+              <h2
+                className="font-semibold tracking-[-0.03em] leading-[1.06] text-[#111111]"
+                style={{
+                  fontFamily: "'Plus Jakarta Sans', sans-serif",
+                  fontSize: 'clamp(2.1rem, 4.4vw, 3.6rem)',
+                }}
+              >
+                See what Eden puts{' '}
+                <span
+                  className="font-normal tracking-[0.01em] text-[1.04em]"
+                  style={{ fontFamily: "'Spicy Rice', serif" }}
+                >
+                  on the desk
+                </span>
+                <Starburst className="inline-block w-[0.26em] h-[0.26em] text-[#FF5A26] ml-2 align-baseline" />
+              </h2>
+
+              <p
+                className="mt-5 text-base md:text-lg leading-[1.7] text-[#111111]/70"
+                style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+              >
+                Follow one single-image post from pasted link to finished
+                briefing—see how Eden reads the graphic, isolates the claim, and
+                scores the context.
+              </p>
+            </div>
+
+            {/* Flow stage selector */}
+            <div className="mt-8 space-y-3">
+              {BRIEFING_FLOW_STAGES.map((sample) => {
+                const isActive = sample.id === activeSample.id;
+                return (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    onClick={() => setActiveId(sample.id)}
+                    className={`w-full text-left rounded-2xl px-5 py-4 border transition-all duration-200 cursor-pointer flex items-center justify-between gap-4 ${
+                      isActive
+                        ? 'bg-[#111111] text-white border-[#111111] shadow-sm'
+                        : 'bg-[#F8F7F4] text-[#111111] border-[#111111]/10 hover:border-[#111111]/30'
+                    }`}
+                  >
+                    <div>
+                      <div
+                        className={`text-xs font-semibold tracking-[0.14em] uppercase ${
+                          isActive ? 'text-[#FF5A26]' : 'text-[#111111]/45'
+                        }`}
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {sample.stepLabel}
+                      </div>
+                      <div
+                        className="mt-1 text-base md:text-lg font-semibold tracking-[-0.015em]"
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {sample.label}
+                      </div>
+                    </div>
+
+                    <span
+                      className={`shrink-0 text-xs font-semibold px-3 py-1 rounded-full tabular-nums ${
+                        isActive
+                          ? 'bg-white/12 text-white'
+                          : 'bg-white text-[#111111]/75 border border-[#111111]/10'
+                      }`}
+                      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {sample.verdict}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right column: live briefing card */}
+          <div className="lg:col-span-6 flex">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeSample.id}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="w-full h-full flex flex-col justify-between rounded-[24px] bg-[#FAF6F0] border border-[#111111]/12 p-5 sm:p-6 shadow-[0_20px_50px_rgba(17,17,17,0.06)]"
+              >
+                <div>
+                {/* Card top header */}
+                <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3.5 border-b border-[#111111]/10">
+                  <div>
+                    <span
+                      className="text-[11px] font-semibold tracking-[0.14em] uppercase text-[#111111]/50"
+                      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {activeSample.label} · {activeSample.sourceMeta}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="text-[11px] font-semibold tracking-[0.06em] uppercase px-2.5 py-1 rounded-full"
+                      style={{
+                        backgroundColor: activeSample.verdictBg,
+                        color: activeSample.verdictText,
+                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      }}
+                    >
+                      {activeSample.verdict}
+                    </span>
+                    <span
+                      className="text-lg font-bold tracking-[-0.03em] text-[#111111] tabular-nums"
+                      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {activeSample.score}
+                      <span className="text-xs font-medium text-[#111111]/45">
+                        /100 risk
+                      </span>
+                    </span>
+                  </div>
+                </div>
+
+                {/* Score bar */}
+                <div className="mt-2.5 h-1.5 w-full rounded-full bg-[#111111]/10 overflow-hidden">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${activeSample.score}%` }}
+                    transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                    className="h-full rounded-full"
+                    style={{ backgroundColor: activeSample.barColor }}
+                  />
+                </div>
+
+                {/* Claim headline */}
+                <div className="mt-3.5">
+                  <div
+                    className="text-[10px] font-semibold tracking-[0.16em] uppercase text-[#111111]/45"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    Extracted Claim
+                  </div>
+                  <h3
+                    className="mt-1 text-base sm:text-lg font-semibold tracking-[-0.02em] leading-[1.3] text-[#111111]"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {activeSample.claim}
+                  </h3>
+                </div>
+
+                {/* Evidence columns */}
+                <div className="mt-3.5 grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                  <div className="rounded-xl bg-white border border-[#111111]/10 p-3 sm:p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#FF5A26]"
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {activeSample.leftLabel}
+                      </span>
+                      <span
+                        className="text-[10px] font-semibold tracking-[0.06em] text-[#111111]/45 tabular-nums"
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {activeSample.leftMeta}
+                      </span>
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
