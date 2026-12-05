@@ -29,12 +29,12 @@ body {
 }
 
 .eden-landing-scroll::-webkit-scrollbar-thumb {
-  background: #222222;
+  background: #ffffff;
   border-radius: 9999px;
 }
 
 .eden-landing-scroll::-webkit-scrollbar-thumb:hover {
-  background: #333333;
+  background: #e5e5e5;
 }
 
 .glass-card {
