@@ -933,3 +933,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
             >
               <span>Open Archive</span>
               <span className="w-6 h-6 rounded-full bg-[#111111] text-white inline-flex items-center justify-center shrink-0">
+                <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+              </span>
+            </motion.button>
+          </div>
+
+          {/* Right Side: Horizontal Scrollable Dossier Cards with Media Previews */}
+          <div ref={recentViewportRef} className="lg:col-span-8 min-w-0 overflow-hidden pt-2 pb-4">
+            {recentOps.length > 0 ? (
+              <motion.div
+                ref={recentTrackRef}
+                style={{ x: recentMaxScroll > 0 ? recentOverflowX : recentDriftX }}
+                className="flex flex-nowrap gap-5 w-max"
+              >
+                {recentOps.map((op) => {
+                  const riskUpper = String(op.riskLevel || "COMPLETED").toUpperCase();
+                  const scoreBadgeClass =
+                    riskUpper === "HIGH"
+                      ? "bg-[#FF551A] text-[#111111]"
+                      : riskUpper === "MEDIUM"
+                      ? "bg-amber-400 text-[#111111]"
+                      : "bg-white/90 text-[#111111]";
+                  const dotClass =
+                    riskUpper === "HIGH"
+                      ? "bg-[#FF551A]"
+                      : riskUpper === "MEDIUM"
+                      ? "bg-amber-400"
+                      : "bg-emerald-400";
+
+                  return (
+                    <motion.div
+                      key={op.id}
+                      onClick={() => navigate(`/operation/${op.id}`)}
+                      whileHover={{ y: -6, scale: 1.015 }}
+                      whileTap={{ scale: 0.985 }}
+                      transition={{ type: "spring", stiffness: 320, damping: 24 }}
+                      className="group shrink-0 w-[265px] sm:w-[285px] rounded-2xl overflow-hidden bg-gradient-to-b from-[#1A1A1A] to-[#131313] shadow-[0_10px_30px_rgba(0,0,0,0.3)] hover:shadow-[0_22px_48px_rgba(0,0,0,0.55)] cursor-pointer flex flex-col"
+                    >
+                      {/* Media Preview */}
+                      <div className="relative w-full h-[225px] bg-[#0B0B0B] overflow-hidden flex items-center justify-center">
+                        {op.thumbnailUrl ? (
+                          <img
+                            src={op.thumbnailUrl}
+                            alt={op.label}
+                            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                            loading="lazy"
+                          />
+                        ) : op.videoUrl ? (
+                          <video
+                            src={op.videoUrl}
+                            muted
+                            playsInline
+                            preload="metadata"
+                            className="w-full h-full object-contain group-hover:scale-[1.03] transition-transform duration-500"
+                          />
+                        ) : (
+                          <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-[#1C1C1C] to-[#0B0B0B] text-white/25">
+                            <ScanLine size={28} />
+                          </div>
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/40 pointer-events-none" />
+                        <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-semibold uppercase tracking-[0.14em] px-2.5 py-1 rounded-full bg-black/75 backdrop-blur-md text-white/95 border border-white/10">
+                            <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />
+                            {riskUpper}
+                          </span>
+                          {op.riskScore !== null && op.riskScore !== undefined && (
+                            <span className={`text-[11px] font-mono font-bold tabular-nums px-2.5 py-1 rounded-full shadow-sm ${scoreBadgeClass}`}>
+                              {op.riskScore}%
+                            </span>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Card Body & Visual Hierarchy */}
+                      <div className="p-5 flex flex-col justify-between flex-1 gap-4">
+                        <div className="space-y-3">
+                          {op.leadClaim && (
+                            <div>
+                              <p className="text-[10px] font-mono uppercase tracking-[0.18em] text-[#FF551A]/90 mb-1.5 mt-0">
+                                Lead Claim
+                              </p>
+                              <p className="text-[13.5px] font-semibold text-white/95 leading-[1.45] tracking-[-0.01em] m-0 break-words">
+                                “{op.leadClaim}”
+                              </p>
+                            </div>
