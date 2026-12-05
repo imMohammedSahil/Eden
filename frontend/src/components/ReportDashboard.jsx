@@ -1348,28 +1348,33 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
 
 /* ─── 7. OCR Provenance Cell ──────────────────────────────────── */
 
-function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
-  let displayItems = [];
+function getOcrDisplayItems(ocrData) {
   if (Array.isArray(ocrData)) {
-    displayItems = ocrData;
-  } else if (ocrData?.frames_ocr?.length > 0) {
-    displayItems = ocrData.frames_ocr.flatMap((frame) =>
+    return ocrData;
+  }
+  if (ocrData?.frames_ocr?.length > 0) {
+    return ocrData.frames_ocr.flatMap((frame) =>
       (frame.blocks || []).map((block) => ({
         ...block,
         timestamp: frame.timestamp_seconds,
       }))
     );
-  } else if (Array.isArray(ocrData?.blocks) && ocrData.blocks.length > 0) {
-    displayItems = ocrData.blocks;
-  } else {
-    const raw =
-      typeof ocrData === 'string'
-        ? ocrData
-        : ocrData?.unified_transcript || ocrData?.ocr_text || ocrData?.text || '';
-    if (raw) {
-      displayItems = raw.split('\n').filter(Boolean).map((line) => ({ text: line }));
-    }
   }
+  if (Array.isArray(ocrData?.blocks) && ocrData.blocks.length > 0) {
+    return ocrData.blocks;
+  }
+  const raw =
+    typeof ocrData === 'string'
+      ? ocrData
+      : ocrData?.unified_transcript || ocrData?.ocr_text || ocrData?.text || '';
+  if (raw) {
+    return raw.split('\n').filter(Boolean).map((line) => ({ text: line }));
+  }
+  return [];
+}
+
+function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
+  const displayItems = getOcrDisplayItems(ocrData);
 
   const frameCount = Array.isArray(ocrData?.frames_ocr) ? ocrData.frames_ocr.length : 0;
   const headerBadge =
@@ -2955,9 +2960,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
           return v.label === 'Verified' || v.label === 'Plausible';
         }).length;
         const trustRate = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
-        const ocrCount = Array.isArray(ocrResults)
-          ? ocrResults.length
-          : ocrResults?.frames_ocr?.length || (ocrText ? 1 : 0);
+        const ocrCount = getOcrDisplayItems(ocrResults || ocrText).length;
 
         const sections = [
           {
