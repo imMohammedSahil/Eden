@@ -168,4 +168,89 @@ body {
     display: none !important;
     width: 0 !important;
     height: 0 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #0b0b0b !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  /* Reset layout containers that force 100vh or overflow:hidden */
+  #root,
+  #root > div,
+  main,
+  .eden-report-scroll {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+    display: block !important;
+    background: transparent !important;
+  }
+
+  .print-only-report {
+    display: block !important;
+    position: relative !important;
+    left: 0 !important;
+    visibility: visible !important;
+    height: auto !important;
+    overflow: visible !important;
+    padding: 0 0 38px 0 !important;
+  }
+
+  .print-page-footer {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    background: #ffffff !important;
+    z-index: 10 !important;
+  }
+}
+
+/* ─── Cyberpunk / Sci-fi Log Scroll Animations ──────────────── */
+
+@keyframes eden-log-fade {
+  0% {
+    opacity: 0.15;
+    filter: blur(1.5px);
+    transform: scale(0.96);
+    text-shadow: 0 0 0px transparent;
+  }
+
+  15% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+    text-shadow: 0 0 8px rgba(74, 184, 232, 0.25);
+  }
+
+  85% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: scale(1);
+    text-shadow: 0 0 8px rgba(74, 184, 232, 0.25);
+  }
+
+  100% {
+    opacity: 0.15;
+    filter: blur(1.5px);
+    transform: scale(0.96);
+    text-shadow: 0 0 0px transparent;
+  }
+}
+
+@keyframes mission-log-fade {
+  0% {
+    opacity: 0.25;
+    filter: brightness(0.65) blur(0.5px);
+    transform: scale(0.97) translateY(4px);
+  }
+
 }
