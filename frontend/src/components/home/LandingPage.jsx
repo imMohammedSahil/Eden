@@ -1345,6 +1345,71 @@ function ClosingCtaSection({ onBackToTop }) {
             <span className="text-white/35">© {new Date().getFullYear()} Eden</span>
           </div>
         </div>
+      </div>
+    </footer>
+  );
+}
+
+function LandingScrollbar({ scrollContainerRef, active }) {
+  const [thumb, setThumb] = useState({ top: 0, height: 18, visible: false });
+
+  useEffect(() => {
+    const el = scrollContainerRef?.current;
+    if (!el || !active) {
+      setThumb((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+      return;
+    }
+
+    const update = () => {
+      const { scrollTop, scrollHeight, clientHeight } = el;
+      if (scrollHeight <= clientHeight + 4) {
+        setThumb((prev) => (prev.visible ? { ...prev, visible: false } : prev));
+        return;
+      }
+      const ratio = clientHeight / scrollHeight;
+      const heightPct = Math.max(10, ratio * 100);
+      const maxTop = 100 - heightPct;
+      const scrollRatio = scrollTop / Math.max(1, scrollHeight - clientHeight);
+      setThumb({
+        top: scrollRatio * maxTop,
+        height: heightPct,
+        visible: true,
+      });
+    };
+
+    update();
+    el.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+
+    return () => {
+      el.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      ro.disconnect();
+    };
+  }, [scrollContainerRef, active]);
+
+  if (!thumb.visible) return null;
+
+  return (
+    <div
+      aria-hidden="true"
+      className="fixed right-2.5 top-3 bottom-3 w-1.5 z-[70] pointer-events-none mix-blend-difference"
+    >
+      <div className="relative w-full h-full">
+        <div
+          className="absolute left-0 right-0 rounded-full bg-white"
+          style={{
+            top: `${thumb.top}%`,
+            height: `${thumb.height}%`,
+          }}
+        />
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
@@ -1367,6 +1432,22 @@ export default function LandingPage() {
 
   const isSweepingOrHero = phase === 'sweep' || phase === 'hero';
   const isHero = phase === 'hero';
+  const scrollToTopRef = useRef(null);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!isHero || !el) return;
+
+    ScrollTrigger.refresh();
+    const controller = attachHeavyGsapScroll(el, {
+      onScroll: () => ScrollTrigger.update(),
+    });
+    scrollToTopRef.current = () => controller.scrollToTop(1.45);
+
+    return () => {
+      controller.destroy();
+    };
+  }, [isHero]);
 
   const { scrollYProgress } = useScroll({
     container: scrollRef,
