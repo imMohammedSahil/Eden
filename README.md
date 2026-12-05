@@ -1,414 +1,383 @@
 # Eden
 
-**Forensic OSINT engine for short-form video misinformation detection.**
+**Forensic OSINT engine for image and video misinformation detection.**
 
-| layer | technology |
+Eden ingests Instagram Reels, image posts, and local media uploads, extracts visual text and spoken transcripts via OpenCV, EasyOCR, FFmpeg, and Whisper, grounds factual assertions against live web search results, and synthesizes structured evidentiary dossiers through a multi-tier LLM cascade orchestrated with Django, Celery, and React.
+
+[Architecture](#1-system-architecture) | [Ingestion and Processing](#2-ingestion-and-media-processing) | [Reasoning Cascade](#3-reasoning-and-grounding-cascade) | [Data Model and API](#4-data-model-and-rest-api) | [Frontend and Built-in Dossiers](#5-frontend-and-built-in-dossiers) | [Containers and Local Setup](#6-containers-and-local-setup) | [Repository Layout](#7-repository-layout)
+
+---
+
+## Stack Overview
+
+| Layer | Technologies |
 |---|---|
-| backend | `python 3.11` · `django 4.2` · `django-rest-framework 3.14` · `celery 5.6` · `redis 7` |
-| AI | `gemini-2.5-flash` → `llama-3-8b` · `mistral-7b` → offline heuristic |
-| ingestion | `yt-dlp` → `instaloader` → `playwright` |
-| processing | `opencv` · `ffmpeg` · `whisper` · `easyocr` |
-| frontend | `react 19` · `vite` · `framer-motion` · `tailwind 4` |
-| infra | `postgresql` · `docker` · `render` · `MIT license` |
-
-Eden ingests Instagram Reels and video uploads, extracts frames via OpenCV, transcribes audio with Whisper, runs OCR with EasyOCR, and verifies factual claims against live web sources using Gemini 2.5 Flash — orchestrated through an asynchronous Django + Celery + Redis pipeline.
-
-[Problem statement](#1-problem-statement--engineering-posture) · [Architecture](#2-pipeline-architecture) · [Fallback cascade](#4-ai-reasoning--multi-tier-fallback-cascade) · [API](#6-database-model--rest-api-contracts) · [Deployment](#7-deployment--local-orchestration)
-
-<details>
-<summary>ASCII wordmark</summary>
-
-```
-███████╗██████╗ ███████╗███╗   ██╗
-██╔════╝██╔══██╗██╔════╝████╗  ██║
-█████╗  ██║  ██║█████╗  ██╔██╗ ██║
-██╔══╝  ██║  ██║██╔══╝  ██║╚██╗██║
-███████╗██████╔╝███████╗██║ ╚████║
-╚══════╝╚═════╝ ╚══════╝╚═╝  ╚═══╝
-FORENSIC OSINT ENGINE
-```
-
-</details>
-
-<!-- Hero banner — uncomment when screenshot is available
-![Eden hero banner](docs/assets/eden_hero_banner.png)
-*Terminal-style hero visual.*
--->
+| Backend API | Python 3.11, Django 4.2, Django REST Framework 3.17, Gunicorn |
+| Async Orchestration | Celery 5.6, Redis 7, background pipeline runner |
+| Ingestion | `yt-dlp`, `instaloader`, `playwright` (headless fallback), chunked multipart upload |
+| Media Processing | `opencv-python`, `ffmpeg`, `openai-whisper`, `easyocr`, remote Vision OCR fallback |
+| AI and Verification | `google-genai` (Gemini Flash cascade), Hugging Face Inference (`Llama-3-8B` / `Mistral-7B`), offline heuristic engine, Pydantic v2 |
+| Frontend | React 19, Vite 8, React Router 7, Tailwind CSS 4, Framer Motion, GSAP |
+| Containers and CI | Docker (`backend/Dockerfile`, `frontend/Dockerfile`), GHCR (`eden-backend`, `eden-frontend`), GitHub Actions, Render (`render.yaml`) |
 
 ---
 
-## Table of Contents
-
-1. [Problem Statement & Engineering Posture](#1-problem-statement--engineering-posture)
-2. [Pipeline Architecture](#2-pipeline-architecture)
-3. [Pipeline Subsystems](#3-pipeline-subsystems)
-4. [AI Reasoning & Multi-Tier Fallback Cascade](#4-ai-reasoning--multi-tier-fallback-cascade)
-5. [Bounded Parallel Web Grounding Engine](#5-bounded-parallel-web-grounding-engine)
-6. [Database Model & REST API Contracts](#6-database-model--rest-api-contracts)
-7. [Deployment & Local Orchestration](#7-deployment--local-orchestration)
-8. [Project Structure](#8-project-structure)
-9. [Contributors & License](#9-contributors--license)
-
----
-
-## 1. Problem Statement & Engineering Posture
-
-Short-form video is an adversarial ingestion target: high volume, short lifespan, and platform-side friction against automated retrieval. Eden is built around three constraints rather than around a feature list.
-
-**High-velocity, adversarial ingestion.** A single blocked or rate-limited retrieval path must not stall the pipeline. Ingestion is layered — `yt-dlp` as the primary path, `Instaloader` as the first fallback, headless `Playwright` capture as the last resort — so platform-side throttling degrades retrieval speed, not availability.
-
-**Memory-bounded processing on constrained infrastructure.** Running OCR models locally (EasyOCR-class models) costs upward of 1.2 GB of resident memory once weights, tensors, and inference buffers are loaded. On a 512 MB container, that is not a tuning problem, it is a hard ceiling. Eden keeps local OCR as the default path where memory allows, and routes OCR to a remote vision API on constrained deployments, keeping the local footprint under 50 MB.
-
-**Deterministic fact grounding over generative recall.** An LLM asked "is this true" without external grounding answers from parametric memory — exactly the failure mode Eden exists to avoid. Every claim extracted from a media asset passes through a live web-grounding step before a verdict is assembled; the reasoning layer synthesizes retrieved evidence rather than acting as an oracle.
-
----
-
-## 2. Pipeline Architecture
+## 1. System Architecture
 
 ```mermaid
 flowchart TD
-    U(["User"]) -->|Submit URL / File| API["Django REST API"]
-    API -->|Create Job record| DB[("SQLite (dev) /\nPostgreSQL (prod)")]
-    API -->|Enqueue task| REDIS["Redis Broker"]
+    U(["Client / Analyst"]) -->|URL or Multipart Upload| API["Django REST API (backend/api/)"]
+    API -->|Create AnalysisJob| DB[("SQLite (dev) / PostgreSQL (prod)")]
+    API -->|Enqueue or Dispatch| QUEUE["Celery + Redis / Async Pipeline"]
 
-    subgraph PIPE["Celery Asynchronous Pipeline"]
-        ING["Ingestion Service\nyt-dlp -> Instaloader -> Playwright"] -->|Media assets| STORE["Local disk / S3 storage"]
-        ING --> MODE{"Processing mode"}
-        MODE -->|Visual text| OCR["OCR Stage\nOpenCV + EasyOCR / remote Vision API"]
-        MODE -->|Audio| ASR["ASR Stage\nFFmpeg demux + Whisper"]
-        OCR --> ORCH["Reasoning Orchestrator"]
-        ASR --> ORCH
-        ORCH -->|Per-claim query| SEARCH["Search Engine\nDuckDuckGo HTML -> Yahoo fallback"]
-        SEARCH -->|Snippets + URLs| ORCH
-        ORCH -->|Primary| GEMINI["Gemini 2.0 Flash"]
-        ORCH -.->|Degraded mode| HEURISTIC["Offline Heuristic Engine"]
-        GEMINI --> REPORT["Report Assembler\nPydantic schema validation"]
-        HEURISTIC --> REPORT
+    subgraph PIPE["Forensic Processing Pipeline"]
+        ING["Ingestion Service\nyt-dlp -> Instaloader -> Playwright"] -->|MediaAsset| STORE["Local Media Storage"]
+        ING --> MODE{"analysis_mode"}
+        MODE -->|text / frame / image| OCR["OCR Stage\nOpenCV Keyframes + EasyOCR / Vision API"]
+        MODE -->|audio| ASR["ASR Stage\nFFmpeg 16kHz WAV + Whisper"]
+        OCR --> SEARCH["Bounded Web Grounding\nDuckDuckGo HTML -> Yahoo Fallback"]
+        ASR --> SEARCH
+        SEARCH -->|Snippets + Citations| REASON["Reasoning Orchestrator\nPydantic ReportModel Validation"]
     end
 
-    REPORT -->|Persist claims + verdict| DB
-    DB -->|Poll / push| UI["React Dashboard"]
-    UI -->|Status polling, actions| API
-
-    style U fill:#000000,stroke:#444444,color:#ffffff
-    style API fill:#000000,stroke:#444444,color:#ffffff
-    style DB fill:#000000,stroke:#444444,color:#ffffff
-    style REDIS fill:#000000,stroke:#444444,color:#ffffff
-    style ORCH fill:#000000,stroke:#444444,color:#ffffff
-    style REPORT fill:#000000,stroke:#444444,color:#ffffff
-    style HEURISTIC fill:#000000,stroke:#444444,color:#ffffff
-    style UI fill:#000000,stroke:#444444,color:#ffffff
+    REASON -->|Persist AnalysisReport + ClaimRecords| DB
+    UI["React 19 Dossier UI (frontend/)"] -->|Poll /api/jobs/id/status/| API
+    API -->|Return Report JSON| UI
+    UI -.->|Offline / Fresh Clone Fallback| EXAMPLES["Bundled Example Dossiers (#21, #22, #25)"]
 ```
 
-Every stage after job creation runs off the request/response cycle. The API's only synchronous responsibilities are validating the submission, writing the `AnalysisJob` row, and enqueueing the Celery task chain; everything from ingestion through verdict assembly happens on the worker pool, with the frontend polling job status rather than holding a connection open.
+### Design Constraints
+
+- **Non-blocking job lifecycle:** Submission endpoints (`POST /api/jobs/`, `POST /api/upload/`) persist an `AnalysisJob` record, dispatch the pipeline off the request thread, and return immediately. The React client polls `/api/jobs/{id}/status/` until completion.
+- **Adversarial media retrieval:** Social media ingestion uses a layered fallback chain (`yt-dlp` -> `instaloader` -> headless `playwright`) so rate limits or session blocks degrade retrieval latency rather than availability.
+- **Memory-bounded OCR:** On constrained containers (e.g. 512 MB RAM), Eden routes preprocessed keyframes to a remote Vision API instead of loading local EasyOCR/PyTorch weights into resident memory.
+- **Zero-backend demo resilience:** Dossiers `#21`, `#22`, and `#25` (including video and thumbnail assets) are bundled directly in `frontend/src/data/exampleDossiers.json` and `frontend/public/examples/` so fresh clones and static deployments render complete forensic dossiers out of the box.
 
 ---
 
-## 3. Pipeline Subsystems
+## 2. Ingestion and Media Processing
 
-### 3.1 Ingestion & Caching
+### Supported Inputs
 
-| Concern | Mechanism |
-|---|---|
-| Retrieval routing | Mode-aware `yt-dlp` stream selection — `best` container for video-mode jobs, `bestaudio` for audio-only jobs, avoiding a full video download when only the audio track is needed (up to ~80% bandwidth reduction on audio-mode jobs) |
-| Fallback chain | `yt-dlp` → `Instaloader` → headless `Playwright` capture, triggered on retrieval failure or platform-side blocking |
-| Duplicate suppression | MD5 content hashing of the source URL/file with a configurable TTL, so a resubmission of the same asset short-circuits to the cached job rather than re-running the full pipeline |
-| Direct upload | Multipart upload path for local files up to 500 MB, written to disk in chunks rather than buffered fully in memory |
+| Source | Accepted Formats / Targets | Notes |
+|---|---|---|
+| Remote URL (`URL`) | Instagram Reels, Instagram image/carousel posts, video URLs | Normalized and sanitized before retrieval; MD5 hash cache prevents duplicate runs |
+| Direct Upload (`UPLOAD`) | `.mp4`, `.mov`, `.avi`, `.mkv`, `.webm`, `.jpg`, `.jpeg`, `.png`, `.webp` | Streamed in chunks up to `500 MB` (`UPLOAD_MAX_FILE_SIZE_BYTES`) |
 
-### 3.2 Computer Vision & OCR
+### Mode-Selective Extraction
 
-**Adaptive keyframe sampling.** Rather than decoding every frame, Eden samples a bounded number of keyframes per asset, spaced by a duration-aware interval:
+| `analysis_mode` | `AnalysisType` | Extraction Stages |
+|---|---|---|
+| `text` | `TEXT` | Keyframe / image extraction via OpenCV, preprocessing (deskew + contrast normalization), OCR via EasyOCR or remote Vision |
+| `audio` | `AUDIO` | Audio stream demuxing via FFmpeg to 16 kHz mono WAV, timestamped speech transcription via OpenAI Whisper |
 
+For video inputs in frame/text mode, Eden samples keyframes using a duration-aware interval to bound CPU overhead:
+
+```text
+interval_seconds = max(2, floor(duration_seconds / 6))
 ```
-Δt = max(2, floor(D / 6))
-```
-
-where `D` is the clip duration in seconds. This caps extraction at 6 strategic timestamps regardless of clip length, cutting CPU spend on frame decoding by roughly 85% relative to dense sampling, while still covering the temporal span of the clip.
-
-**OCR execution path.** Local execution runs `OpenCV` for frame preprocessing (deskew, contrast normalization) feeding `EasyOCR` for text extraction. On memory-constrained deployments, the same preprocessed frames are instead sent to a remote vision API (Gemini Vision) for OCR, trading a network round-trip for a local memory footprint under 50 MB, versus roughly 1.2 GB for a resident EasyOCR/PyTorch stack.
-
-### 3.3 Acoustic Extraction & Transcription
-
-- `FFmpeg` demuxes the source media to 16 kHz mono WAV, the sample rate Whisper's encoder expects, avoiding an internal resample step.
-- `OpenAI Whisper` produces segment-level transcripts with per-segment timestamps, which the reasoning layer uses to anchor claims back to a specific point in the source audio.
-- Silence or low-confidence segments are flagged rather than discarded, so a transcript with sparse or garbled speech still yields a partial claim set instead of failing the job outright.
 
 ---
 
-## 4. AI Reasoning & Multi-Tier Fallback Cascade
+## 3. Reasoning and Grounding Cascade
 
-The reasoning layer treats model availability as a first-class failure mode, not an edge case. Each tier degrades capability, not correctness — the offline tier trades nuance for a guaranteed, non-crashing response.
+### Multi-Tier Fallback State Machine
 
 ```mermaid
 stateDiagram-v2
     [*] --> Primary
-    Primary: Gemini 2.0 Flash
-    Primary --> Secondary: HTTP 429 / 503
-    Secondary: Gemini 2.0 Flash-Lite / 1.5 Flash
-    Secondary --> Tertiary: quota exhausted / timeout
-    Tertiary: Hugging Face Llama-3-8B or Mistral-7B
-    Tertiary --> Offline: network unreachable / all remote tiers exhausted
+    Primary: Gemini 2.5 Flash / 2.0 Flash
+    Primary --> Secondary: HTTP 429 / 503 / Timeout
+    Secondary: Gemini Flash-Lite / Fallback Tier
+    Secondary --> Tertiary: Quota Exhausted
+    Tertiary: Hugging Face (Llama-3-8B / Mistral-7B)
+    Tertiary --> Offline: Network Unreachable
     Offline: Offline Forensic Heuristic Engine
-    Offline --> [*]: lexical threat profiling, zero external calls
-    Primary --> [*]: verdict assembled
-    Secondary --> [*]: verdict assembled
-    Tertiary --> [*]: verdict assembled
+    Primary --> Validate: Raw JSON Output
+    Secondary --> Validate: Raw JSON Output
+    Tertiary --> Validate: Raw JSON Output
+    Offline --> Validate: Deterministic Struct
+    Validate: Pydantic Schema Check (ReportModel / ClaimModel)
+    Validate --> [*]: Validated Dossier Persisted
+    Validate --> Secondary: Schema Validation Failure
 ```
 
-Each tier's output — remote or offline — is validated against a strict Pydantic contract (`ReportModel`, `ClaimModel`) before it reaches the database. A response that fails schema validation is treated the same as a tier failure and cascades to the next tier, so a malformed LLM response can never propagate into a stored report.
+### Bounded Parallel Web Grounding
 
-**Claim taxonomy.** Every extracted claim is assigned exactly one of seven categories:
+Extracted claims are verified against live search results using a bounded thread pool (`ThreadPoolExecutor(max_workers=3)`) before the final report is synthesized:
 
-| Category | Meaning |
+1. Optimize up to 6-word keyword queries per claim (`search_query`).
+2. Execute primary retrieval against DuckDuckGo HTML with URL sanitization.
+3. Automatically fall back to Yahoo Search on rate limits or anti-bot challenges.
+
+### Claim Classification Taxonomy
+
+| Label | Definition |
 |---|---|
-| `VERIFIED_LIKELY_TRUE` | Corroborated by independent, credible sources |
-| `PLAUSIBLE` | Consistent with available evidence, not independently confirmed |
-| `UNVERIFIED` | Insufficient grounding evidence retrieved |
-| `OPINION_OR_SATIRE` | Not a falsifiable factual claim |
-| `MISLEADING_CONTEXT` | Factually accurate content, misleading framing |
-| `LIKELY_FALSE` | Contradicted by retrieved evidence |
-| `HIGH_RISK` | False claim with potential for real-world harm |
+| `VERIFIED_LIKELY_TRUE` | Corroborated by independent, credible retrieved sources |
+| `PLAUSIBLE` | Consistent with available evidence without full independent confirmation |
+| `UNVERIFIED` | Insufficient external grounding evidence retrieved |
+| `OPINION_OR_SATIRE` | Subjective commentary, framing, or satire rather than a falsifiable fact |
+| `MISLEADING_CONTEXT` | Factually accurate element presented with deceptive framing or omission |
+| `LIKELY_FALSE` | Directly contradicted by retrieved evidence |
+| `HIGH_RISK` | False or unsubstantiated claim carrying material real-world harm |
 
 ---
 
-## 5. Bounded Parallel Web Grounding Engine
-
-Claims are grounded against live search results before the reasoning layer renders a verdict. Grounding runs on a bounded thread pool rather than sequentially or unbounded, to keep worst-case latency predictable under a fixed claim budget:
-
-```
-ThreadPoolExecutor(max_workers=3)
-```
-
-Only the top 3 claims per job are sent for parallel grounding; this bounds end-to-end grounding latency to roughly 2 seconds against a sequential baseline that scales past 45 seconds for a claim-heavy transcript.
-
-**Search path.** Primary retrieval is a DuckDuckGo HTML scrape with regex-based URL sanitization. On a CAPTCHA or rate-limit response, retrieval falls back to Yahoo Search automatically — the same layered-fallback pattern used in ingestion, applied here to the grounding step.
-
----
-
-## 6. Database Model & REST API Contracts
+## 4. Data Model and REST API
 
 ### Entity Relationship Diagram
 
 ```mermaid
 erDiagram
-    AnalysisJob ||--o{ MediaAsset : produces
-    AnalysisJob ||--|| AnalysisReport : resolves_to
-    AnalysisReport ||--o{ ClaimRecord : contains
+    AnalysisJob ||--o{ MediaAsset : owns
+    AnalysisJob ||--o| AnalysisReport : produces
+    AnalysisJob ||--o{ ClaimRecord : contains
 
     AnalysisJob {
-        uuid id PK
-        string source_url
-        string source_type
+        int id PK
+        string instagram_url
+        string original_filename
+        string ingestion_source
+        string analysis_type
         string status
-        string mode
+        text processing_phase
+        text error_message
         datetime created_at
-        datetime updated_at
     }
     MediaAsset {
-        uuid id PK
-        uuid job_id FK
+        int id PK
+        int job_id FK
         string asset_type
-        string storage_path
-        string content_hash
-        int duration_seconds
+        string file_path
+        bigint file_size
+        string processing_status
+        json metadata
     }
     AnalysisReport {
-        uuid id PK
-        uuid job_id FK
-        string verdict
-        float confidence
-        string reasoning_tier
-        text summary
+        int id PK
+        json report_data
+        datetime created_at
     }
     ClaimRecord {
-        uuid id PK
-        uuid report_id FK
+        int id PK
+        int job_id FK
         text claim_text
-        string category
-        float timestamp_seconds
-        json sources
+        string detection_source
+        string classification_label
+        float confidence_score
+        text contextual_reasoning
     }
 ```
 
-### Endpoints
+### Job Lifecycle States
 
-The following endpoints are exposed by the Django REST API (`backend/api/`):
+```text
+PENDING -> DOWNLOADING -> PROCESSING -> ANALYZING -> GENERATING_REPORT -> COMPLETED | FAILED
+```
 
-| Method | Path | Purpose |
+### REST Endpoints (`backend/api/urls.py`, `backend/core/urls.py`)
+
+| Method | Path | Description |
 |---|---|---|
-| `GET` | `/healthz` | Liveness check |
-| `GET` | `/api/health/` | API service status |
-| `POST` | `/api/upload/` | Direct multipart video/file upload |
-| `POST` | `/api/jobs/` | Submit an Instagram/video URL for analysis |
-| `GET` | `/api/jobs/{id}/status/` | Poll job status |
-| `GET` | `/api/jobs/{id}/` | Fetch the completed analysis report |
+| `GET` | `/healthz` | Lightweight root liveness probe for Render / container orchestration |
+| `GET` | `/api/health/` | API service health status and timestamp |
+| `GET` | `/api/jobs/` | List recorded `AnalysisJob` entries |
+| `POST` | `/api/jobs/` | Submit an Instagram/video URL for asynchronous analysis |
+| `GET` | `/api/jobs/{id}/` | Retrieve full `AnalysisJob` payload with nested report, claims, and media assets |
+| `GET` | `/api/jobs/{id}/status/` | Poll job `status`, `processing_phase`, `error_message`, and `risk_score` |
+| `POST` | `/api/upload/` | Upload a local video or image (`multipart/form-data`) for analysis |
 
-The schemas below reflect the endpoint surface and the model fields above; verify field names against `backend/api/serializers.py` before treating them as a frozen contract.
-
-**`POST /api/jobs/`**
-
-```json
-// Request
-{
-  "source_url": "https://instagram.com/reel/8x2k...",
-  "mode": "auto"        // "auto" | "video" | "audio" | "image"
-}
-
-// Response — 202 Accepted
-{
-  "job_id": "4d2f9a10-...",
-  "status": "queued",
-  "created_at": "2026-09-28T09:14:00Z"
-}
-```
-
-**`GET /api/jobs/{id}/status/`**
+#### Example: `POST /api/jobs/`
 
 ```json
 {
-  "job_id": "4d2f9a10-...",
-  "status": "processing",   // queued | processing | complete | failed
-  "stage": "ocr_extraction"
+  "instagram_url": "https://www.instagram.com/reel/...",
+  "analysis_mode": "audio"
 }
 ```
 
-**`GET /api/jobs/{id}/`**
+#### Example: `GET /api/jobs/{id}/status/`
 
 ```json
 {
-  "job_id": "4d2f9a10-...",
-  "status": "complete",
-  "verdict": "FLAGGED",
-  "confidence": 0.91,
-  "reasoning_tier": "gemini-2.0-flash",
-  "claims": [
-    {
-      "claim_text": "...",
-      "category": "LIKELY_FALSE",
-      "timestamp_seconds": 4.2,
-      "sources": [
-        { "url": "https://...", "snippet": "..." }
-      ]
-    }
-  ]
+  "id": 25,
+  "status": "ANALYZING",
+  "processing_phase": "Verifying extracted claims against live web sources",
+  "error_message": "",
+  "instagram_url": "https://www.instagram.com/...",
+  "original_filename": "",
+  "risk_score": null
 }
 ```
 
-**`POST /api/upload/`**
+#### Example: `POST /api/upload/`
 
-```
+```text
 Content-Type: multipart/form-data
-file: <binary>, mode: "video"
-```
-
-```json
-// Response — 202 Accepted
-{ "job_id": "9b71c2e0-...", "status": "queued" }
+file: <binary (.mp4 | .mov | .avi | .mkv | .webm | .jpg | .jpeg | .png | .webp)>
+analysis_mode: "text" | "audio"
 ```
 
 ---
 
-## 7. Deployment & Local Orchestration
+## 5. Frontend and Built-in Dossiers
 
-Four terminals, run independently.
+### Client Routing and Fallback Flow
 
-**Terminal 1 — Redis broker**
-
-```bash
-docker run -p 6379:6379 redis:7-alpine
+```mermaid
+flowchart LR
+    R0["/ (LandingPage)"] --> R1["/app (EdenHome)"]
+    R1 -->|Submit URL or Upload| API["Backend API"]
+    R1 -->|Open Case| R2["/operation/:id (ReportDashboard)"]
+    R1 --> R3["/operations (OperationsDirectory)"]
+    R1 --> R4["/library (ResearchLibrary)"]
+    R1 --> R5["/pipeline (PipelinePreview)"]
+    R2 -->|Fetch Job| API
+    API -.->|Backend Offline or Missing ID| BUNDLE["exampleDossiers.json (#21, #22, #25)"]
+    BUNDLE --> R2
 ```
 
-**Terminal 2 — Django REST API**
+### Key Frontend Modules (`frontend/src/`)
+
+| Module | Responsibility |
+|---|---|
+| `components/home/LandingPage.jsx` | Intro sequence, ambient Web Audio controller, entry into `/app` |
+| `components/home/EdenHome.jsx` | Ingestion console, horizontal **BEYOND THE FRAME** feature showcase, dossier launcher |
+| `components/ReportDashboard.jsx` | Bento dossier view: risk gauge, summary, claim cards, verdict breakdown, OCR block, timeline |
+| `components/IntelNetworkGraph.jsx` | Interactive claim-to-evidence relationship graph |
+| `components/AudioWaveVisualizer.jsx` | Waveform/spectrogram playback and transcript anchoring |
+| `components/CustomCursor.jsx` | Global `#FF551A` 8-point starburst cursor using `mix-blend-mode: difference` |
+| `data/exampleDossiers.json` | Bundled reference dossiers (`#21` video + thumbnail, `#22` image, `#25` image) |
+| `hooks/useOperationHistory.js` | Merges live API history with `localStorage` and built-in example dossiers |
+
+---
+
+## 6. Containers and Local Setup
+
+### Pre-built Container Packages (GHCR)
+
+Docker images are published automatically from `main` and release tags via [.github/workflows/docker-publish.yml](.github/workflows/docker-publish.yml):
+
+| Service | Registry Image | Dockerfile |
+|---|---|---|
+| Backend | `ghcr.io/immohammedsahil/eden-backend:latest` | [backend/Dockerfile](backend/Dockerfile) |
+| Frontend | `ghcr.io/immohammedsahil/eden-frontend:latest` | [frontend/Dockerfile](frontend/Dockerfile) |
 
 ```bash
-cd backend
-python -m venv venv
-source venv/Scripts/activate      # Windows: venv\Scripts\activate
-                                   # macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-python manage.py migrate
-python manage.py runserver
+docker pull ghcr.io/immohammedsahil/eden-backend:latest
+docker pull ghcr.io/immohammedsahil/eden-frontend:latest
 ```
 
-**Terminal 3 — Celery worker**
+### Local Development
+
+#### Prerequisites
+
+| Dependency | Version / Notes |
+|---|---|
+| Python | `3.11+` |
+| Node.js | `20+` |
+| FFmpeg | Available on `PATH` for audio demuxing |
+| Redis | `7+` (`docker compose up -d redis` via [docker-compose.yml](docker-compose.yml)) |
+
+#### 1. Configure Environment
 
 ```bash
-cd backend
-# Windows — prefork pool is not supported, use solo:
-python -m celery -A core worker --loglevel=info --pool=solo
-
-# Linux/macOS:
-python -m celery -A core worker --loglevel=info
+cp .env.example .env
 ```
-
-**Terminal 4 — React frontend**
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### Environment reference (`.env`)
 
 | Variable | Purpose |
 |---|---|
-| `GEMINI_API_KEY` | Primary reasoning tier (Gemini 2.0 Flash) |
-| `HUGGINGFACE_API_KEY` | Tertiary fallback tier (Llama-3-8B / Mistral-7B) |
-| `REDIS_URL` | Celery broker connection string |
-| `DATABASE_URL` | PostgreSQL connection string (production); defaults to SQLite in dev |
-| `SEARCH_BACKEND` | `duckduckgo` (default) or `yahoo` |
-| `OCR_BACKEND` | `local` (EasyOCR) or `remote` (Gemini Vision) |
-| `MAX_UPLOAD_MB` | Multipart upload ceiling (default 500) |
+| `GEMINI_API_KEY` | Primary Google Gemini API key |
+| `SECRET_KEY` | Django cryptographic secret key |
+| `DEBUG` | `True` for local dev, `False` for production |
+| `CELERY_BROKER_URL` | Redis broker URI (default `redis://localhost:6379/0`) |
+| `HUGGINGFACE_API_KEY` | Optional tertiary LLM fallback token |
+| `DATABASE_URL` | Optional PostgreSQL DSN (defaults to SQLite locally) |
 
-Cross-check this list against `.env.example` in the repository root — treat it as the source of truth and this table as a guide to what each variable does.
+#### 2. Start Services
 
-### Prerequisites
+```bash
+# Terminal 1 — Redis broker
+docker compose up -d redis
 
-| Requirement | Notes |
-|---|---|
-| Python 3.11+ | Backend runtime |
-| Node.js | Frontend build tooling (Vite) |
-| Redis | Celery broker — local container or managed instance |
-| FFmpeg | Must be on `PATH` for audio demuxing |
+# Terminal 2 — Django REST API
+cd backend
+python -m venv venv
+# Windows: venv\Scripts\activate | macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python manage.py migrate
+python manage.py runserver
+
+# Terminal 3 — Celery worker
+cd backend
+python -m celery -A core worker --loglevel=info --pool=solo   # omit --pool=solo on Linux/macOS
+
+# Terminal 4 — React frontend
+cd frontend
+npm ci
+npm run dev
+```
+
+### Verification Commands
+
+```bash
+# Backend lint & Django checks
+cd backend
+flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+python manage.py check
+
+# Frontend production build & lint
+cd frontend
+npm run build
+npm run lint
+```
 
 ---
 
-## 8. Project Structure
+## 7. Repository Layout
 
-```
+```text
 Eden/
+├── .github/
+│   ├── PULL_REQUEST_TEMPLATE.md
+│   └── workflows/
+│       ├── ci.yml                 # Flake8, Django system check, Vite build
+│       └── docker-publish.yml     # GHCR image builds (eden-backend, eden-frontend)
 ├── backend/
-│   ├── analysis/       # Reasoning tier providers — Gemini, Hugging Face, offline heuristic
-│   ├── api/             # DRF views, serializers, routing
-│   ├── core/             # Settings, Celery app configuration
-│   ├── core_app/          # Models — AnalysisJob, MediaAsset, AnalysisReport, ClaimRecord
-│   ├── ingestion/          # yt-dlp / Instaloader / Playwright retrieval chain
-│   ├── processing/          # OCR (OpenCV + EasyOCR) and ASR (Whisper) stages
-│   └── media/                 # Local disk cache for processed assets
+│   ├── analysis/                  # Gemini / Hugging Face / offline heuristic providers
+│   ├── api/                       # DRF ViewSets, upload endpoint, serializers, URL routing
+│   ├── config/                    # Optional Instagram session cookie store
+│   ├── core/                      # Django settings, Celery app, CORS, root URLs
+│   ├── core_app/                  # AnalysisJob, MediaAsset, AnalysisReport, ClaimRecord models
+│   ├── ingestion/                 # yt-dlp / Instaloader / Playwright retrieval + MD5 cache
+│   ├── processing/                # OpenCV frame sampling, EasyOCR / Vision OCR, Whisper ASR
+│   ├── reports/                   # Report assembly helpers
+│   ├── build.sh                   # Render build & migration script
+│   ├── Dockerfile                 # Python 3.11 + FFmpeg + Gunicorn image
+│   └── requirements.txt
 ├── frontend/
-│   └── src/
-│       ├── components/    # Dossier, graph, spectrogram, telemetry HUD panels
-│       ├── hooks/          # Local persistence, polling, window state
-│       ├── services/        # REST client layer
-│       └── views/             # Page-level containers
-├── docs/
-│   ├── assets/             # README images (screenshots — coming soon)
-│   └── developer_logs/
+│   ├── public/examples/           # Static media assets for built-in Dossiers #21, #22, #25
+│   ├── src/
+│   │   ├── components/            # Landing, Home, ReportDashboard, graphs, cursor, HUD
+│   │   ├── data/                  # exampleDossiers.json
+│   │   ├── hooks/                 # useOperationHistory, useMediaQuery
+│   │   ├── services/              # REST API client + risk scoring
+│   │   └── utils/                 # GSAP scroll helpers
+│   ├── Dockerfile                 # Node 20 build + Nginx SPA server
+│   └── package.json
+├── API_REFERENCE.md
+├── ARCHITECTURE.md
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE                        # MIT License
+├── SECURITY.md
 ├── docker-compose.yml
 └── render.yaml
 ```
 
 ---
 
-## 9. Contributors & License
+## License
 
-| Contributor | Focus |
-|---|---|
-| **Mohammed Sahil** ([@Arnim-Zola](https://github.com/Arnim-Zola)) | Core architecture, ingestion pipeline, React engine |
-| **Madhava K S** ([@Madhavaks7](https://github.com/Madhavaks7)) | Backend integration, Celery orchestration, DevOps |
-| **Sufiyaan** ([@suffi084](https://github.com/suffi084)) | Extraction services, OCR models, forensic UI |
-| **Mithun** ([@mithungit56](https://github.com/mithungit56)) | UI/UX, animation systems, PDF dossier export |
-
-The repository ships a `LICENSE` file at the root — confirm its terms (MIT is referenced across project docs) and link to it directly rather than restating terms here.
-
+Released under the [MIT License](LICENSE). See [CONTRIBUTING.md](CONTRIBUTING.md) for development guidelines and [SECURITY.md](SECURITY.md) for vulnerability reporting.
