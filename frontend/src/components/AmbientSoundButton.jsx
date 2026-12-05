@@ -423,12 +423,14 @@ export function AmbientSoundPill({ variant = "floating", placement = "top-right"
     : placement === "beside-landing-nav"
     ? "fixed top-5 right-[124px] md:right-[148px] z-[80]"
     : placement === "beside-app-nav"
-    ? "fixed top-5 right-[212px] md:right-[248px] z-[80]"
+    ? "fixed top-5 right-[214px] md:right-[244px] z-[80]"
     : "fixed top-5 right-6 md:right-12 z-[80]";
 
   return (
     <div
-      className={`${positionClass} flex items-center rounded-full transition-colors duration-200`}
+      className={`${positionClass} flex items-center ${
+        isNavbar ? "" : "h-9"
+      } rounded-full transition-colors duration-200`}
       style={{
         background: isPlaying ? "#FF5A26" : "#111111",
         border: isPlaying ? "1px solid #FF5A26" : "1px solid #262624",
@@ -448,7 +450,7 @@ export function AmbientSoundPill({ variant = "floating", placement = "top-right"
             : 'Play ambient music — Nils Frahm "Says"'
         }
         className={`flex items-center gap-2 ${
-          isNavbar ? "px-3 py-1.5 text-[12px]" : "px-3.5 py-2 text-[12.5px]"
+          isNavbar ? "px-3 py-1.5 text-[12px]" : "h-full px-3.5 text-[12.5px] leading-none"
         } font-semibold tracking-[-0.01em] text-white transition-colors bg-transparent border-0 cursor-pointer`}
       >
         {isPlaying ? (

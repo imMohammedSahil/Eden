@@ -558,25 +558,26 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
 
         {/* Right Nav Pill (Glassmorphism matching results navbar) */}
         <nav
-          className="fixed top-5 right-6 md:right-12 z-40 flex items-center gap-2.5 md:gap-3.5 px-4 md:px-5 py-2 rounded-full"
+          className="fixed top-5 right-6 md:right-12 z-40 flex h-9 items-center gap-2.5 md:gap-3 px-4 rounded-full"
           style={{
             background: "rgba(72, 72, 70, 0.78)",
             backdropFilter: "blur(20px) saturate(160%)",
             WebkitBackdropFilter: "blur(20px) saturate(160%)",
-            border: "none",
+            border: "1px solid rgba(255, 255, 255, 0.12)",
             boxShadow: "0 8px 28px rgba(0, 0, 0, 0.14)",
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
           }}
         >
           <button
             onClick={() => navigate("/")}
-            className="px-1 py-0.5 text-[13px] font-medium tracking-[-0.01em] text-white/80 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+            className="px-1 py-0 text-[12.5px] leading-none font-semibold tracking-[-0.01em] text-white/80 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
           >
             Landing
           </button>
           <span aria-hidden="true" className="w-px h-3.5 bg-white/20" />
           <button
             onClick={scrollToTerminal}
-            className="px-1 py-0.5 text-[13px] font-medium tracking-[-0.01em] text-white/92 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+            className="px-1 py-0 text-[12.5px] leading-none font-semibold tracking-[-0.01em] text-white/92 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
           >
             Truth Desk
           </button>
