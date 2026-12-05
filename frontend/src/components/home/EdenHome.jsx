@@ -1018,3 +1018,79 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                                 “{op.leadClaim}”
                               </p>
                             </div>
+                          )}
+                          <div className={op.leadClaim ? "pt-2.5 border-t border-white/[0.07]" : ""}>
+                            <p className="text-[11.5px] font-mono text-white/55 leading-snug m-0 break-all">
+                              {op.label}
+                            </p>
+                            <p className="text-[11px] font-mono text-white/35 mt-1 mb-0">
+                              {new Date(op.timestamp).toLocaleDateString()}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center justify-between pt-3 border-t border-white/[0.08]">
+                          <span className="text-xs font-semibold tracking-wide text-white/80 group-hover:text-[#FF551A] transition-colors">
+                            View report
+                          </span>
+                          <span className="w-7 h-7 rounded-full bg-white/[0.06] group-hover:bg-[#FF551A] text-white/80 group-hover:text-[#111111] inline-flex items-center justify-center transition-all">
+                            <ArrowRight size={13} className="group-hover:translate-x-0.5 transition-transform" />
+                          </span>
+                        </div>
+                      </div>
+                    </motion.div>
+                  );
+                })}
+              </motion.div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                {[
+                  {
+                    tag: "VISUAL FORENSICS",
+                    title: "Frame & Overlay OCR",
+                    desc: "Detects manipulated chyrons, synthetic captions, and out-of-context screenshots.",
+                    icon: ScanLine,
+                  },
+                  {
+                    tag: "SPEECH INTELLIGENCE",
+                    title: "Diarized Audio Claims",
+                    desc: "Transcribes multi-speaker reels and isolates verifiable factual assertions.",
+                    icon: FileAudio,
+                  },
+                  {
+                    tag: "KNOWLEDGE GRAPH",
+                    title: "Source Corroboration",
+                    desc: "Cross-checks extracted claims against live primary evidence with citations.",
+                    icon: GitBranch,
+                  },
+                ].map((card) => (
+                  <div
+                    key={card.title}
+                    onClick={scrollToTerminal}
+                    className="group rounded-2xl p-6 border border-white/10 bg-white/[0.04] hover:border-white/25 transition-all cursor-pointer flex flex-col justify-between min-h-[220px]"
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-white/50">
+                        {card.tag}
+                      </span>
+                      <card.icon size={18} className="text-[#FF551A]" />
+                    </div>
+                    <div className="my-5">
+                      <h3 className="text-lg font-semibold text-white mb-2">{card.title}</h3>
+                      <p className="text-sm text-white/60 leading-relaxed">{card.desc}</p>
+                    </div>
+                    <div className="flex items-center justify-between text-xs font-semibold text-white/75 group-hover:text-[#FF551A] transition-colors">
+                      <span>Verify now</span>
+                      <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        </div>
+      </section>
+    </div>
+  );
+}
