@@ -835,6 +835,176 @@ function HorizontalFlowSection({ scrollContainerRef, active }) {
               <Starburst className="inline-block w-[0.26em] h-[0.26em] text-[#FF5A26] ml-2 align-baseline" />
             </h2>
           </div>
+        </div>
+
+        {/* Horizontal track viewport */}
+        <div ref={viewportRef} className="w-full overflow-visible my-auto py-4">
+          <div
+            ref={trackRef}
+            className="flex items-stretch gap-6 md:gap-8 w-max pr-8 will-change-transform"
+          >
+            {FLOW_STEPS.map((step) => (
+              <article
+                key={step.number}
+                className="w-[82vw] sm:w-[62vw] md:w-[44vw] lg:w-[36vw] max-w-[480px] shrink-0 rounded-[28px] p-7 sm:p-9 flex flex-col justify-between min-h-[320px] md:min-h-[360px] text-[#111111]"
+                style={{ backgroundColor: step.bg }}
+              >
+                <div>
+                  <div className="flex items-center justify-between gap-4">
+                    <span
+                      className="text-xs font-semibold tracking-[0.18em] uppercase px-3 py-1 rounded-full bg-[#111111]/10 border border-[#111111]/15 text-[#111111]"
+                      style={{
+                        fontFamily: "'Plus Jakarta Sans', sans-serif",
+                      }}
+                    >
+                      {step.chapter}
+                    </span>
+                    <span
+                      className="text-3xl md:text-4xl font-semibold tracking-[-0.04em] text-[#111111]/25 tabular-nums"
+                      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {step.number}
+                    </span>
+                  </div>
+
+                  <h3
+                    className="mt-8 text-2xl sm:text-3xl font-semibold tracking-[-0.025em] leading-[1.15] text-[#111111]"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {step.title}
+                  </h3>
+
+                  <p
+                    className="mt-4 text-base md:text-[1.05rem] leading-[1.65] text-[#111111]/80"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {step.description}
+                  </p>
+                </div>
+
+                <div className="mt-8 pt-5 border-t border-[#111111]/15 flex items-center justify-between gap-4">
+                  <span
+                    className="text-xs font-semibold tracking-[0.12em] uppercase text-[#111111]/70"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {step.meta}
+                  </span>
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#111111]" />
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+
+        {/* Bottom horizontal progress bar */}
+        <div className="max-w-[1280px] w-full mx-auto flex items-center gap-6">
+          <span
+            className="text-xs font-semibold tracking-[0.16em] text-white/50 tabular-nums"
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          >
+            01
+          </span>
+          <div className="relative flex-1 h-[2px] bg-white/12 rounded-full overflow-hidden">
+            <div
+              ref={progressBarRef}
+              className="h-full w-full bg-[#FF5A26] origin-left scale-x-0 will-change-transform"
+            />
+          </div>
+          <span
+            className="text-xs font-semibold tracking-[0.16em] text-white/50 tabular-nums"
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          >
+            04 ↓
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+const BRIEFING_FLOW_STAGES = [
+  {
+    id: 'step-1-input',
+    stepLabel: 'Stage 01 · Post Link & Image Read',
+    label: 'Paste the post link or image',
+    sourceMeta: 'Single Image Post · One-Pass OCR',
+    score: 62,
+    verdict: 'Stage 1 of 3',
+    verdictBg: '#F3F4F6',
+    verdictText: '#111111',
+    barColor: '#111111',
+    claim: '“City transit ridership dropped 28% year-over-year in Q1.”',
+    leftLabel: 'Input Received',
+    leftMeta: 'DIRECT URL · 1 FRAME',
+    leftBody:
+      'User pastes the post link or drops the single image. Eden ingests the static graphic in one pass—no heavy multi-frame video decoding needed.',
+    rightLabel: 'On-Screen Text (OCR)',
+    rightMeta: 'EXTRACTED RAW TEXT',
+    rightBody:
+      'HEADLINE: TRANSIT RIDERSHIP DOWN 28% IN Q1 · FOOTNOTE: COMPARED AGAINST Q4 HOLIDAY PEAK.',
+    crossCheck:
+      'Both the bold headline claim and the smaller chart footnote are captured together so fine-print context is never lost.',
+  },
+  {
+    id: 'step-2-claim',
+    stepLabel: 'Stage 02 · Claim Isolation',
+    label: 'Isolate the core assertion',
+    sourceMeta: 'Structured Claim Parsing',
+    score: 62,
+    verdict: 'Stage 2 of 3',
+    verdictBg: '#FEF3C7',
+    verdictText: '#92400E',
+    barColor: '#FF5A26',
+    claim: '“City transit ridership dropped 28% year-over-year in Q1.”',
+    leftLabel: 'Claim Flagged',
+    leftMeta: 'TIMEFRAME COMPARISON',
+    leftBody:
+      'Eden isolates the quantitative claim ("28% drop year-over-year") and pairs it directly with the chart’s actual reference period.',
+    rightLabel: 'Baseline Detected',
+    rightMeta: 'CONTEXT MISMATCH',
+    rightBody:
+      'Graphic text cites Q4 holiday peak as the baseline, while the post caption frames the drop as year-over-year.',
+    crossCheck:
+      'Separating the headline number from its stated baseline immediately exposes whether the comparison matches what the post claims.',
+  },
+  {
+    id: 'step-3-verdict',
+    stepLabel: 'Stage 03 · Risk Score & Briefing',
+    label: 'Score, verify & export',
+    sourceMeta: '0–100 Risk Scale · Final Report',
+    score: 62,
+    verdict: 'Needs Context',
+    verdictBg: '#FEF3C7',
+    verdictText: '#92400E',
+    barColor: '#D97706',
+    claim: '“City transit ridership dropped 28% year-over-year in Q1.”',
+    leftLabel: 'Score Breakdown',
+    leftMeta: '62 / 100 RISK',
+    leftBody:
+      'Scored as Needs Context: the underlying -28% quarter-to-quarter number is real, but presenting it as year-over-year misleads readers.',
+    rightLabel: 'Verified Baseline',
+    rightMeta: 'ACTUAL YOY FIGURE',
+    rightBody:
+      'Comparing Q1 against Q1 of the prior year shows a -4.2% change—nearly seven times smaller than the headline implies.',
+    crossCheck:
+      'The finished briefing links the original post, extracted OCR text, risk score, and reasoning—ready to export as JSON, Markdown, or a print brief.',
+  },
+];
+
+function LiveOutputSection() {
+  const [activeId, setActiveId] = useState(BRIEFING_FLOW_STAGES[0].id);
+  const activeSample =
+    BRIEFING_FLOW_STAGES.find((item) => item.id === activeId) ||
+    BRIEFING_FLOW_STAGES[0];
+
+  return (
+    <section className="relative z-50 bg-white text-[#111111] rounded-t-[36px] md:rounded-t-[48px] -mt-10 px-6 sm:px-10 md:px-16 lg:px-24 pt-20 md:pt-28 pb-24 md:pb-36 border-t border-[#111111]/10">
+      <div className="max-w-[1280px] mx-auto">
+        <p
+          className="text-xs font-semibold tracking-[0.18em] uppercase text-[#FF5A26] mb-4"
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        >
+          Inside the briefing
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
