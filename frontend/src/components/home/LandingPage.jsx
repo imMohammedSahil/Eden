@@ -580,6 +580,91 @@ function CapabilitiesSection() {
                       className={`w-10 h-10 rounded-full shrink-0 flex items-center justify-center transition-colors duration-200 ${
                         isOpen
                           ? 'bg-[#FF5A26] text-white'
+                          : 'border border-white/25 text-white/75 group-hover:border-white/60 group-hover:text-white'
+                      }`}
+                    >
+                      {isOpen ? (
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                          <rect
+                            x="3.5"
+                            y="8.25"
+                            width="13"
+                            height="3.5"
+                            rx="1.75"
+                            fill="currentColor"
+                          />
+                        </svg>
+                      ) : (
+                        <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                          <path
+                            d="M9 3.75V14.25M3.75 9H14.25"
+                            stroke="currentColor"
+                            strokeWidth="2.2"
+                            strokeLinecap="round"
+                          />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="content"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: 'auto', opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="pl-9 md:pl-10 pb-7 pr-4">
+                          <p
+                            className="text-base md:text-lg leading-[1.65] text-white/90"
+                            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                          >
+                            {cap.items.map((item, i) => (
+                              <span key={item}>
+                                {item}
+                                {i < cap.items.length - 1 && (
+                                  <span className="text-[#FF5A26] mx-2">/</span>
+                                )}
+                              </span>
+                            ))}
+                          </p>
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Right visual preview card */}
+          <div className="lg:col-span-6">
+            <div className="relative aspect-square w-full max-w-[540px] mx-auto lg:ml-auto lg:mr-0 rounded-[28px] overflow-hidden bg-[#1B1B1B] border border-white/10">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={activeItem.id}
+                  initial={{ opacity: 0, scale: 1.03 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                  className="absolute inset-0"
+                >
+                  <img
+                    src={activeItem.image}
+                    alt={activeItem.imageAlt}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+                </motion.div>
+              </AnimatePresence>
+
+              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 flex items-end justify-between gap-4">
+                <div>
+                  <p
+                    className="text-[11px] font-semibold tracking-[0.16em] uppercase text-white/75"
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
