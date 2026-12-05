@@ -118,3 +118,73 @@ export function useOperationHistory() {
                         prev.forEach((o) => {
                             const idStr = String(o.id);
                             if (Number(o.id) >= 19 && o.id !== 20 && String(o.id) !== '20') {
+                                if (opsMap.has(idStr)) {
+                                    const backendOp = opsMap.get(idStr);
+                                    opsMap.set(idStr, {
+                                        ...o,
+                                        ...backendOp,
+                                        riskLevel: backendOp.riskLevel,
+                                        riskScore: backendOp.riskScore,
+                                    });
+                                } else if (o.riskLevel === 'pending' && !backendAllIds.has(idStr)) {
+                                    // Genuine in-flight job not yet returned by backend
+                                    opsMap.set(idStr, o);
+                                }
+                                // Otherwise: deleted or failed in backend -> purge from localStorage
+                            }
+                        });
+
+                        // 3. Sort newest first (highest ID first)
+                        const merged = Array.from(opsMap.values())
+                            .sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0))
+                            .slice(0, MAX_ENTRIES);
+
+                        writeStorage(merged);
+                        return merged;
+                    });
+                })
+                .catch(() => {});
+        };
+
+        syncBackendJobs();
+        const interval = setInterval(syncBackendJobs, 4000);
+
+        return () => {
+            isMounted = false;
+            clearInterval(interval);
+        };
+    }, []);
+
+    const addOperation = useCallback((op) => {
+        setOperations((prev) => {
+            // Move to top if already exists (dedup), otherwise prepend
+            const filtered = prev.filter((o) => o.id !== op.id && String(o.id) !== String(op.id));
+            const next = [op, ...filtered].slice(0, MAX_ENTRIES);
+            writeStorage(next);
+            return next;
+        });
+    }, []);
+
+    const updateOperation = useCallback((id, patch) => {
+        setOperations((prev) => {
+            const next = prev.map((o) => (o.id === id || String(o.id) === String(id) ? { ...o, ...patch } : o));
+            writeStorage(next);
+            return next;
+        });
+    }, []);
+
+    const removeOperation = useCallback((id) => {
+        setOperations((prev) => {
+            const next = prev.filter((o) => o.id !== id && String(o.id) !== String(id));
+            writeStorage(next);
+            return next;
+        });
+    }, []);
+
+    const clearHistory = useCallback(() => {
+        writeStorage([]);
+        setOperations([]);
+    }, []);
+
+    return { operations, addOperation, updateOperation, removeOperation, clearHistory };
+}
