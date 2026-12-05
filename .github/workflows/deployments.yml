@@ -1,0 +1,87 @@
+name: Deployments
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  deploy-production:
+    name: Production
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    environment:
+      name: Production
+      url: https://eden-frontend-pkzx.onrender.com
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Verify Frontend Build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Trigger Render Deploy Hooks (Optional)
+        env:
+          FRONTEND_HOOK: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK }}
+          BACKEND_HOOK: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$FRONTEND_HOOK" ]; then
+            curl -fsSL -X POST "$FRONTEND_HOOK" >/dev/null
+            echo "Triggered Render frontend deploy hook."
+          else
+            echo "No RENDER_FRONTEND_DEPLOY_HOOK secret set; Render auto-deploys from main."
+          fi
+          if [ -n "$BACKEND_HOOK" ]; then
+            curl -fsSL -X POST "$BACKEND_HOOK" >/dev/null
+            echo "Triggered Render backend deploy hook."
+          else
+            echo "No RENDER_BACKEND_DEPLOY_HOOK secret set; Render auto-deploys from main."
+          fi
+
+  deploy-preview:
+    name: Preview
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref != 'refs/heads/main')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-preview-${{ github.head_ref || github.ref_name }}
+      cancel-in-progress: true
+    environment:
+      name: Preview
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Verify Preview Build
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
