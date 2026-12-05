@@ -68,14 +68,14 @@ export default function PipelinePreview() {
         fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
-      <div style={{ width: "100%", maxWidth: 860, marginBottom: 28 }}>
-        {/* Navigation & Header */}
+      <div style={{ width: "100%", maxWidth: 880, marginBottom: 24 }}>
+        {/* Navigation & Controls */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
             justifyContent: "space-between",
-            marginBottom: 20,
+            marginBottom: 22,
             flexWrap: "wrap",
             gap: 12,
           }}
@@ -86,19 +86,20 @@ export default function PipelinePreview() {
               display: "inline-flex",
               alignItems: "center",
               gap: 8,
-              fontFamily: "'IBM Plex Mono', monospace",
-              fontSize: 11,
-              letterSpacing: "0.12em",
-              color: "#4ab8e8",
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontSize: 13,
+              fontWeight: 600,
+              color: "#111111",
               textDecoration: "none",
-              padding: "6px 14px",
-              background: "rgba(74,184,232,0.08)",
-              border: "1px solid rgba(74,184,232,0.3)",
-              borderRadius: 6,
+              padding: "8px 16px",
+              background: "#FFFFFF",
+              border: "1px solid rgba(17,17,17,0.12)",
+              borderRadius: 999,
+              transition: "all 0.2s",
             }}
           >
-            <ArrowLeft size={13} />
-            BACK TO EDEN APP
+            <ArrowLeft size={14} />
+            Back to Workspace
           </Link>
 
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
