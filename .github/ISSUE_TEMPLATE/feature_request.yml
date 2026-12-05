@@ -1,0 +1,38 @@
+name: Feature Request
+description: Propose a new capability, forensic signal, or architectural improvement for Eden.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Target Area
+      options:
+        - Forensic Pipeline / Models
+        - Ingestion / Source Adapters
+        - API / Persistence
+        - Frontend Dossier UI
+        - Infrastructure / DevOps
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What limitation or gap does this address?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed design
+      description: Outline the expected behavior, schema/API changes, or UI flow.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      placeholder: |
+        - [ ] Behavior verified with...
+        - [ ] Documentation / tests updated
