@@ -593,3 +593,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
               <motion.div
                 style={{
                   x: topLayerX,
+                  y: topLayerY,
+                  transform: "translateZ(24px)",
+                }}
+                className="flex flex-wrap items-center justify-center gap-4 md:gap-10"
+              >
+                <span
+                  className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                  style={{ fontFamily: "'Unbounded', sans-serif" }}
+                >
+                  TRUTH
+                </span>
+
+                <span
+                  className="text-[clamp(3.2rem,9.5vw,8.5rem)] font-extrabold leading-[0.9] tracking-[-0.03em] text-white"
+                  style={{ fontFamily: "'Unbounded', sans-serif" }}
+                >
+                  MEETS
+                </span>
+              </motion.div>
+
+              <motion.div
+                style={{
+                  x: bottomLayerX,
+                  y: bottomLayerY,
+                  transform: "translateZ(52px)",
+                }}
+                className="flex items-center justify-center gap-4 mt-2"
+              >
+                <span
+                  className="text-[clamp(3.8rem,11.5vw,10rem)] font-normal leading-[0.95] tracking-[0.01em] text-white"
+                  style={{ fontFamily: "'Spicy Rice', 'Fraunces', serif" }}
+                >
+                  CLARITY
+                </span>
+                <motion.span
+                  style={{ rotate: starRotate, transform: "translateZ(20px)" }}
+                  className="inline-flex mt-4 md:mt-8"
+                >
+                  <Starburst size={36} color="#FF551A" />
+                </motion.span>
+              </motion.div>
+            </motion.div>
+
+            {/* Subtle Scroll Cue */}
+            <motion.button
+              type="button"
+              onClick={scrollToTerminal}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.8, delay: 0.4 }}
+              className="mt-14 inline-flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.2em] text-white/45 hover:text-white transition-colors bg-transparent border-0 cursor-pointer"
+            >
+              <span>Scroll to analyze</span>
+              <ArrowRight size={13} className="rotate-90 text-[#FF551A]" />
+            </motion.button>
+          </div>
+        </section>
+      </div>
+
+      {/* ── SECTION 2: Input Console (Cinematic White Reveal) ──── */}
+      <section
+        ref={inputSectionRef}
+        className="relative z-20 min-h-[94dvh] w-full flex flex-col items-center justify-center py-24 px-6 md:px-12 bg-white rounded-b-[36px] md:rounded-b-[56px]"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.65 }}
+          className="w-full max-w-4xl mx-auto"
+        >
+          <div className="text-center mb-10">
+            <p className="text-[11px] font-mono uppercase tracking-[0.22em] text-[#FF551A] mb-3">
+              TRUTH DESK
+            </p>
+            <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#111111]">
+              {activeJobId ? "Running verification pipeline." : "Drop a link or media file to verify."}
+            </h2>
+          </div>
+
+          <AnimatePresence mode="wait">
+            {!activeJobId ? (
+              <motion.div
+                key="truth-desk-input"
+                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
