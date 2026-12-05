@@ -325,10 +325,11 @@ function HeroLockup({
 }
 
 function StatementToken({ token, scrollYProgress }) {
+  const previewStart = Math.max(0.45, token.start - 0.1);
   const opacity = useTransform(
     scrollYProgress,
-    [token.start, token.end],
-    [0.28, 1],
+    [previewStart, token.start, token.end],
+    [0, 0.38, 1],
     { clamp: true }
   );
 
