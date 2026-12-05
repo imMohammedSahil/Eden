@@ -2086,7 +2086,7 @@ function EditorialSectionBand({
               position: 'relative',
             }}
           >
-            {/* Soft radial orbs behind glass cards for seamless frosted-glass refraction */}
+            {/* Soft single-layer ambient glow behind glass cards (no overlapping orb boxes) */}
             <div
               aria-hidden="true"
               style={{
@@ -2094,35 +2094,11 @@ function EditorialSectionBand({
                 inset: '-16% -10%',
                 pointerEvents: 'none',
                 zIndex: 0,
+                background: isDark
+                  ? 'radial-gradient(closest-side at 28% 42%, rgba(255, 85, 26, 0.14) 0%, rgba(255, 85, 26, 0.04) 48%, rgba(255, 85, 26, 0) 100%), radial-gradient(closest-side at 76% 74%, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.015) 48%, rgba(255, 255, 255, 0) 100%)'
+                  : 'radial-gradient(closest-side at 28% 42%, rgba(255, 85, 26, 0.12) 0%, rgba(255, 85, 26, 0.03) 48%, rgba(255, 85, 26, 0) 100%), radial-gradient(closest-side at 76% 74%, rgba(196, 182, 154, 0.42) 0%, rgba(196, 182, 154, 0.12) 48%, rgba(196, 182, 154, 0) 100%)',
               }}
-            >
-                    <div
-                      style={{
-                        position: 'absolute',
-                        top: '18%',
-                        left: '0%',
-                        width: 340,
-                        height: 340,
-                        borderRadius: '50%',
-                        background: isDark
-                          ? 'radial-gradient(circle, rgba(255, 85, 26, 0.16) 0%, rgba(255, 85, 26, 0.05) 45%, rgba(255, 85, 26, 0) 72%)'
-                          : 'radial-gradient(circle, rgba(255, 85, 26, 0.14) 0%, rgba(255, 85, 26, 0.04) 45%, rgba(255, 85, 26, 0) 72%)',
-                      }}
-                    />
-                    <div
-                      style={{
-                        position: 'absolute',
-                        bottom: '0%',
-                        right: '2%',
-                        width: 360,
-                        height: 320,
-                        borderRadius: '50%',
-                        background: isDark
-                          ? 'radial-gradient(circle, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0) 72%)'
-                          : 'radial-gradient(circle, rgba(196, 182, 154, 0.48) 0%, rgba(196, 182, 154, 0.14) 45%, rgba(196, 182, 154, 0) 72%)',
-                      }}
-                    />
-                  </div>
+            />
                   <p
                     style={{
                       margin: 0,
@@ -2203,13 +2179,9 @@ function EditorialSectionBand({
                               style={{
                                 padding: '15px 18px',
                                 borderRadius: 16,
-                                isolation: 'isolate',
-                                willChange: 'transform',
                                 background: isDark
-                                  ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
-                                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.26) 100%)',
-                                backdropFilter: 'blur(22px) saturate(190%)',
-                                WebkitBackdropFilter: 'blur(22px) saturate(190%)',
+                                  ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 100%)'
+                                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%)',
                                 border: isDark
                                   ? '1px solid rgba(255, 255, 255, 0.14)'
                                   : '1px solid rgba(255, 255, 255, 0.78)',
@@ -2299,10 +2271,8 @@ function EditorialSectionBand({
                                 padding: '14px 18px',
                                 borderRadius: 16,
                                 background: isDark
-                                  ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%)'
-                                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.28) 100%)',
-                                backdropFilter: 'blur(22px) saturate(190%)',
-                                WebkitBackdropFilter: 'blur(22px) saturate(190%)',
+                                  ? 'linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.025) 100%)'
+                                  : 'linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%)',
                                 border: isDark
                                   ? '1px solid rgba(255, 255, 255, 0.14)'
                                   : '1px solid rgba(255, 255, 255, 0.80)',
