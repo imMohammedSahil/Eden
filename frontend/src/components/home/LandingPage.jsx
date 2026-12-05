@@ -4,6 +4,8 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { attachHeavyGsapScroll } from '../../utils/heavyGsapScroll';
 import {
+  AnimatePresence,
+  animate,
   motion,
   useMotionValue,
   useMotionValueEvent,
