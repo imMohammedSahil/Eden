@@ -1175,6 +1175,176 @@ function LiveOutputSection() {
                       >
                         {activeSample.leftMeta}
                       </span>
+                    </div>
+                    <p
+                      className="mt-1.5 text-[12.5px] leading-[1.5] text-[#111111]/80 break-words"
+                      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {activeSample.leftBody}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl bg-white border border-[#111111]/10 p-3 sm:p-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#115E3C]"
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {activeSample.rightLabel}
+                      </span>
+                      <span
+                        className="text-[10px] font-semibold tracking-[0.06em] text-[#111111]/45"
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {activeSample.rightMeta}
+                      </span>
+                    </div>
+                    <p
+                      className="mt-1.5 text-[12.5px] font-medium leading-[1.5] text-[#111111]/85 break-words"
+                      style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                    >
+                      {activeSample.rightBody}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Cross-check verdict */}
+                <div className="mt-2.5 rounded-xl bg-white border border-[#111111]/10 p-3 sm:p-3.5">
+                  <div
+                    className="text-[10px] font-semibold tracking-[0.14em] uppercase text-[#111111]/50"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    Cross-Check Note
+                  </div>
+                  <p
+                    className="mt-1 text-[12.5px] leading-[1.5] text-[#111111]/85"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    {activeSample.crossCheck}
+                  </p>
+                </div>
+                </div>
+
+                {/* Export strip */}
+                <div className="mt-3.5 pt-3 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex items-center gap-2">
+                    {['JSON', 'Markdown', 'Print Brief'].map((fmt) => (
+                      <span
+                        key={fmt}
+                        className="text-[11px] font-semibold tracking-[0.08em] uppercase px-2.5 py-1 rounded-md bg-white border border-[#111111]/10 text-[#111111]/65"
+                        style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                      >
+                        {fmt}
+                      </span>
+                    ))}
+                  </div>
+                  <span
+                    className="text-xs font-medium text-[#111111]/50"
+                    style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+                  >
+                    Reproducible evidence bundle
+                  </span>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <Link
+            to="/app"
+            className="inline-flex items-center gap-3 rounded-full bg-[#FF5A26] px-6 py-3.5 text-sm font-semibold tracking-[-0.01em] text-white transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          >
+            <span>Try it in the workspace</span>
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ClosingCtaSection({ onBackToTop }) {
+  return (
+    <footer className="relative z-[60] -mt-10 rounded-t-[36px] md:rounded-t-[48px] bg-[#111111] text-white px-6 sm:px-10 md:px-16 pt-24 pb-12 md:pt-32 md:pb-16">
+      <div className="max-w-[1280px] mx-auto">
+        <div className="max-w-4xl">
+          <p
+            className="text-xs font-semibold tracking-[0.18em] uppercase text-[#FF5A26] mb-5"
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          >
+            Open the workspace
+          </p>
+
+          <h2
+            className="font-semibold tracking-[-0.03em] leading-[1.04] text-white"
+            style={{
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontSize: 'clamp(2.5rem, 6vw, 5.25rem)',
+            }}
+          >
+            Verify every{' '}
+            <span
+              className="font-normal tracking-[0.01em] text-[#FF5A26] text-[1.04em]"
+              style={{ fontFamily: "'Spicy Rice', serif" }}
+            >
+              claim
+            </span>
+            <br />
+            before it spreads
+            <Starburst className="inline-block w-[0.26em] h-[0.26em] text-[#FF5A26] ml-2.5 align-baseline" />
+          </h2>
+
+          <p
+            className="mt-6 max-w-xl text-base md:text-lg leading-[1.65] text-white/70"
+            style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+          >
+            Paste a post link or drop a single-image graphic into Eden to
+            isolate the core assertion, check context, and export a
+            reproducible briefing.
+          </p>
+
+          <div className="mt-9">
+            <Link
+              to="/app"
+              className="inline-flex items-center gap-3 rounded-full bg-[#FF5A26] px-7 py-4 text-sm md:text-base font-semibold tracking-[-0.01em] text-white transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98]"
+              style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+            >
+              <span>Launch Eden Workspace</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Minimal editorial footer */}
+        <div
+          className="mt-20 md:mt-28 pt-8 border-t border-white/12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6"
+          style={{ fontFamily: "'Plus Jakarta Sans', sans-serif" }}
+        >
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
+            <span
+              className="text-xl tracking-[0.02em] text-white"
+              style={{ fontFamily: "'Spicy Rice', serif" }}
+            >
+              EDEN
+            </span>
+            <span className="text-xs uppercase tracking-[0.14em] text-white/45">
+              Independent Verification Workspace
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 text-xs uppercase tracking-[0.14em] text-white/60">
+            <button
+              type="button"
+              onClick={onBackToTop}
+              className="hover:text-white transition-colors cursor-pointer"
+            >
+              Back to top ↑
+            </button>
+            <span className="text-white/35">© {new Date().getFullYear()} Eden</span>
+          </div>
+        </div>
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
   const scrollRef = useRef(null);
