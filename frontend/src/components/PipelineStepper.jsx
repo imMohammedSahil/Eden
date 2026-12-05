@@ -55,47 +55,46 @@ const STAGES = [
     label: "Media Breakdown",
     sublabel: "Separating audio and key visual frames",
     logLines: [
-      "Initializing codec detection pipeline...",
-      "Demuxing video container...",
-      "Extracting keyframes [GOP analysis]",
-      "Decoding audio streams...",
-      "Frame buffer loaded — ready for analysis.",
+      "Separating the spoken audio from the visuals",
+      "Selecting representative frames across the clip",
+      "Preparing clear audio for transcription",
+      "Audio and frames are ready to read",
     ],
   },
   {
     key: "transcribe",
-    label: "TRANSCRIBE",
-    sublabel: "Speech Extraction",
+    short: "Transcript",
+    label: "Speech Transcript",
+    sublabel: "Listening through spoken statements",
     logLines: [
-      "Loading acoustic model v4.1...",
-      "Speaker diarization: detecting voices...",
-      "Running forced alignment pass...",
-      "Generating word-level timestamps...",
-      "Transcription corpus assembled.",
+      "Listening through the spoken dialogue",
+      "Noting speaker turns and phrasing",
+      "Marking timestamps for key statements",
+      "Full transcript compiled",
     ],
   },
   {
     key: "extract",
-    label: "EXTRACT",
-    sublabel: "Multimodal OCR",
+    short: "Visuals",
+    label: "Visual Reading",
+    sublabel: "Reading on-screen captions & headlines",
     logLines: [
-      "Initializing visual intelligence engine...",
-      "Scanning frames for embedded text...",
-      "Bounding box detection: active...",
-      "OCR confidence threshold: 92.4%",
-      "Text extraction finalized.",
+      "Reading headlines and captions shown on screen",
+      "Noting lower-third banners and text overlays",
+      "Checking visual context across the frames",
+      "On-screen text collected",
     ],
   },
   {
     key: "analyze",
-    label: "ANALYZE",
-    sublabel: "Claim Corroboration",
+    short: "Synthesis",
+    label: "Fact Synthesis",
+    sublabel: "Weighing claims against primary sources",
     logLines: [
-      "Cross-referencing intelligence corpus...",
-      "Querying verified source database...",
-      "Scoring claim credibility vectors...",
-      "Building evidence graph...",
-      "Analysis complete — generating report.",
+      "Pulling out the core factual claims",
+      "Checking each claim against reliable sources",
+      "Weighing supporting and conflicting context",
+      "Editorial briefing is ready",
     ],
   },
 ];
@@ -111,7 +110,7 @@ const phaseToStageIndex = (phase) => {
   return 0;
 };
 
-/* ─── Custom Hooks (logic preserved exactly) ─────────────────── */
+/* ─── Custom Hooks (logic preserved) ──────────────────────────── */
 
 function useElapsed() {
   const [elapsed, setElapsed] = useState(0);
