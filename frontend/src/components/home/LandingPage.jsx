@@ -20,6 +20,10 @@ import heroCard4 from '../../assets/landing/hero-card-4.jpg';
 import heroKeyboard from '../../assets/landing/hero-keyboard.png';
 import heroKeyhole from '../../assets/landing/hero-keyhole.png';
 import heroCrowd from '../../assets/landing/hero-crowd.png';
+import capabilityIngestion from '../../assets/landing/capability-ingestion.jpg';
+import capabilityExtraction from '../../assets/landing/capability-extraction.jpg';
+import capabilityAnalysis from '../../assets/landing/capability-analysis.jpg';
+import capabilityDossiers from '../../assets/landing/capability-dossiers.jpg';
 
 const WORD_BEFORE = 'BEYOND';
 const WORD_AFTER = 'THE';
@@ -357,7 +361,7 @@ function StatementToken({ token, scrollYProgress }) {
   });
 
   const y = useTransform(scrollYProgress, (p) => {
-    if (p <= previewStart) return '100%';
+    if (p <= previewStart) return '80%';
     if (p < token.start) {
       const t = (p - previewStart) / (token.start - previewStart);
       return `${(1 - t) * 100}%`;
