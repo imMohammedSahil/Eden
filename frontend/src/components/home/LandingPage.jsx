@@ -7,11 +7,14 @@ import {
   AnimatePresence,
   animate,
   motion,
+  useInView,
   useMotionValue,
   useMotionValueEvent,
   useScroll,
   useTransform,
 } from 'framer-motion';
+
+gsap.registerPlugin(ScrollTrigger);
 
 import heroCard4 from '../../assets/landing/hero-card-4.jpg';
 import heroKeyboard from '../../assets/landing/hero-keyboard.png';
