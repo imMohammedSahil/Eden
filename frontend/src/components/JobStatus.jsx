@@ -678,3 +678,28 @@ export default function JobStatus({ jobId, onComplete, onReset }) {
               <ErrorView
                 errorMessage={status.error_message}
                 onStartOver={onReset}
+              />
+            </motion.div>
+          ) : (
+            <motion.div
+              key="pipeline"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.3 }}
+            >
+              <PipelineStepper
+                processingPhase={
+                  loading
+                    ? "Opening shared link and saving media…"
+                    : status?.processing_phase
+                }
+                jobId={jobId}
+              />
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+    </div>
+  );
+}
