@@ -508,3 +508,258 @@ function MediaPreview({ jobData }) {
               {duration && (
                 <>
                   <span style={{ color: '#CCCCCC' }}>•</span>
+                  <span>{formatDur(duration)}</span>
+                </>
+              )}
+              {createdAt && (
+                <>
+                  <span style={{ color: '#CCCCCC' }}>•</span>
+                  <span>{new Date(createdAt).toLocaleDateString()}</span>
+                </>
+              )}
+            </div>
+          </div>
+
+          {isUpload ? (
+            <div
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '10.5px',
+                color: '#666666',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                whiteSpace: 'nowrap',
+                maxWidth: 140,
+              }}
+            >
+              {cleanHost}
+            </div>
+          ) : (
+            instagramUrl && (
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: '#111111',
+                  textDecoration: 'none',
+                  flexShrink: 0,
+                  transition: 'color 0.2s ease',
+                }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.color = '#FF551A';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.color = '#111111';
+                }}
+              >
+                <span>Open</span>
+                <ArrowUpRight size={13} />
+              </a>
+            )
+          )}
+        </div>
+      </motion.section>
+    </div>
+  );
+}
+
+/* ─── 2. Risk Score Editorial Card (Bitwip Metric Style) ───────── */
+
+function RiskScore({ claims, riskExplanation }) {
+  const { score, level } = calcRiskScore(claims);
+  const upperLevel = level?.toUpperCase() || 'LOW';
+  const color = RISK_LEVEL_COLOR[upperLevel] ?? '#7CE87E';
+  const clampedScore = Math.max(0, Math.min(100, Number(score) || 0));
+
+  return (
+    <Cell>
+      <CellHeader
+        label="Risk Score"
+        icon={ShieldAlert}
+        accentColor={color}
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: '#777777',
+            }}
+          >
+            {claims.length} {claims.length === 1 ? 'claim' : 'claims'}
+          </span>
+        }
+      />
+      <div
+        style={{
+          flex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          padding: '24px 24px 22px',
+          gap: 18,
+        }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            justifyContent: 'space-between',
+            gap: 16,
+            flexWrap: 'wrap',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
+            <span
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: '3.75rem',
+                fontWeight: 500,
+                lineHeight: 0.92,
+                letterSpacing: '-0.04em',
+                color: '#FFFFFF',
+              }}
+            >
+              {clampedScore}
+            </span>
+            <span
+              style={{
+                fontFamily: "'Geist Mono', monospace",
+                fontSize: '13px',
+                color: 'rgba(255, 255, 255, 0.42)',
+                fontWeight: 500,
+              }}
+            >
+              /100
+            </span>
+          </div>
+
+          <span
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              padding: '6px 13px',
+              borderRadius: 9999,
+              background: color,
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10.5px',
+              fontWeight: 700,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              color: '#111111',
+              marginTop: 4,
+            }}
+          >
+            {upperLevel} RISK
+          </span>
+        </div>
+
+        {/* Minimalist segmented risk scale */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div
+            style={{
+              position: 'relative',
+              height: 5,
+              borderRadius: 9999,
+              background: 'rgba(255, 255, 255, 0.08)',
+              overflow: 'hidden',
+            }}
+          >
+            <motion.div
+              initial={{ scaleX: 0 }}
+              whileInView={{ scaleX: clampedScore / 100 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+              style={{
+                width: '100%',
+                transformOrigin: 'left',
+                height: '100%',
+                borderRadius: 9999,
+                background: color,
+              }}
+            />
+          </div>
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '9.5px',
+              letterSpacing: '0.1em',
+              textTransform: 'uppercase',
+              color: 'rgba(255, 255, 255, 0.38)',
+            }}
+          >
+            <span>0 · Low</span>
+            <span>50 · Moderate</span>
+            <span>100 · High</span>
+          </div>
+        </div>
+
+        {riskExplanation && (
+          <p
+            style={{
+              margin: 'auto 0 0',
+              paddingTop: 14,
+              borderTop: '1px solid #1C1C1C',
+              fontSize: '12.5px',
+              lineHeight: 1.55,
+              color: '#9A9A9A',
+              fontFamily: "'Inter', sans-serif",
+            }}
+          >
+            {riskExplanation}
+          </p>
+        )}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 3. Intelligence Summary Cell (2 Columns Span) ────────────── */
+
+function IntelligenceSummary({ jobData, claims }) {
+  const summary = jobData?.summary ?? jobData?.executive_summary ?? null;
+
+  const autoSummary = claims.length
+    ? `Analysis detected ${claims.length} verifiable claim${claims.length !== 1 ? 's' : ''
+    } in this media. Review the forensic claims breakdown below for individual veracity ratings.`
+    : 'No verifiable claims detected. Content contains mostly ambient audio, visual montages, or subjective opinion.';
+
+  const verdictCounts = claims.reduce((acc, c) => {
+    const v = getVerdict(c);
+    acc[v.label] = (acc[v.label] ?? 0) + 1;
+    return acc;
+  }, {});
+
+  const verifiedCount = claims.filter((c) => {
+    const v = getVerdict(c);
+    return v.label === 'Verified' || v.label === 'Plausible';
+  }).length;
+  const verifiedRate = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
+  const hasUnverified = claims.some((c) => {
+    const v = getVerdict(c);
+    return v.label === 'False' || v.label === 'Likely False' || v.label === 'High Risk' || v.label === 'Misleading';
+  });
+
+  return (
+    <Cell>
+      <CellHeader
+        label="Summary"
+        icon={HelpCircle}
+        accentColor="#FF551A"
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              fontWeight: 600,
+              color: hasUnverified ? '#FF551A' : '#7CE87E',
+              letterSpacing: '0.1em',
