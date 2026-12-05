@@ -20,21 +20,21 @@ function Starburst({ className = '' }) {
 function HeroLockup({ textColor, starColor, isZoomed }) {
   return (
     <motion.div
-      initial={{ scale: 1 }}
-      animate={{ scale: isZoomed ? 2.25 : 1 }}
+      initial={{ scale: 0.44 }}
+      animate={{ scale: isZoomed ? 1 : 0.44 }}
       transition={{
         duration: 0.9,
         ease: [0.16, 1, 0.3, 1],
       }}
-      className="select-none text-center px-4 origin-center will-change-transform"
+      className="select-none text-center px-4 origin-center"
     >
       {/* Line 1: rises up from center cutoff */}
       <div className="overflow-hidden leading-[0.95] pb-[0.06em]">
         <div
-          className="inline-flex flex-wrap justify-center tracking-[-0.03em] font-black uppercase"
+          className="inline-flex whitespace-nowrap justify-center tracking-[-0.03em] font-black uppercase"
           style={{
             fontFamily: "'Unbounded', 'Plus Jakarta Sans', sans-serif",
-            fontSize: 'clamp(1.75rem, 3.8vw, 3.5rem)',
+            fontSize: 'clamp(3.6rem, 8.2vw, 7.6rem)',
             color: textColor,
           }}
         >
@@ -63,7 +63,7 @@ function HeroLockup({ textColor, starColor, isZoomed }) {
           className="inline-flex items-baseline justify-center tracking-[0.01em] uppercase"
           style={{
             fontFamily: "'Spicy Rice', serif",
-            fontSize: 'clamp(2.1rem, 4.5vw, 4.2rem)',
+            fontSize: 'clamp(4.4rem, 9.8vw, 9.2rem)',
             color: textColor,
           }}
         >
