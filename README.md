@@ -1,4 +1,4 @@
-![Eden — Beyond the Headline](.github/assets/eden-readme-banner.png)
+![Eden — Beyond the Headline](.github/assets/eden-hero-banner.png)
 
 # Eden
 
