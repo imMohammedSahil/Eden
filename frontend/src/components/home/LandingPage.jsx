@@ -364,9 +364,20 @@ function StatementToken({ token, scrollYProgress }) {
     if (p <= previewStart) return '80%';
     if (p < token.start) {
       const t = (p - previewStart) / (token.start - previewStart);
-      return `${(1 - t) * 100}%`;
+      return `${(1 - t) * 80}%`;
     }
     return '0%';
+  });
+
+  const clipPath = useTransform(scrollYProgress, (p) => {
+    if (p <= previewStart) return 'inset(0 0 100% 0)';
+    if (p < token.start) {
+      const t = (p - previewStart) / (token.start - previewStart);
+      const yPct = (1 - t) * 80;
+      const baselineOffset = t < 0.75 ? 26 : 26 * (1 - (t - 0.75) / 0.25);
+      return `inset(0 0 ${yPct + baselineOffset}% 0)`;
+    }
+    return 'none';
   });
 
   const isDisplay = token.font === 'display';
