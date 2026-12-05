@@ -413,6 +413,7 @@ function MediaPreview({ jobData }) {
             justifyContent: 'center',
             overflow: 'hidden',
             position: 'relative',
+            height: mediaUrl && !isAudio ? 320 : undefined,
             minHeight: 220,
           }}
         >
@@ -421,10 +422,11 @@ function MediaPreview({ jobData }) {
               <video
                 src={mediaUrl}
                 controls
+                preload="metadata"
                 style={{
                   width: '100%',
-                  height: 'auto',
-                  maxHeight: '320px',
+                  height: '100%',
+                  objectFit: 'contain',
                   display: 'block',
                 }}
               />
@@ -450,8 +452,7 @@ function MediaPreview({ jobData }) {
                 alt="Media Preview"
                 style={{
                   width: '100%',
-                  height: 'auto',
-                  maxHeight: '320px',
+                  height: '100%',
                   objectFit: 'contain',
                   display: 'block',
                 }}
