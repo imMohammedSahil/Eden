@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
 
-const LINE_ONE = 'BEYOND THE';
+const WORD_BEFORE = 'BEYOND';
+const WORD_AFTER = 'THE';
 const LINE_TWO = 'HEADLINE';
 
 const STATEMENT_TOKENS = [
@@ -33,7 +34,7 @@ function Starburst({ className = '' }) {
   );
 }
 
-function HeroLockup({ textColor, starColor, isZoomed }) {
+function HeroLockup({ textColor, starColor, isZoomed, slotRef }) {
   return (
     <motion.div
       initial={{ scale: 0.44 }}
@@ -44,19 +45,19 @@ function HeroLockup({ textColor, starColor, isZoomed }) {
       }}
       className="select-none text-center px-4 origin-center will-change-transform"
     >
-      {/* Line 1: rises up from center cutoff */}
+      {/* Line 1: BEYOND [small blue box slot] THE */}
       <div className="overflow-hidden leading-[0.95] pb-[0.06em]">
         <div
-          className="inline-flex whitespace-nowrap justify-center tracking-[-0.03em] font-black uppercase"
+          className="inline-flex items-center whitespace-nowrap justify-center tracking-[-0.03em] font-black uppercase"
           style={{
             fontFamily: "'Unbounded', 'Plus Jakarta Sans', sans-serif",
             fontSize: 'clamp(3.6rem, 8.2vw, 7.6rem)',
             color: textColor,
           }}
         >
-          {LINE_ONE.split('').map((char, idx) => (
+          {WORD_BEFORE.split('').map((char, idx) => (
             <motion.span
-              key={`l1-${idx}`}
+              key={`l1-a-${idx}`}
               initial={{ y: '115%' }}
               animate={{ y: '0%' }}
               transition={{
@@ -65,7 +66,39 @@ function HeroLockup({ textColor, starColor, isZoomed }) {
                 ease: [0.16, 1, 0.3, 1],
               }}
               className="inline-block"
-              style={{ whiteSpace: char === ' ' ? 'pre' : 'normal' }}
+            >
+              {char}
+            </motion.span>
+          ))}
+
+          {/* Inline slot that opens between BEYOND and THE for the small blue box */}
+          <motion.span
+            ref={slotRef}
+            initial={false}
+            animate={{
+              width: isZoomed ? '1.08em' : '0.32em',
+              marginLeft: isZoomed ? '0.16em' : '0em',
+              marginRight: isZoomed ? '0.16em' : '0em',
+            }}
+            transition={{
+              duration: 0.9,
+              ease: [0.22, 1, 0.36, 1],
+            }}
+            className="inline-block h-[0.76em] shrink-0"
+            aria-hidden="true"
+          />
+
+          {WORD_AFTER.split('').map((char, idx) => (
+            <motion.span
+              key={`l1-b-${idx}`}
+              initial={{ y: '115%' }}
+              animate={{ y: '0%' }}
+              transition={{
+                duration: 0.7,
+                delay: 0.08 + (WORD_BEFORE.length + 1 + idx) * 0.025,
+                ease: [0.16, 1, 0.3, 1],
+              }}
+              className="inline-block"
             >
               {char}
             </motion.span>
@@ -73,7 +106,7 @@ function HeroLockup({ textColor, starColor, isZoomed }) {
         </div>
       </div>
 
-      {/* Line 2: rises up from center cutoff */}
+      {/* Line 2: HEADLINE + starburst */}
       <div className="overflow-hidden leading-[0.92] pt-[0.04em] pb-[0.08em]">
         <div
           className="inline-flex items-baseline justify-center tracking-[0.01em] uppercase"
@@ -153,8 +186,17 @@ function StatementToken({ token, scrollYProgress }) {
 
 export default function LandingPage() {
   const [phase, setPhase] = useState('reveal'); // 'reveal' -> 'sweep' -> 'hero'
+  const [slotMetrics, setSlotMetrics] = useState({
+    x: 68,
+    y: -62,
+    width: 112,
+    height: 80,
+  });
+
   const scrollRef = useRef(null);
   const trackRef = useRef(null);
+  const stageRef = useRef(null);
+  const heroSlotRef = useRef(null);
 
   useEffect(() => {
     const sweepTimer = setTimeout(() => {
@@ -171,27 +213,65 @@ export default function LandingPage() {
     };
   }, []);
 
+  const isSweepingOrHero = phase === 'sweep' || phase === 'hero';
+  const isHero = phase === 'hero';
+
+  // Measure the exact position & size of the inline gap between BEYOND and THE
+  useLayoutEffect(() => {
+    if (!isHero) return;
+
+    const updateMetrics = () => {
+      if (!stageRef.current || !heroSlotRef.current) return;
+      const stageRect = stageRef.current.getBoundingClientRect();
+      const slotRect = heroSlotRef.current.getBoundingClientRect();
+      if (!slotRect.width || !stageRect.width) return;
+
+      const stageCx = stageRect.left + stageRect.width / 2;
+      const stageCy = stageRect.top + stageRect.height / 2;
+      const slotCx = slotRect.left + slotRect.width / 2;
+      const slotCy = slotRect.top + slotRect.height / 2;
+
+      setSlotMetrics({
+        x: slotCx - stageCx,
+        y: slotCy - stageCy,
+        width: slotRect.width,
+        height: slotRect.height,
+      });
+    };
+
+    const raf1 = requestAnimationFrame(updateMetrics);
+    const settleTimer = setTimeout(updateMetrics, 950);
+    const settleTimer2 = setTimeout(updateMetrics, 1400);
+
+    window.addEventListener('resize', updateMetrics);
+    return () => {
+      cancelAnimationFrame(raf1);
+      clearTimeout(settleTimer);
+      clearTimeout(settleTimer2);
+      window.removeEventListener('resize', updateMetrics);
+    };
+  }, [isHero]);
+
   const { scrollYProgress } = useScroll({
     container: scrollRef,
     target: trackRef,
     offset: ['start start', 'end end'],
   });
 
-  // Blue box expands from centered card into full-bleed background
-  const boxScale = useTransform(scrollYProgress, [0, 0.48], [1, 6.4]);
-  const boxRotate = useTransform(scrollYProgress, [0, 0.36], [-3.5, 0]);
-  const boxRadius = useTransform(scrollYProgress, [0, 0.48], [44, 0]);
+  // Small blue box moves from between BEYOND & THE to center and scales into full-screen bg
+  const boxX = useTransform(scrollYProgress, [0, 0.36], [slotMetrics.x, 0]);
+  const boxY = useTransform(scrollYProgress, [0, 0.36], [slotMetrics.y, 0]);
+  const boxScale = useTransform(scrollYProgress, [0, 0.48], [1, 32]);
+  const boxRotate = useTransform(scrollYProgress, [0, 0.34], [-4, 0]);
+  const boxRadius = useTransform(scrollYProgress, [0, 0.46], [16, 0]);
 
-  // Hero text gently scales & fades out as the box becomes the background
-  const heroOpacity = useTransform(scrollYProgress, [0.16, 0.36], [1, 0]);
-  const heroScrollScale = useTransform(scrollYProgress, [0, 0.36], [1, 1.12]);
+  // Hero text gently scales & fades out as the small box becomes the background
+  const heroOpacity = useTransform(scrollYProgress, [0.12, 0.32], [1, 0]);
+  const heroScrollScale = useTransform(scrollYProgress, [0, 0.32], [1, 1.1]);
 
-  // Statement container enters cleanly as the blue bg fills the screen
+  // Statement container enters cleanly once the blue bg fills the screen
   const statementOpacity = useTransform(scrollYProgress, [0.38, 0.48], [0, 1]);
   const statementY = useTransform(scrollYProgress, [0.38, 0.52], [32, 0]);
-
-  const isSweepingOrHero = phase === 'sweep' || phase === 'hero';
-  const isHero = phase === 'hero';
 
   return (
     <div
@@ -200,7 +280,7 @@ export default function LandingPage() {
         isHero ? 'overflow-y-auto' : 'overflow-y-hidden'
       }`}
     >
-      {/* Intro layers (fixed until hero phase settles; black curtain stays as base) */}
+      {/* Intro base layer (pinkish-cream bg + dark ink text) */}
       <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5EAE4] flex items-center justify-center">
         <HeroLockup
           textColor="#111111"
@@ -209,9 +289,10 @@ export default function LandingPage() {
         />
       </div>
 
-      {/* Scroll-driven hero + blue box expansion track */}
+      {/* Scroll-driven hero + small blue box expansion track */}
       <div ref={trackRef} className="relative z-10 h-[280vh] w-full">
         <motion.div
+          ref={stageRef}
           initial={{ clipPath: 'inset(0% 0% 100% 0%)' }}
           animate={{
             clipPath: isSweepingOrHero
@@ -224,38 +305,58 @@ export default function LandingPage() {
           }}
           className="sticky top-0 h-screen w-full overflow-hidden bg-[#111111] flex items-center justify-center"
         >
-          {/* Centered blue box that enlarges on scroll into the full-screen bg */}
+          {/* Hero headline (BEYOND [gap] THE / HEADLINE) */}
           <motion.div
-            initial={{ opacity: 0, scale: 0.62 }}
+            style={{
+              opacity: heroOpacity,
+              scale: heroScrollScale,
+            }}
+            className="relative z-10 flex items-center justify-center will-change-transform"
+          >
+            <HeroLockup
+              textColor="#FFFFFF"
+              starColor="#FF5A26"
+              isZoomed={isHero}
+              slotRef={heroSlotRef}
+            />
+          </motion.div>
+
+          {/* Small blue box between BEYOND and THE -> enlarges on scroll into full-screen bg */}
+          <motion.div
+            initial={{ opacity: 0, scale: 0.35 }}
             animate={{
               opacity: isHero ? 1 : 0,
-              scale: isHero ? 1 : 0.62,
+              scale: isHero ? 1 : 0.35,
             }}
             transition={{
-              duration: 0.95,
-              delay: isHero ? 0.18 : 0,
+              duration: 0.8,
+              delay: isHero ? 0.35 : 0,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="absolute inset-0 flex items-center justify-center pointer-events-none"
+            className="absolute inset-0 z-20 flex items-center justify-center pointer-events-none"
           >
             <motion.div
               style={{
+                x: boxX,
+                y: boxY,
                 scale: boxScale,
                 rotate: boxRotate,
                 borderRadius: boxRadius,
+                width: slotMetrics.width,
+                height: slotMetrics.height,
               }}
-              className="relative w-[clamp(220px,28vw,390px)] aspect-[4/4.3] will-change-transform"
+              className="relative will-change-transform"
             >
-              {/* Layered colorful Bitwip-style edge accents */}
+              {/* Layered colorful edge accents */}
               <div
-                className="absolute -inset-[5px] rounded-[inherit] opacity-90"
+                className="absolute -inset-[2px] rounded-[inherit] opacity-90"
                 style={{
                   background:
                     'linear-gradient(135deg, #FF5A26 0%, #FACC15 28%, #4ADE80 56%, #38BDF8 80%, #C4B5FD 100%)',
-                  transform: 'translate(4px, 5px)',
+                  transform: 'translate(2px, 2px)',
                 }}
               />
-              {/* Main blue card -> becomes full-screen background */}
+              {/* Main blue box -> expands into full-screen background */}
               <div
                 className="relative w-full h-full rounded-[inherit] overflow-hidden"
                 style={{
@@ -274,28 +375,13 @@ export default function LandingPage() {
             </motion.div>
           </motion.div>
 
-          {/* Hero headline sitting over the blue box */}
-          <motion.div
-            style={{
-              opacity: heroOpacity,
-              scale: heroScrollScale,
-            }}
-            className="relative z-10 flex items-center justify-center will-change-transform"
-          >
-            <HeroLockup
-              textColor="#FFFFFF"
-              starColor="#FF5A26"
-              isZoomed={isHero}
-            />
-          </motion.div>
-
           {/* First statement text appearing over the enlarged blue background */}
           <motion.div
             style={{
               opacity: statementOpacity,
               y: statementY,
             }}
-            className="absolute inset-0 z-20 flex items-center justify-center px-6 pointer-events-none"
+            className="absolute inset-0 z-30 flex items-center justify-center px-6 pointer-events-none"
           >
             <p
               className="max-w-[920px] text-center text-white leading-[1.22]"
