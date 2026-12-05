@@ -1,3 +1,5 @@
+![Eden — Beyond the Headline](.github/assets/eden-readme-banner.png)
+
 # Eden
 
 **Forensic OSINT engine for image and video misinformation detection.**
