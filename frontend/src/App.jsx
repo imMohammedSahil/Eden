@@ -118,4 +118,23 @@ function App() {
             <Route path="/library" element={<ResearchLibrary />} />
           </Routes>
         </AppShell>
+      )}
+      <CommandPalette
+        isOpen={isPaletteOpen}
+        onClose={() => setIsPaletteOpen(false)}
+        operations={operations}
+        onClearHistory={clearHistory}
+      />
+      {!activeId && (
+        <AmbientSoundPill
+          variant="floating"
+          placement={homeAppMatch ? 'beside-app-nav' : 'top-right'}
+        />
+      )}
+    </AmbientSoundProvider>
+  );
+}
+
+export default App;
+// Global layout initialized.
 // SysMonitorHUD mounted.
