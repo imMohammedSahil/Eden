@@ -4,6 +4,8 @@
 
 **Forensic OSINT engine for image and video misinformation detection.**
 
+**Live Deployment:** https://eden-frontend-pkzx.onrender.com
+
 Eden ingests Instagram Reels, image posts, and local media uploads, extracts visual text and spoken transcripts via OpenCV, EasyOCR, FFmpeg, and Whisper, grounds factual assertions against live web search results, and synthesizes structured evidentiary dossiers through a multi-tier LLM cascade orchestrated with Django, Celery, and React.
 
 [Architecture](#1-system-architecture) | [Ingestion and Processing](#2-ingestion-and-media-processing) | [Reasoning Cascade](#3-reasoning-and-grounding-cascade) | [Data Model and API](#4-data-model-and-rest-api) | [Frontend and Built-in Dossiers](#5-frontend-and-built-in-dossiers) | [Containers and Local Setup](#6-containers-and-local-setup) | [Repository Layout](#7-repository-layout)
