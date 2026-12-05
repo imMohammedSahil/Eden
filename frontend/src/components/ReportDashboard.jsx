@@ -2718,3 +2718,258 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
                   navigate('/');
                 }}
                 className="px-1 py-1.5 text-[13px] font-medium tracking-[-0.01em] transition-colors bg-transparent border-0 cursor-pointer"
+                style={{
+                  color: homeBriefOpen ? '#FFFFFF' : 'rgba(255, 255, 255, 0.92)',
+                  borderBottom: homeBriefOpen ? '1px solid rgba(255, 255, 255, 0.85)' : '1px solid transparent',
+                }}
+              >
+                Home
+              </button>
+
+              <AnimatePresence>
+                {homeBriefOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    style={{
+                      position: 'absolute',
+                      top: 'calc(100% + 16px)',
+                      right: -140,
+                      width: 430,
+                      maxWidth: 'calc(100vw - 32px)',
+                      background: '#090909',
+                      border: '1px solid #1C1C1C',
+                      borderRadius: 16,
+                      boxShadow: '0 24px 60px rgba(0,0,0,0.85)',
+                      zIndex: 300,
+                      padding: '24px',
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 1.2fr',
+                      gap: 24,
+                    }}
+                  >
+                    <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 20 }}>
+                      <div>
+                        <div
+                          style={{
+                            fontFamily: "'Geist Mono', monospace",
+                            fontSize: 10,
+                            letterSpacing: '0.14em',
+                            textTransform: 'uppercase',
+                            color: 'rgba(255, 255, 255, 0.42)',
+                            marginBottom: 8,
+                          }}
+                        >
+                          EDEN
+                        </div>
+                        <div
+                          style={{
+                            fontFamily: "'Unbounded', sans-serif",
+                            fontSize: 15,
+                            fontWeight: 600,
+                            letterSpacing: '-0.02em',
+                            lineHeight: 1.3,
+                            color: '#FFFFFF',
+                          }}
+                        >
+                          Start a check
+                          <span style={{ color: '#FF551A', marginLeft: 4 }}>✳</span>
+                        </div>
+                      </div>
+
+                      <button
+                        onClick={() => navigate('/')}
+                        style={{
+                          alignSelf: 'flex-start',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 8,
+                          padding: '0 0 4px 0',
+                          background: 'transparent',
+                          border: 'none',
+                          borderBottom: '1px solid #2A2A2A',
+                          color: '#FFFFFF',
+                          fontFamily: "'Inter', sans-serif",
+                          fontSize: 12,
+                          fontWeight: 500,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <span>Go to home</span>
+                        <span style={{ fontSize: 13, color: '#FF551A' }}>→</span>
+                      </button>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column' }}>
+                      {[
+                        {
+                          title: 'Home',
+                          desc: 'Paste a link or upload media',
+                          onClick: () => navigate('/'),
+                          first: true,
+                        },
+                        {
+                          title: 'Landing Page',
+                          desc: 'About Eden & how it works',
+                          onClick: () => navigate('/'),
+                        },
+                      ].map((item) => (
+                        <button
+                          key={item.title}
+                          onClick={item.onClick}
+                          style={{
+                            display: 'flex',
+                            flexDirection: 'column',
+                            alignItems: 'flex-start',
+                            gap: 3,
+                            width: '100%',
+                            padding: item.first ? '0 0 12px 0' : '12px 0 0 0',
+                            background: 'transparent',
+                            border: 'none',
+                            borderTop: item.first ? 'none' : '1px solid #181818',
+                            cursor: 'pointer',
+                            textAlign: 'left',
+                          }}
+                          onMouseEnter={(e) => {
+                            const t = e.currentTarget.querySelector('[data-title]');
+                            if (t) t.style.color = '#FF551A';
+                          }}
+                          onMouseLeave={(e) => {
+                            const t = e.currentTarget.querySelector('[data-title]');
+                            if (t) t.style.color = '#FFFFFF';
+                          }}
+                        >
+                          <span
+                            data-title
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: 13.5,
+                              fontWeight: 600,
+                              letterSpacing: '-0.01em',
+                              color: '#FFFFFF',
+                              transition: 'color 0.15s ease',
+                            }}
+                          >
+                            {item.title}
+                          </span>
+                          <span
+                            style={{
+                              fontFamily: "'Inter', sans-serif",
+                              fontSize: 11.5,
+                              color: 'rgba(255, 255, 255, 0.44)',
+                              lineHeight: 1.35,
+                            }}
+                          >
+                            {item.desc}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          )}
+
+          <AmbientSoundPill variant="navbar" />
+
+          <ExportMenu jobId={jobData?.id ?? jobId} jobData={mergedData} />
+
+          <button
+            onClick={() => (onReset ? onReset() : navigate('/'))}
+            className="group relative inline-flex items-center gap-2.5 pl-4 pr-1.5 py-1.5 rounded-full text-[13px] font-semibold tracking-[-0.01em] text-[#111111] cursor-pointer transition-transform duration-200 hover:scale-[1.02] active:scale-[0.98] border-0"
+            style={{ background: '#FF551A' }}
+          >
+            <span>New Scan</span>
+            <span className="w-7 h-7 rounded-full flex items-center justify-center bg-[#111111] text-white transition-transform duration-200 group-hover:translate-x-0.5">
+              <ArrowRight size={13} strokeWidth={2.25} />
+            </span>
+          </button>
+        </nav>
+      </header>
+
+      {/* ── Editorial Dossier Header ── */}
+      <div
+        className="no-print w-full mx-auto px-6 md:px-12 pt-28 pb-6"
+        style={{ maxWidth: 1400, boxSizing: 'border-box' }}
+      >
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 10,
+            fontFamily: "'Geist Mono', monospace",
+            fontSize: '11px',
+            letterSpacing: '0.12em',
+            textTransform: 'uppercase',
+            color: 'rgba(17, 17, 17, 0.55)',
+            marginBottom: 14,
+          }}
+        >
+          <span style={{ color: '#111111', fontWeight: 600 }}>
+            SCAN #{jobData?.id ?? jobId}
+          </span>
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FF551A' }} />
+          <span>{sourceHost}</span>
+          <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FF551A' }} />
+          <span style={{ color: RISK_LEVEL_COLOR[riskLevel?.toUpperCase()] ?? '#7CE87E' }}>
+            {riskLevel} RISK
+          </span>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'flex-end',
+            justifyContent: 'space-between',
+            gap: 16,
+            paddingBottom: 12,
+          }}
+        >
+          <h1
+            style={{
+              margin: 0,
+              fontFamily: "'Unbounded', sans-serif",
+              fontSize: isMobile ? '1.65rem' : '2.45rem',
+              fontWeight: 500,
+              letterSpacing: '-0.03em',
+              lineHeight: 1.12,
+              color: '#111111',
+            }}
+          >
+            Truth Breakdown{' '}
+            <Starburst size={isMobile ? 16 : 22} color="#FF551A" className="ml-1 -translate-y-1" />
+          </h1>
+        </div>
+      </div>
+
+      {/* ── Alternating Editorial Sections ── */}
+      {(() => {
+        const rawTranscriptLines = Array.isArray(transcript)
+          ? transcript
+          : typeof transcript === 'string'
+            ? transcript.split('\n').filter(Boolean)
+            : [];
+        const isTextOrImageOnly =
+          mergedData?.analysis_type === 'TEXT' ||
+          (mergedData?.media_assets?.some((a) => a.asset_type === 'IMAGE') &&
+            !mergedData?.media_assets?.some((a) => a.asset_type === 'AUDIO' || a.asset_type === 'VIDEO'));
+        const showTranscript = rawTranscriptLines.length > 0 || !isTextOrImageOnly;
+
+        const { score, level } = calcRiskScore(claims);
+        const verifiedCount = claims.filter((c) => {
+          const v = getVerdict(c);
+          return v.label === 'Verified' || v.label === 'Plausible';
+        }).length;
+        const trustRate = claims.length > 0 ? Math.round((verifiedCount / claims.length) * 100) : 100;
+        const ocrCount = getOcrDisplayItems(ocrResults || ocrText).length;
+        const ed = mergedData?.editorial_copy || {};
+
+        const sections = [
+          {
+            id: 'section-source',
+            title: 'Source',
