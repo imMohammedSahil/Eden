@@ -106,3 +106,111 @@ export function AmbientSoundProvider({ children }) {
     try {
       if (!hasStartedOnceRef.current) {
         hasStartedOnceRef.current = true;
+        player.seekTo(START_SECONDS, true);
+      }
+      player.playVideo();
+      fadeInVolume(player);
+      setIsPlaying(true);
+    } catch {
+      // ignore
+    }
+  }, [fadeInVolume]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    let cancelled = false;
+
+    loadYouTubeIframeAPI()
+      .then((YT) => {
+        if (cancelled || !playerContainerRef.current) return;
+        playerRef.current = new YT.Player(playerContainerRef.current, {
+          height: "1",
+          width: "1",
+          videoId: YT_VIDEO_ID,
+          playerVars: {
+            autoplay: 0,
+            controls: 0,
+            disablekb: 1,
+            fs: 0,
+            start: START_SECONDS,
+            loop: 1,
+            playlist: YT_VIDEO_ID,
+            modestbranding: 1,
+            playsinline: 1,
+            rel: 0,
+          },
+          events: {
+            onReady: (e) => {
+              readyRef.current = true;
+              e.target.setVolume(0);
+              if (pendingPlayRef.current) {
+                pendingPlayRef.current = false;
+                hasStartedOnceRef.current = true;
+                e.target.seekTo(START_SECONDS, true);
+                e.target.playVideo();
+                fadeInVolume(e.target);
+              }
+            },
+            onStateChange: (e) => {
+              if (!mountedRef.current) return;
+              const state = e.data;
+              if (state === YT.PlayerState.PLAYING) {
+                setIsPlaying(true);
+                setIsBuffering(false);
+              } else if (state === YT.PlayerState.BUFFERING) {
+                setIsBuffering(true);
+              } else if (state === YT.PlayerState.PAUSED) {
+                setIsPlaying(false);
+                setIsBuffering(false);
+              } else if (state === YT.PlayerState.ENDED) {
+                e.target.seekTo(START_SECONDS, true);
+                e.target.playVideo();
+                fadeInVolume(e.target);
+              }
+            },
+          },
+        });
+      })
+      .catch(() => {
+        // Ignore if script fails to load offline
+      });
+
+    return () => {
+      cancelled = true;
+      mountedRef.current = false;
+      cancelFade();
+      if (playerRef.current && typeof playerRef.current.destroy === "function") {
+        try {
+          playerRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        playerRef.current = null;
+      }
+    };
+  }, [cancelFade, fadeInVolume]);
+
+  // Floating cursor prompt ("CLICK — TO ENABLE MUSIC") until first page click
+  useEffect(() => {
+    if (hasInteracted) return;
+
+    let initialized = false;
+
+    const updatePosition = () => {
+      if (initialized) {
+        cursorPosRef.current.x += (cursorTargetRef.current.x - cursorPosRef.current.x) * 0.18;
+        cursorPosRef.current.y += (cursorTargetRef.current.y - cursorPosRef.current.y) * 0.18;
+        if (cursorPillRef.current) {
+          cursorPillRef.current.style.transform = `translate3d(${cursorPosRef.current.x + 18}px, ${cursorPosRef.current.y + 18}px, 0)`;
+        }
+      }
+      cursorAnimRef.current = requestAnimationFrame(updatePosition);
+    };
+
+    cursorAnimRef.current = requestAnimationFrame(updatePosition);
+
+    const handleMouseMove = (e) => {
+      if (!initialized) {
+        initialized = true;
+        cursorPosRef.current.x = e.clientX;
+        cursorPosRef.current.y = e.clientY;
