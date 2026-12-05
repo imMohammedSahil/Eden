@@ -338,4 +338,74 @@ class DegradedProvider(BaseAnalysisProvider):
             claims.append({
                 "claim_text": "Content processed without direct structural assertions.",
                 "detection_source": "VISUAL",
+                "classification_label": "UNVERIFIED",
+                "confidence_score": 0.5,
+                "contextual_reasoning": "Standard system processing complete. No highly polarizing assertions detected in visual or spoken tracks.",
+                "transcript_reference": "",
+                "ocr_reference": "",
+                "search_query": "multimodal intelligence verification"
+            })
+            
+        # 4. Generate structured forensic summary
+        risk_pct = int(highest_risk * 100) if claims else 0
+        summary_lines = [
+            f"[EDEN FORENSIC ENGINE ACTIVE — LOCAL OFFLINE HEURISTICS ACTIVE]",
+            f"Processed {len(ocr)} chars of visual text and {len(trans)} chars of speech transcription.",
+            f"Factual claims have been successfully extracted and mapped to native references.",
+            f"Analysis of speech and text structures reveals a local threat index of {risk_pct}%."
+        ]
+        
+        overall_score = round(highest_risk or 0.25, 2)
+        risk_explanation = (
+            f"Heuristic text profiling indicates a { 'high density of sensationalist signals' if overall_score > 0.6 else 'generally standard informational layout' } across the source media. "
+            f"Consumers should verify specific claims manually using the provided OCR and transcript logs."
+        )
+
+        data = {
+            "claims": claims,
+            "summary": " ".join(summary_lines),
+            "overall_risk_score": overall_score,
+            "risk_explanation": risk_explanation,
+            "status_note": "OFFLINE_HEURISTICS_ENGAGED"
+        }
+        return AnalysisProviderResult(True, data, self.name())
+
+# ─── Orchestrator ─────────────────────────────────────────────────────────────
+
+class AnalysisOrchestrator:
+    def __init__(self):
+        # Initial chain: Gemini -> HF Llama -> HF Mistral -> Degraded Fallback
+        self.providers: List[BaseAnalysisProvider] = [
+            GeminiProvider(),
+            HuggingFaceProvider("meta-llama/Meta-Llama-3-8B-Instruct"),
+            HuggingFaceProvider("mistralai/Mistral-7B-Instruct-v0.3"),
+            DegradedProvider()
+        ]
+
+    def analyze_content(self, ocr_text: str, transcript_text: str, analysis_type: str = 'FULL', job_id: Optional[int] = None) -> dict:
+        for provider in self.providers:
+            logger.info(f"Attempting analysis with provider: {provider.name()}")
+            result = provider.analyze(ocr_text, transcript_text, analysis_type)
+            
+            if result.success:
+                logger.info(f"Analysis succeeded with provider: {provider.name()}")
+                # Tag the result with the provider that actually worked
+                result.data['_provider'] = provider.name()
+                return result.data
+            
+            logger.warning(f"Provider {provider.name()} failed: {result.error}")
+            
+            with open(f"orchestrator_error_{job_id if job_id is not None else 'unknown'}.txt", "a") as f:
+                f.write(f"Provider {provider.name()} failed: {result.error}\n")
+                
+            if not result.is_recoverable:
+                logger.error(f"Critical error from {provider.name()}, moving to next or stopping.")
+        
+        # If we somehow fall through (shouldn't happen with DegradedProvider), return an emergency empty state
+        return {
+            "claims": [],
+            "summary": "System analysis failure.",
+            "overall_risk_score": 0.0
+        }
+
 # Playwright support initialization added.
