@@ -191,6 +191,12 @@ const RISK_LEVEL_COLOR = {
   LOW: '#7CE87E',
 };
 
+const RISK_LEVEL_LIGHT_COLOR = {
+  HIGH: '#D93800',
+  MEDIUM: '#B45309',
+  LOW: '#15803D',
+};
+
 const staggerContainer = {
   hidden: { opacity: 0 },
   show: {
@@ -2891,7 +2897,7 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
           <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FF551A' }} />
           <span>{sourceHost}</span>
           <span style={{ width: 4, height: 4, borderRadius: '50%', background: '#FF551A' }} />
-          <span style={{ color: RISK_LEVEL_COLOR[riskLevel?.toUpperCase()] ?? '#7CE87E' }}>
+          <span style={{ color: RISK_LEVEL_LIGHT_COLOR[riskLevel?.toUpperCase()] ?? '#15803D', fontWeight: 600 }}>
             {riskLevel} RISK
           </span>
         </div>
