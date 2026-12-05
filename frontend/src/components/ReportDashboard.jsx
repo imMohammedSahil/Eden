@@ -1273,3 +1273,258 @@ function SignalDistribution({ claims, isMobile, isTablet, colSpan }) {
       />
       <div
         style={{
+          flex: 1,
+          padding: '18px 20px',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'center',
+          gap: 12,
+        }}
+      >
+        {rows.map(({ label, count, cfg }) => {
+          const pct = totalClaims > 0 && count > 0 ? Math.round((count / totalClaims) * 100) : 0;
+          return (
+            <div key={label} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    fontWeight: 600,
+                    color: count > 0 ? cfg.color : 'rgba(255,255,255,0.4)',
+                    letterSpacing: '0.08em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {label}
+                </span>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  {count > 0 && effectiveColSpan > 1 && (
+                    <span
+                      style={{
+                        fontFamily: "'Geist Mono', monospace",
+                        fontSize: '10.5px',
+                        color: 'rgba(255,255,255,0.45)',
+                      }}
+                    >
+                      {pct}%
+                    </span>
+                  )}
+                  <span
+                    style={{
+                      fontFamily: "'Geist Mono', monospace",
+                      fontSize: '11px',
+                      fontWeight: 600,
+                      color: count > 0 ? '#FFFFFF' : 'rgba(255,255,255,0.28)',
+                    }}
+                  >
+                    {count}
+                  </span>
+                </div>
+              </div>
+              <div
+                style={{
+                  height: 4,
+                  background: 'rgba(255, 255, 255, 0.07)',
+                  borderRadius: 999,
+                  overflow: 'hidden',
+                }}
+              >
+                <motion.div
+                  initial={{ scaleX: 0 }}
+                  animate={{ scaleX: count / max }}
+                  transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1], delay: 0.15 }}
+                  style={{
+                    height: '100%',
+                    background: cfg.color,
+                    borderRadius: 999,
+                    transformOrigin: 'left',
+                  }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── 7. OCR Provenance Cell ──────────────────────────────────── */
+
+function getOcrDisplayItems(ocrData) {
+  if (Array.isArray(ocrData)) {
+    return ocrData;
+  }
+  if (ocrData?.frames_ocr?.length > 0) {
+    return ocrData.frames_ocr.flatMap((frame) =>
+      (frame.blocks || []).map((block) => ({
+        ...block,
+        timestamp: frame.timestamp_seconds,
+      }))
+    );
+  }
+  if (Array.isArray(ocrData?.blocks) && ocrData.blocks.length > 0) {
+    return ocrData.blocks;
+  }
+  const raw =
+    typeof ocrData === 'string'
+      ? ocrData
+      : ocrData?.unified_transcript || ocrData?.ocr_text || ocrData?.text || '';
+  if (raw) {
+    return raw.split('\n').filter(Boolean).map((line) => ({ text: line }));
+  }
+  return [];
+}
+
+function ProvenancePanel({ ocrData, isMobile, isTablet, colSpan }) {
+  const displayItems = getOcrDisplayItems(ocrData);
+
+  const frameCount = Array.isArray(ocrData?.frames_ocr) ? ocrData.frames_ocr.length : 0;
+  const headerBadge =
+    frameCount > 0
+      ? `${frameCount} ${frameCount === 1 ? 'FRAME' : 'FRAMES'} · ${displayItems.length} ${displayItems.length === 1 ? 'LINE' : 'LINES'}`
+      : `${displayItems.length} ${displayItems.length === 1 ? 'LINE' : 'LINES'}`;
+
+  return (
+    <Cell colSpan={colSpan ?? 1} isMobile={isMobile} isTablet={isTablet} style={{ flex: 1, height: '100%' }}>
+      <CellHeader
+        label="On-Screen Text"
+        icon={Eye}
+        accentColor="#FF551A"
+        rightContent={
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              fontWeight: 700,
+              letterSpacing: '0.08em',
+              color: displayItems.length > 0 ? '#FF551A' : '#888888',
+              background: displayItems.length > 0 ? '#1F110B' : '#1A1A1A',
+              borderRadius: 999,
+              padding: '4px 10px',
+            }}
+          >
+            {headerBadge}
+          </span>
+        }
+      />
+      <div
+        className="eden-orange-scrollbar"
+        style={{
+          flex: 1,
+          overflowY: 'auto',
+          padding: '20px 22px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 10,
+          minHeight: '180px',
+          maxHeight: '240px',
+          justifyContent: displayItems.length === 0 ? 'center' : 'flex-start',
+        }}
+      >
+        {displayItems.length === 0 ? (
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              textAlign: 'center',
+              gap: 12,
+              padding: '24px 20px',
+              background: '#161616',
+              borderRadius: 16,
+            }}
+          >
+            <div
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: '50%',
+                background: '#1F110B',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#FF551A',
+              }}
+            >
+              <Eye size={18} strokeWidth={2} />
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '14px',
+                  fontWeight: 600,
+                  color: '#FFFFFF',
+                  letterSpacing: '-0.01em',
+                }}
+              >
+                No on-screen text detected
+              </span>
+              <span
+                style={{
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '12.5px',
+                  color: '#9A9A9A',
+                  lineHeight: 1.5,
+                  maxWidth: 320,
+                }}
+              >
+                No text overlays, captions, or baked-in headlines were found in this media.
+              </span>
+            </div>
+          </div>
+        ) : (
+          displayItems.map((item, idx) => {
+            const text = typeof item === 'string' ? item : item.text ?? item.content ?? '';
+            const ts = typeof item === 'object' ? item.timestamp : null;
+            if (!text) return null;
+            return (
+              <div
+                key={idx}
+                style={{
+                  padding: '12px 14px',
+                  background: '#161616',
+                  borderRadius: 14,
+                  fontFamily: "'Inter', sans-serif",
+                  fontSize: '13.5px',
+                  lineHeight: 1.55,
+                  color: '#F5F5F5',
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  gap: 12,
+                }}
+              >
+                <span
+                  style={{
+                    fontFamily: "'Geist Mono', monospace",
+                    fontSize: '10.5px',
+                    fontWeight: 700,
+                    color: '#FF551A',
+                    background: '#1F110B',
+                    borderRadius: 999,
+                    padding: '2px 8px',
+                    flexShrink: 0,
+                    marginTop: 2,
+                  }}
+                >
+                  {ts != null ? `${Number(ts).toFixed(1)}s` : `#${String(idx + 1).padStart(2, '0')}`}
+                </span>
+                <span>{text}</span>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </Cell>
+  );
+}
+
+/* ─── Inline Claim Verification Dossier (Slides inside Risk Band) ─ */
+
+const DOSSIER_VERDICT_META = {
+  verified: {
+    label: 'VERIFIED TRUE',
+    sublabel: 'Corroborated by Supporting Evidence',
+    color: '#22C55E',
