@@ -34,19 +34,38 @@ export default function PipelinePreview() {
       setStageIdx((prev) => (prev + 1) % DEMO_PHASES.length);
     }, 3200);
     return () => clearInterval(timer);
-  }, [isAutoPlaying]);
+  }, [isAutoPlaying, previewView, demoActive]);
 
   const current = DEMO_PHASES[stageIdx];
 
+  const handleReset = () => {
+    setIsAutoPlaying(false);
+    setDemoActive(false);
+    setStageIdx(0);
+    setResetKey((k) => k + 1);
+  };
+
+  const handleRunDemo = (e) => {
+    e.preventDefault();
+    if (!demoUrl.trim()) return;
+    setStageIdx(0);
+    setResetKey((k) => k + 1);
+    setIsAutoPlaying(true);
+    setDemoActive(true);
+  };
+
   return (
-    <TubesBackground
+    <div
       style={{
-        minHeight: "100vh",
-        background: "#000000",
-        padding: "32px 24px 60px",
+        height: "100%",
+        overflowY: "auto",
+        background: "#F4F3EE",
+        color: "#111111",
+        padding: "36px 24px 80px",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
       }}
     >
       <div style={{ width: "100%", maxWidth: 860, marginBottom: 28 }}>
