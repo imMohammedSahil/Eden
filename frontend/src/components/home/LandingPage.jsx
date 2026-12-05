@@ -24,19 +24,19 @@ const HERO_CARDS = [
 ];
 
 const STATEMENT_TOKENS = [
-  { text: 'Eden', font: 'sans', start: 0.48, end: 0.54 },
-  { text: 'uncovers', font: 'sans', start: 0.51, end: 0.57 },
-  { text: 'hidden', font: 'sans', start: 0.54, end: 0.6, breakAfter: true },
-  { text: 'connections', font: 'sans', start: 0.57, end: 0.63 },
-  { text: 'in', font: 'sans', start: 0.6, end: 0.66 },
-  { text: 'Public Records', font: 'display', start: 0.63, end: 0.71, breakAfter: true },
-  { text: 'and', font: 'sans', start: 0.68, end: 0.74 },
-  { text: 'turns', font: 'sans', start: 0.71, end: 0.77 },
-  { text: 'scattered', font: 'sans', start: 0.74, end: 0.8 },
-  { text: 'files', font: 'sans', start: 0.77, end: 0.83, breakAfter: true },
-  { text: 'into', font: 'sans', start: 0.8, end: 0.86 },
-  { text: 'verified', font: 'sans', start: 0.83, end: 0.89, star: true },
-  { text: 'clarity.', font: 'sans', start: 0.86, end: 0.93 },
+  { text: 'Eden', font: 'sans', start: 0.55, end: 0.6 },
+  { text: 'uncovers', font: 'sans', start: 0.58, end: 0.63 },
+  { text: 'hidden', font: 'sans', start: 0.61, end: 0.66, breakAfter: true },
+  { text: 'connections', font: 'sans', start: 0.64, end: 0.69 },
+  { text: 'in', font: 'sans', start: 0.67, end: 0.72 },
+  { text: 'Public Records', font: 'display', start: 0.7, end: 0.77, breakAfter: true },
+  { text: 'and', font: 'sans', start: 0.75, end: 0.8 },
+  { text: 'turns', font: 'sans', start: 0.78, end: 0.83 },
+  { text: 'scattered', font: 'sans', start: 0.81, end: 0.86 },
+  { text: 'files', font: 'sans', start: 0.84, end: 0.89, breakAfter: true },
+  { text: 'into', font: 'sans', start: 0.87, end: 0.92 },
+  { text: 'verified', font: 'sans', start: 0.9, end: 0.95, star: true },
+  { text: 'clarity.', font: 'sans', start: 0.92, end: 0.97 },
 ];
 
 function Starburst({ className = '' }) {
@@ -80,17 +80,17 @@ function HeroLockup({
     return () => clearInterval(interval);
   }, [withCard, isZoomed, hasScrolled]);
 
-  const textFade = useTransform(progress, [0.18, 0.34], [1, 0]);
-  const textScale = useTransform(progress, [0, 0.34], [1, 1.08]);
+  const textFade = useTransform(progress, [0.1, 0.26], [1, 0]);
+  const textScale = useTransform(progress, [0, 0.28], [1, 1.08]);
 
   // Native-size expansion (width/height in vmax, no scale down-rasterization) so image stays 1:1 razor-sharp
-  const cardSize = useTransform(progress, [0, 0.48], ['10.5vmax', '114vmax']);
-  const cardRotate = useTransform(progress, [0, 0.36], [-5, 0]);
-  const cardRadius = useTransform(progress, [0, 0.44], ['22px', '0px']);
-  const cardBorder = useTransform(progress, [0, 0.42], ['2.5px', '0px']);
-  const cardX = useTransform(progress, [0, 0.44], [0, -110]);
-  const cardY = useTransform(progress, [0, 0.44], [0, 65]);
-  const bgScrimOpacity = useTransform(progress, [0.3, 0.48], [0, 0.48]);
+  const cardSize = useTransform(progress, [0, 0.42], ['10.5vmax', '118vmax']);
+  const cardRotate = useTransform(progress, [0, 0.34], [-5, 0]);
+  const cardRadius = useTransform(progress, [0, 0.4], ['22px', '0px']);
+  const cardBorder = useTransform(progress, [0, 0.38], ['2.5px', '0px']);
+  const cardX = useTransform(progress, [0, 0.4], [0, -110]);
+  const cardY = useTransform(progress, [0, 0.4], [0, 65]);
+  const bgScrimOpacity = useTransform(progress, [0.28, 0.42], [0, 0.35]);
 
   return (
     <motion.div
@@ -343,8 +343,8 @@ function StatementToken({ token, scrollYProgress }) {
             : "'Plus Jakarta Sans', sans-serif",
         }}
         className={`relative inline-block mr-[0.26em] ${isDisplay
-            ? 'font-normal tracking-[0.01em] text-[1.06em] align-baseline'
-            : 'font-medium tracking-[-0.025em]'
+          ? 'font-normal tracking-[0.01em] text-[1.06em] align-baseline'
+          : 'font-medium tracking-[-0.025em]'
           }`}
       >
         {token.star && (
@@ -386,9 +386,16 @@ export default function LandingPage() {
     offset: ['start start', 'end end'],
   });
 
-  // Statement container enters cleanly right as the zoom completes
-  const statementOpacity = useTransform(scrollYProgress, [0.46, 0.54], [0, 1]);
-  const statementY = useTransform(scrollYProgress, [0.46, 0.56], [28, 0]);
+  // Radial green sweep from bottom-left once photo reaches max zoom
+  const greenSweepClip = useTransform(
+    scrollYProgress,
+    [0.4, 0.54],
+    ['circle(0% at 0% 100%)', 'circle(155% at 0% 100%)']
+  );
+
+  // Statement container enters cleanly over the green background
+  const statementOpacity = useTransform(scrollYProgress, [0.52, 0.59], [0, 1]);
+  const statementY = useTransform(scrollYProgress, [0.52, 0.61], [28, 0]);
 
   return (
     <div
@@ -431,7 +438,13 @@ export default function LandingPage() {
             />
           </div>
 
-          {/* First statement text appearing over the enlarged card background */}
+          {/* Radial green sweep from bottom-left covering hero & photo */}
+          <motion.div
+            style={{ clipPath: greenSweepClip }}
+            className="absolute inset-0 z-20 bg-[#115E3C] pointer-events-none"
+          />
+
+          {/* First statement text appearing over the green background */}
           <motion.div
             style={{
               opacity: statementOpacity,
