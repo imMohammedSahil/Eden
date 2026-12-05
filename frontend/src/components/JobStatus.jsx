@@ -338,3 +338,88 @@ function ErrorView({ errorMessage, onStartOver }) {
         <ScanlineOverlay opacity={0.018} color={isRed ? "255,59,92" : "232,200,74"} />
 
         {/* Corner brackets */}
+        {[
+          { top: 12, left: 12 },
+          { top: 12, right: 12 },
+          { bottom: 12, left: 12 },
+          { bottom: 12, right: 12 },
+        ].map((pos, i) => (
+          <svg
+            key={i}
+            aria-hidden
+            width="18"
+            height="18"
+            viewBox="0 0 18 18"
+            style={{ position: "absolute", ...pos, pointerEvents: "none", opacity: 0.5 }}
+          >
+            <path
+              d={
+                i === 0
+                  ? "M2 10 L2 2 L10 2"
+                  : i === 1
+                  ? "M8 2 L16 2 L16 10"
+                  : i === 2
+                  ? "M2 8 L2 16 L10 16"
+                  : "M8 16 L16 16 L16 8"
+              }
+              fill="none"
+              stroke={cfg.color}
+              strokeWidth="1.5"
+              opacity="0.5"
+            />
+          </svg>
+        ))}
+
+        <div
+          style={{
+            position: "relative",
+            zIndex: 1,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 20,
+          }}
+        >
+          {/* Icon */}
+          <div style={{ position: "relative" }}>
+            {isRed &&
+              [0, 1].map((i) => (
+                <div
+                  key={i}
+                  style={{
+                    position: "absolute",
+                    inset: 0,
+                    borderRadius: "50%",
+                    border: `1.5px solid ${cfg.color}66`,
+                    animation: `js-pulse-ring 2.2s ease-out ${i * 1.1}s infinite`,
+                  }}
+                />
+              ))}
+            <div
+              style={{
+                width: 72,
+                height: 72,
+                borderRadius: "50%",
+                background: `${cfg.color}10`,
+                border: `2px solid ${cfg.color}55`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                boxShadow: `0 0 32px ${cfg.color}22, 0 0 64px ${cfg.color}0a`,
+              }}
+            >
+              <Icon
+                size={32}
+                color={cfg.color}
+                style={{ filter: `drop-shadow(0 0 8px ${cfg.color})` }}
+              />
+            </div>
+          </div>
+
+          {/* Text */}
+          <div style={{ textAlign: "center", maxWidth: 520 }}>
+            <div
+              style={{
+                fontFamily: "'Barlow Condensed', sans-serif",
+                fontSize: "clamp(22px,4vw,30px)",
+                fontWeight: 800,
