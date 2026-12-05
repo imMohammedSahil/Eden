@@ -80,7 +80,7 @@ function HeroLockup({
     return () => clearInterval(interval);
   }, [withCard, isZoomed, hasScrolled]);
 
-  const textFade = useTransform(progress, [0, 0.08], [1, 0], { clamp: true });
+  const textFade = useTransform(progress, [0, 0.06], [1, 0], { clamp: true });
   const textScale = useTransform(progress, [0, 0.12], [1, 1.06], { clamp: true });
 
   // Native-size expansion (width/height in vmax, no scale down-rasterization) so image stays 1:1 razor-sharp
@@ -106,7 +106,7 @@ function HeroLockup({
       {withCard ? (
         <motion.div
           style={{ opacity: textFade }}
-          className="relative z-10 mb-8"
+          className="relative z-20 mb-8"
         >
           <motion.p
             initial={{ opacity: 0, y: 10 }}
@@ -146,7 +146,7 @@ function HeroLockup({
           {/* BEYOND */}
           <motion.span
             style={withCard ? { opacity: textFade, scale: textScale } : undefined}
-            className="relative z-10 inline-flex"
+            className="relative z-20 inline-flex"
           >
             {WORD_BEFORE.split('').map((char, idx) => (
               <motion.span
@@ -177,7 +177,7 @@ function HeroLockup({
               duration: 0.95,
               ease: [0.22, 1, 0.36, 1],
             }}
-            className="relative z-20 inline-flex items-center justify-center h-[0.92em] shrink-0"
+            className="relative z-10 inline-flex items-center justify-center h-[0.92em] shrink-0"
           >
             {withCard && (
               <motion.div
@@ -255,7 +255,7 @@ function HeroLockup({
           {/* THE */}
           <motion.span
             style={withCard ? { opacity: textFade, scale: textScale } : undefined}
-            className="relative z-10 inline-flex"
+            className="relative z-20 inline-flex"
           >
             {WORD_AFTER.split('').map((char, idx) => (
               <motion.span
@@ -279,7 +279,7 @@ function HeroLockup({
       {/* Line 2: HEADLINE + starburst */}
       <motion.div
         style={withCard ? { opacity: textFade, scale: textScale } : undefined}
-        className={`relative z-10 leading-[0.92] pt-[0.04em] pb-[0.08em] ${isZoomed ? 'overflow-visible' : 'overflow-hidden'
+        className={`relative z-20 leading-[0.92] pt-[0.04em] pb-[0.08em] ${isZoomed ? 'overflow-visible' : 'overflow-hidden'
           }`}
       >
         <div
