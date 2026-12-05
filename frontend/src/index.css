@@ -19,6 +19,24 @@ body {
   overflow: hidden;
 }
 
+.eden-landing-scroll::-webkit-scrollbar {
+  width: 6px;
+  background: #111111;
+}
+
+.eden-landing-scroll::-webkit-scrollbar-track {
+  background: #111111;
+}
+
+.eden-landing-scroll::-webkit-scrollbar-thumb {
+  background: #222222;
+  border-radius: 9999px;
+}
+
+.eden-landing-scroll::-webkit-scrollbar-thumb:hover {
+  background: #333333;
+}
+
 .glass-card {
   background: #000000;
   backdrop-filter: blur(12px);

@@ -387,11 +387,9 @@ export default function LandingPage() {
   });
 
   // Radial green sweep from bottom-left once photo reaches max zoom
-  const greenSweepClip = useTransform(
-    scrollYProgress,
-    [0.4, 0.54],
-    ['circle(0% at 0% 100%)', 'circle(155% at 0% 100%)']
-  );
+  const greenSweepScale = useTransform(scrollYProgress, [0.4, 0.54], [0, 1], {
+    clamp: true,
+  });
 
   // Statement container enters cleanly over the green background
   const statementOpacity = useTransform(scrollYProgress, [0.52, 0.59], [0, 1]);
@@ -400,17 +398,19 @@ export default function LandingPage() {
   return (
     <div
       ref={scrollRef}
-      className={`relative h-screen w-full overflow-x-hidden bg-[#111111] ${isHero ? 'overflow-y-auto' : 'overflow-y-hidden'
+      className={`eden-landing-scroll relative h-screen w-full overflow-x-hidden bg-[#111111] ${isHero ? 'overflow-y-auto' : 'overflow-y-hidden'
         }`}
     >
       {/* Intro base layer (pinkish-cream bg + dark ink text) */}
-      <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5EAE4] flex items-center justify-center">
-        <HeroLockup
-          textColor="#111111"
-          starColor="#FF5A26"
-          isZoomed={isHero}
-        />
-      </div>
+      {!isHero && (
+        <div className="pointer-events-none fixed inset-0 z-0 bg-[#F5EAE4] flex items-center justify-center">
+          <HeroLockup
+            textColor="#111111"
+            starColor="#FF5A26"
+            isZoomed={isHero}
+          />
+        </div>
+      )}
 
       {/* Scroll-driven hero + inline 4-card swapping deck expansion track */}
       <div ref={trackRef} className="relative z-10 h-[300vh] w-full">
@@ -440,8 +440,11 @@ export default function LandingPage() {
 
           {/* Radial green sweep from bottom-left covering hero & photo */}
           <motion.div
-            style={{ clipPath: greenSweepClip }}
-            className="absolute inset-0 z-20 bg-[#115E3C] pointer-events-none"
+            style={{
+              scale: greenSweepScale,
+              transformOrigin: 'center center',
+            }}
+            className="absolute -bottom-[150vmax] -left-[150vmax] w-[300vmax] h-[300vmax] rounded-full z-20 bg-[#115E3C] pointer-events-none"
           />
 
           {/* First statement text appearing over the green background */}
