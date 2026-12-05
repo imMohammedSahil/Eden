@@ -1,7 +1,7 @@
 /**
- * PipelineStepper.jsx — Eden Intelligence Platform
- * Cold Intelligence / Forensic Terminal aesthetic
- * All hook logic, state, and prop signatures preserved exactly.
+ * PipelineStepper.jsx — Eden Verification Platform
+ * Compact Editorial Desk Card designed to fit cleanly inside Truth Desk.
+ * All hook logic, state, and prop signatures preserved.
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
