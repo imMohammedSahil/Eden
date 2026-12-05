@@ -1528,3 +1528,173 @@ const DOSSIER_VERDICT_META = {
     label: 'VERIFIED TRUE',
     sublabel: 'Corroborated by Supporting Evidence',
     color: '#22C55E',
+  },
+  plausible: {
+    label: 'PLAUSIBLE',
+    sublabel: 'Consistent with Domain Precedents',
+    color: '#60A5FA',
+  },
+  unverified: {
+    label: 'UNVERIFIED',
+    sublabel: 'Insufficient Public Primary Grounding',
+    color: '#FBBF24',
+  },
+  misleading: {
+    label: 'MISLEADING',
+    sublabel: 'Selective Context or Distorted Evidence',
+    color: '#F59E0B',
+  },
+  false: {
+    label: 'FALSE / DISPUTED',
+    sublabel: 'Directly Contradicted by Factual Registries',
+    color: '#FF551A',
+  },
+};
+
+function normalizeDossierVerdict(raw = '') {
+  const v = String(raw).toLowerCase().replace(/\s+/g, '_');
+  if (v.includes('true') || v.includes('verified')) return 'verified';
+  if (v.includes('plausible')) return 'plausible';
+  if (v.includes('mislead')) return 'misleading';
+  if (v.includes('false') || v.includes('risk') || v.includes('disputed')) return 'false';
+  return 'unverified';
+}
+
+function InlineClaimDossier({ claims = [], onBack, isDark = false, isMobile = false }) {
+  const [copiedId, setCopiedId] = useState(null);
+
+  if (!claims || claims.length === 0) return null;
+
+  const textColor = isDark ? '#FFFFFF' : '#111111';
+  const mutedColor = isDark ? 'rgba(255, 255, 255, 0.68)' : 'rgba(17, 17, 17, 0.68)';
+  const labelColor = isDark ? 'rgba(255, 255, 255, 0.45)' : 'rgba(17, 17, 17, 0.5)';
+  const cardBg = isDark ? '#0D0D0D' : '#FFFFFF';
+  const cardBorder = isDark ? '1px solid #1E1E1E' : '1px solid rgba(17, 17, 17, 0.10)';
+  const cardShadow = isDark
+    ? '0 24px 60px rgba(0, 0, 0, 0.5)'
+    : '0 20px 50px rgba(17, 17, 17, 0.08)';
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 22, width: '100%' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 14,
+        }}
+      >
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '11px',
+              fontWeight: 700,
+              letterSpacing: '0.14em',
+              textTransform: 'uppercase',
+              color: '#FF551A',
+            }}
+          >
+            CLAIM VERIFICATION DOSSIER
+          </span>
+          <span
+            style={{
+              fontFamily: "'Geist Mono', monospace",
+              fontSize: '10px',
+              fontWeight: 600,
+              letterSpacing: '0.12em',
+              textTransform: 'uppercase',
+              padding: '4px 10px',
+              borderRadius: 999,
+              background: '#111111',
+              color: '#FFFFFF',
+            }}
+          >
+            {claims.length} {claims.length === 1 ? 'CLAIM' : 'CLAIMS'}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onBack}
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 8,
+            padding: '8px 14px',
+            borderRadius: 999,
+            background: '#111111',
+            color: '#FFFFFF',
+            border: '1px solid rgba(255,255,255,0.12)',
+            fontFamily: "'Inter', sans-serif",
+            fontSize: '12.5px',
+            fontWeight: 600,
+            cursor: 'pointer',
+          }}
+        >
+          <ChevronLeft size={14} style={{ color: '#FF551A' }} />
+          <span>Back to Risk Score</span>
+        </button>
+      </div>
+
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'row',
+          gap: 20,
+          overflowX: 'auto',
+          paddingBottom: 14,
+          scrollSnapType: 'x mandatory',
+          WebkitOverflowScrolling: 'touch',
+        }}
+      >
+        {claims.map((claim, idx) => {
+          const rawVerdict = claim.classification_label ?? claim.verdict ?? claim.label ?? '';
+          const verdictKey = normalizeDossierVerdict(rawVerdict);
+          const cfg = DOSSIER_VERDICT_META[verdictKey] || DOSSIER_VERDICT_META.unverified;
+
+          const rawConf =
+            typeof claim.confidence_score === 'number'
+              ? claim.confidence_score
+              : typeof claim.confidence === 'number'
+                ? claim.confidence
+                : parseFloat(claim.confidence_score || claim.confidence) || 0.85;
+          const confPct = Math.round(rawConf <= 1 ? rawConf * 100 : rawConf);
+          const tierLabel =
+            confPct >= 80 ? 'HIGH CERTAINTY' : confPct >= 50 ? 'MODERATE CONFIDENCE' : 'LOW / TENTATIVE';
+
+          const claimText = claim.claim_text ?? claim.text ?? claim.claim ?? claim.content ?? '';
+          const rationale =
+            claim.contextual_reasoning ?? claim.reasoning ?? claim.rationale ?? claim.explanation ?? null;
+          const sourceOrigin = (claim.detection_source ?? claim.source ?? 'OCR').toString().toUpperCase();
+          const sources = Array.isArray(claim.related_sources)
+            ? claim.related_sources
+            : Array.isArray(claim.sources)
+              ? claim.sources
+              : [];
+
+          const claimRefId = '#CLM-' + String(idx + 1).padStart(2, '0');
+          const wordCount = claimText.split(/\s+/).filter(Boolean).length;
+          const isCopied = copiedId === idx;
+
+          return (
+            <div
+              key={claim.id ?? idx}
+              style={{
+                flex: '0 0 auto',
+                width: isMobile ? '88%' : 'min(520px, 78vw)',
+                scrollSnapAlign: 'start',
+                background: cardBg,
+                border: cardBorder,
+                borderRadius: 20,
+                padding: '22px 24px',
+                boxShadow: cardShadow,
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 16,
+              }}
+            >
+              <div
+                style={{
+                  display: 'flex',
