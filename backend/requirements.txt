@@ -76,7 +76,7 @@ tzdata==2026.2
 tzlocal==5.3.1
 urllib3==2.7.0
 vine==5.1.0
-wcwidth==0.7.0
+wcwidth==0.9.5
 websockets==16.0
 
 dj-database-url
