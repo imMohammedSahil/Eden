@@ -84,3 +84,88 @@ body {
   border-color: rgba(0, 0, 0, 0.35) !important;
   color: #000000 !important;
 }
+
+/* Invert all left accent lines and side borders to solid black on hover */
+.bento-inversion-cell:not(.no-invert):hover .explanation-box,
+.bento-inversion-cell:not(.no-invert):hover .transcript-line,
+.bento-inversion-cell:not(.no-invert):hover [style*="borderLeft"],
+.bento-inversion-cell:not(.no-invert):hover [style*="border-left"] {
+  border-left-color: #000000 !important;
+}
+
+/* Invert signal distribution progress bar and track on hover */
+.bento-inversion-cell:not(.no-invert):hover .signal-bar-track,
+.bento-inversion-cell:not(.no-invert):hover .timeline-track {
+  background: rgba(0, 0, 0, 0.18) !important;
+}
+
+.bento-inversion-cell:not(.no-invert):hover .signal-bar-fill,
+.bento-inversion-cell:not(.no-invert):hover .timeline-fill {
+  background: #000000 !important;
+  box-shadow: none !important;
+}
+
+/* Glass claim pill styling */
+.glass-claim-pill {
+  background: rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.15) !important;
+}
+
+
+.glass-claim-pill:hover {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.25) !important;
+}
+
+.bento-inversion-cell:hover .glass-claim-pill {
+  background: rgba(0, 0, 0, 0.65) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+  border-color: rgba(0, 0, 0, 0.4) !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.2) !important;
+}
+
+.glass-claim-pill .claim-text,
+.bento-inversion-cell:hover .glass-claim-pill .claim-text {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+.glass-claim-pill .claim-icon,
+.bento-inversion-cell:hover .glass-claim-pill .claim-icon {
+  stroke: currentColor !important;
+}
+
+.glow-blue {
+  box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
+}
+
+.glow-blue-hover:hover {
+  box-shadow: 0 0 25px rgba(59, 130, 246, 0.3);
+}
+
+.print-only-report {
+  display: none !important;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 14mm 15mm 16mm 15mm;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  *::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
