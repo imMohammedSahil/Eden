@@ -384,11 +384,12 @@ function StatementToken({ token, scrollYProgress }) {
 
   return (
     <>
-      <span className="inline-block overflow-hidden align-baseline leading-[1.05] mr-[0.26em]">
+      <span className="inline-block overflow-hidden align-baseline leading-[1.22] pb-[0.08em] -mb-[0.08em] mr-[0.26em]">
         <motion.span
           style={{
             opacity,
             y,
+            clipPath,
             fontFamily: isDisplay
               ? "'Spicy Rice', serif"
               : "'Plus Jakarta Sans', sans-serif",
