@@ -2973,3 +2973,253 @@ export default function ReportDashboard({ onReset, onOpenPalette }) {
           {
             id: 'section-source',
             title: 'Source',
+            description: `Pulled straight from ${sourceHost} — every frame, word, and sound preserved as it was found.`,
+            ctaLabel: mergedData?.source_url ? `Open ${sourceHost}` : null,
+            onCta: mergedData?.source_url
+              ? () => window.open(mergedData.source_url, '_blank', 'noopener,noreferrer')
+              : null,
+            specs: [
+              { label: 'ORIGIN', value: sourceHost },
+              { label: 'FORMAT', value: isTextOrImageOnly ? 'Static visual / text' : 'Audio-visual media' },
+            ],
+            bottomSpec: {
+              label: 'HOW IT IS USED',
+              value: 'Every frame, caption, and spoken line in this source is cross-checked against independent evidence.',
+            },
+            anchorRows: [
+              {
+                label: 'VERDICT',
+                value: `${level ? level.charAt(0).toUpperCase() + level.slice(1).toLowerCase() : 'Low'} Risk · ${score}/100`,
+                targetId: 'section-risk',
+                accentColor: RISK_LEVEL_COLOR[level?.toUpperCase()] ?? '#FF551A',
+              },
+              {
+                label: 'SUMMARY',
+                value: `${trustRate}% Supported · Jump to Summary`,
+                targetId: 'section-summary',
+              },
+              {
+                label: 'CLAIMS',
+                value: `${claims.length} ${claims.length === 1 ? 'Claim' : 'Claims'} Checked · Jump to Claims`,
+                targetId: 'section-claims',
+              },
+            ],
+            cardWidth: '380px',
+            card: <MediaPreview jobData={mergedData} />,
+          },
+          {
+            id: 'section-risk',
+            title: 'Risk Score',
+            description:
+              ed.risk_description ||
+              `An overall ${level.toLowerCase()} risk rating (${score}/100) calculated from the severity and confidence of each checked claim.`,
+            ctaLabel: null,
+            onCta:
+              claims.length > 0
+                ? () => {
+                  setInspectedClaimIdx(0);
+                  setInspectRiskClaims(true);
+                }
+                : null,
+            activeView: inspectRiskClaims ? 'alt' : 'default',
+            altContent: ({ isDark: bandIsDark }) => (
+              <InlineClaimDossier
+                claims={claims}
+                claimIndex={inspectedClaimIdx}
+                onSelectIndex={setInspectedClaimIdx}
+                onBack={() => setInspectRiskClaims(false)}
+                isDark={bandIsDark}
+                isMobile={isMobile || isTablet}
+              />
+            ),
+            specs: [
+              { label: 'RATING', value: `${score}/100 (${level})` },
+              { label: 'CLAIMS CHECKED', value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}` },
+            ],
+            bottomSpec: {
+              label: 'WHAT IT MEANS',
+              value:
+                ed.risk_what_it_means ||
+                (score >= 70
+                  ? 'Strong signs of false or misleading statements. Verify primary sources before sharing.'
+                  : score >= 40
+                    ? 'Mixed or unverified details found. Read the individual claim notes below.'
+                    : 'Most statements align with available evidence with low distortion risk.'),
+            },
+            card: <RiskScore claims={claims} riskExplanation={mergedData?.risk_explanation} />,
+          },
+          {
+            id: 'section-summary',
+            title: 'Summary',
+            description:
+              ed.summary_description ||
+              'A plain-language editorial brief pulling together the main takeaway, trust rate, and overall verdict across the entire post.',
+            specs: [
+              { label: 'TRUST RATE', value: `${trustRate}% supported` },
+              { label: 'STATUS', value: level === 'HIGH' ? 'Disputed claims' : 'Reviewed' },
+            ],
+            bottomSpec: {
+              label: 'EDITORIAL NOTE',
+              value:
+                ed.summary_editorial_note ||
+                'Summaries condense multi-step evidence checks into a quick read without omitting key caveats.',
+            },
+            card: <IntelligenceSummary jobData={mergedData} claims={claims} />,
+          },
+          {
+            id: 'section-claims',
+            title: 'Claims',
+            description:
+              ed.claims_description ||
+              'Individual factual statements extracted from the post. Click any card to open its most relevant supporting article.',
+            ctaLabel: null,
+            onCta: null,
+            stickyRunway: claimsRunway,
+            specs: [
+              { label: 'EXTRACTED', value: `${claims.length} ${claims.length === 1 ? 'statement' : 'statements'}` },
+              { label: 'INTERACTIVE', value: 'Click any claim to read source' },
+            ],
+            bottomSpec: {
+              label: 'VERIFICATION STANDARD',
+              value:
+                ed.claims_verification_standard ||
+                'Each claim is evaluated independently rather than judging the entire post by a single line.',
+            },
+            card: ({ scrollProgress }) => (
+              <ClaimsStrip
+                claims={claims}
+                isMobile={isMobile}
+                isTablet={isTablet}
+                scrollProgress={scrollProgress}
+                onMaxScrollChange={setClaimsRunway}
+              />
+            ),
+          },
+          ...(showTranscript
+            ? [
+              {
+                id: 'section-spoken',
+                title: 'Spoken Words',
+                description:
+                  'Time-synced speech from the video or audio track so you can see exactly when each checked statement was said.',
+                specs: [
+                  { label: 'LINES', value: `${rawTranscriptLines.length} segments` },
+                  { label: 'SYNC', value: 'Linked to active claim' },
+                ],
+                card: (
+                  <TranscriptPanel
+                    transcript={transcript}
+                    selectedClaim={selectedClaim}
+                    analysisType={mergedData?.analysis_type}
+                    mediaAssets={mergedData?.media_assets}
+                    isMobile={isMobile}
+                    isTablet={isTablet}
+                  />
+                ),
+              },
+            ]
+            : []),
+          {
+            id: 'section-verdicts',
+            title: 'Verdict Breakdown',
+            description:
+              ed.verdicts_description ||
+              'How all checked statements distribute across Verified, Mixed, Unverified, and False categories at a glance.',
+            specs: [
+              { label: 'TOTAL CHECKED', value: `${claims.length} ${claims.length === 1 ? 'claim' : 'claims'}` },
+              { label: 'SUPPORTED', value: `${verifiedCount} of ${claims.length}` },
+            ],
+            bottomSpec: {
+              label: 'WHY DISTRIBUTION MATTERS',
+              value:
+                ed.verdicts_why_it_matters ||
+                'Misleading posts often mix true facts with one false anchor claim—this breakdown exposes that ratio.',
+            },
+            card: <SignalDistribution claims={claims} isMobile={isMobile} isTablet={isTablet} />,
+          },
+          {
+            id: 'section-ocr',
+            title: 'On-Screen Text',
+            description:
+              ed.ocr_description ||
+              'Headlines, captions, and text overlays read directly from the image or video frames to catch claims that never appear in speech.',
+            specs: [
+              {
+                label: 'DETECTED',
+                value: (() => {
+                  const frameCount = Array.isArray(ocrResults?.frames_ocr) ? ocrResults.frames_ocr.length : 0;
+                  if (frameCount > 0) {
+                    return `${frameCount} ${frameCount === 1 ? 'frame' : 'frames'} · ${ocrCount} ${ocrCount === 1 ? 'line' : 'lines'}`;
+                  }
+                  return `${ocrCount} ${ocrCount === 1 ? 'text line' : 'text lines'}`;
+                })(),
+              },
+              { label: 'COVERAGE', value: 'Overlays & headlines' },
+            ],
+            bottomSpec: {
+              label: 'VISUAL CONTEXT',
+              value:
+                ed.ocr_visual_context ||
+                'Text baked into screenshots and reels is extracted verbatim so nothing hidden in graphics is missed.',
+            },
+            card: (
+              <ProvenancePanel
+                ocrData={ocrResults || ocrText}
+                isMobile={isMobile}
+                isTablet={isTablet}
+              />
+            ),
+          },
+          {
+            id: 'section-timeline',
+            title: 'Check Timeline',
+            description:
+              ed.timeline_description ||
+              'A transparent, step-by-step record of how our newsroom desk gathered the post, read its text, checked primary sources, and published this report.',
+            specs: [
+              { label: 'REPORT', value: `#${jobId}` },
+              { label: 'STATUS', value: mergedData?.status || 'Completed' },
+            ],
+            bottomSpec: {
+              label: 'EDITORIAL NOTE',
+              value:
+                ed.timeline_editorial_note ||
+                'Every stage of the review is logged so readers can trace how the final verdict was reached.',
+            },
+            card: (
+              <Cell style={{ flex: 1, height: '100%' }}>
+                <CellHeader label="Check Timeline" icon={Clock} accentColor="#FF551A" />
+                <div style={{ padding: '22px 24px', flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+                  <ProcessingTimeline jobData={mergedData} />
+                </div>
+              </Cell>
+            ),
+          },
+        ];
+
+        return (
+          <div>
+            {sections.map((sec, idx) => (
+              <EditorialSectionBand
+                key={sec.id}
+                {...sec}
+                reverse={idx % 2 === 1}
+                theme={idx % 2 === 0 ? 'dark' : 'light'}
+                isMobile={isMobile || isTablet}
+                scrollContainerRef={scrollContainerRef}
+              />
+            ))}
+          </div>
+        );
+      })()}
+
+      {/* Print Report Template */}
+      <PrintReport
+        jobData={mergedData}
+        claims={claims}
+        transcript={transcript}
+        ocrData={ocrResults || ocrText}
+      />
+    </div>
+  );
+}
