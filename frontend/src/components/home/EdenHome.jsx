@@ -848,3 +848,88 @@ export default function EdenHome({ addOperation, operations = [], onOpenPalette 
                   className="mt-4 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-red-500/10 border border-red-500/25 text-red-600 text-xs font-mono"
                 >
                   <AlertCircle size={15} className="shrink-0" />
+                  <span>{errorMsg}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="truth-desk-pipeline"
+                initial={{ opacity: 0, clipPath: "inset(0 0 100% 0)" }}
+                animate={{ opacity: 1, clipPath: "inset(0 0 0% 0)" }}
+                exit={{ opacity: 0, clipPath: "inset(100% 0 0 0)" }}
+                transition={{ duration: 0.38, ease: [0.16, 1, 0.3, 1] }}
+                className="border-t border-black/10 pt-5 text-left"
+              >
+                <JobStatus jobId={activeJobId} onComplete={handleJobComplete} onReset={handleReset} />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </motion.div>
+      </section>
+
+      {/* ── SECTION 3: Recent Operations / Showcase (Dark Transition) ── */}
+      <section
+        ref={recentSectionRef}
+        className="relative z-10 -mt-10 bg-[#111111] text-white overflow-x-clip"
+        style={
+          recentOps.length > 0 && recentMaxScroll > 0
+            ? { height: `calc(100dvh + ${recentMaxScroll}px)` }
+            : undefined
+        }
+      >
+        <div
+          className={
+            recentOps.length > 0 && recentMaxScroll > 0
+              ? "sticky top-0 min-h-[100dvh] w-full flex items-center pt-20 pb-16 md:pt-24 md:pb-20 px-6 md:px-12"
+              : "w-full min-h-[calc(100dvh-28px)] flex items-center pt-20 pb-16 md:pt-24 md:pb-20 px-6 md:px-12"
+          }
+        >
+        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Editorial Headline (Bitwip "We've got guts, just like you" typography) */}
+          <div className="lg:col-span-4 flex flex-col items-start">
+            <p className="text-sm md:text-base font-mono font-semibold uppercase tracking-[0.2em] text-[#FF551A] mb-5">
+              {recentOps.length > 0 ? "BEYOND THE FRAME" : "ENGINE HIGHLIGHTS"}
+            </p>
+            <h2
+              className="m-0 text-white"
+              style={{
+                fontFamily: "'Unbounded', sans-serif",
+                fontSize: "clamp(2.25rem, 4.1vw, 3.65rem)",
+                fontWeight: 500,
+                lineHeight: 1.06,
+                letterSpacing: "-0.03em",
+              }}
+            >
+              {recentOps.length > 0 ? (
+                <>
+                  Narratives{" "}
+                  <span style={{ fontFamily: "'Spicy Rice', serif", fontWeight: 400, letterSpacing: "0.01em" }}>
+                    under
+                  </span>
+                  <br />
+                  the lens.
+                  <Starburst size={20} color="#FF551A" className="inline-block ml-2.5 align-baseline" />
+                </>
+              ) : (
+                <>
+                  Engineered for{" "}
+                  <span style={{ fontFamily: "'Spicy Rice', serif", fontWeight: 400, letterSpacing: "0.01em" }}>
+                    signal
+                  </span>{" "}
+                  clarity.
+                  <Starburst size={20} color="#FF551A" className="inline-block ml-2.5 align-baseline" />
+                </>
+              )}
+            </h2>
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.04, y: -2 }}
+              whileTap={{ scale: 0.96 }}
+              transition={{ type: "spring", stiffness: 360, damping: 22 }}
+              onClick={() => navigate("/operations")}
+              className="group mt-7 sm:mt-8 w-full sm:w-auto justify-between sm:justify-start inline-flex items-center gap-3 rounded-full px-5 py-3 sm:py-2.5 bg-[#FF551A] text-[#111111] font-semibold text-sm border-0 cursor-pointer"
+            >
+              <span>Open Archive</span>
+              <span className="w-6 h-6 rounded-full bg-[#111111] text-white inline-flex items-center justify-center shrink-0">
